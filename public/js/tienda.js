@@ -132,14 +132,12 @@ function verCarrito() {
 
     const destinoResumen = document.getElementById("resumenCarrito");
     if (destinoResumen) {
-      destinoResumen.innerHTML = `
-        <h3>Resumen de compra</h3>
-        <div class="summary-row"><span>Subtotal</span><span>$` + precioMXN(subtotal) + ` MXN</span></div>
-        <div class="summary-row"><span>Envío</span><span>` + (envio === 0 ? "Gratis" : ("\$" + precioMXN(envio) + " MXN")) + `</span></div>
-        <hr>
-        <div class="summary-row total-row"><span>Total</span><span>$` + precioMXN(total) + ` MXN</span></div>
-        <button class="btn-checkout" onclick="procesarPago()">Proceder al pago</button>
-      `;
+      destinoResumen.innerHTML = '<h3>Resumen de compra</h3>' +
+        '<div class="summary-row"><span>Subtotal</span><span>\$' + precioMXN(subtotal) + ' MXN</span></div>' +
+        '<div class="summary-row"><span>Envío</span><span>' + (envio === 0 ? "Gratis" : ("\$" + precioMXN(envio) + " MXN")) + '</span></div>' +
+        '<hr>' +
+        '<div class="summary-row total-row"><span>Total</span><span>\$' + precioMXN(total) + ' MXN</span></div>' +
+        '<button class="btn-checkout" onclick="procesarPago()">Proceder al pago</button>';
     }
   }
 }
@@ -396,3 +394,4 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 });
+
