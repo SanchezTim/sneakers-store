@@ -462,11 +462,24 @@
 }
 
 /* ==========================================================================
-   COLCHÓN LATERAL PARA LA PASARELA DE PAGOS EN CELULARES
+   CORRECCIÓN DEFINITIVA DE COLCHÓN LATERAL PARA PASARELA EN CELULARES
    ========================================================================== */
 @media (max-width: 768px) {
-  .payment-layout-wrapper {
-    padding: 0 16px !important; /* Agrega un margen interno izquierdo y derecho */
+  /* Apunta directamente a la sección del carrito para obligar a dejar márgenes */
+  section#carrito-section,
+  #carrito-section .payment-layout-wrapper {
+    padding-left: 20px !important;
+    padding-right: 20px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Asegura que las dos cajas internas respeten el espacio sin desbordarse */
+  .payment-form-card,
+  .invoice-summary-card {
+    margin-left: auto !important;
+    margin-right: auto !important;
+    width: 100% !important;
     box-sizing: border-box !important;
   }
 }
