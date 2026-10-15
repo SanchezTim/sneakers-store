@@ -159,6 +159,7 @@ function procesarLoginForm(event) {
   const email = document.getElementById("loginUsername")?.value.trim();
   const password = document.getElementById("loginPassword")?.value;
 
+  // Validación de respaldo local por si acaso
   if (email === "admin" && password === "123") {
     escribirJSON("usuario", { nombre: "Tim Admin", rol: "admin" });
     alert("¡Bienvenido de vuelta, Tim Admin!");
@@ -166,6 +167,7 @@ function procesarLoginForm(event) {
     return;
   }
 
+  // Petición dinámica al backend en la nube
   fetch(`${API_URL}/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -174,14 +176,32 @@ function procesarLoginForm(event) {
   .then(res => res.json())
   .then(data => {
     if (data.exito) {
+      // Guardamos la sesión en el almacenamiento del navegador usando tu función
       escribirJSON("usuario", { nombre: data.nombre, rol: data.rol });
+      
       alert(`¡Bienvenido de vuelta, ${data.nombre}!`);
-      actualizarNavbarSesion(data.nombre);
-      cambiarVista("productos");
-    } else { alert(data.mensaje); }
+      
+      // Intentamos actualizar tu barra de navegación si la función existe
+      if (typeof actualizarNavbarSesion === "function") {
+        actualizarNavbarSesion(data.nombre);
+      }
+
+      // Redirección inteligente basada en el rol que viene desde MySQL
+      if (data.rol === "admin") {
+        window.location.href = "admin.html"; // El administrador va al Dashboard
+      } else {
+        window.location.href = "index.html"; // El cliente se queda en el catálogo comercial
+      }
+    } else {
+      alert(`❌ Error: ${data.mensaje}`);
+    }
   })
-  .catch(() => alert("Error al enlazar con el servidor Node.js."));
+  .catch(err => {
+    console.error("Error en el inicio de sesión:", err);
+    alert("❌ Error al enlazar con el servidor Node.js.");
+  });
 }
+
 
 function actualizarNavbarSesion(nombreUsuario) {
   const loginBtn = document.getElementById("menuLoginBtn");
