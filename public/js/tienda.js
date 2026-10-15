@@ -194,8 +194,7 @@ function procesarLoginForm(event) {
 function actualizarNavbarSesion(nombreUsuario) {
   const loginBtn = document.getElementById("menuLoginBtn");
   if (loginBtn) {
-    const primerNombre = nombreUsuario.split(" ")[0];
-    loginBtn.textContent = `Salir (${primerNombre}) ✕`;
+    loginBtn.textContent = "Cerrar Sesión 👤";
     loginBtn.style.color = "var(--orange-dark)"; 
     loginBtn.setAttribute("onclick", "ejecutarCerrarSesionCliente()");
   }
@@ -272,27 +271,38 @@ function procesarPagoFinal(event) {
     .then(() => console.log("Factura descargada."))
     .catch((err) => console.error("Error PDF:", err));
 
-  productosComprados.forEach(item => {
-    fetch(`${API_URL}/admin/productos`)
-      .then(res => res.json())
-      .then(res => {
-        if (res.exito && res.productos) {
-          const DBProduct = res.productos.find(p => Number(p.id) === Number(item.id));
-          const currentStock = DBProduct ? Number(DBProduct.stock) : 10;
-          const nuevoStock = Math.max(0, currentStock - Number(item.cantidad));
+    productosComprados.forEach(item => {
+    // 1. Buscamos el artículo en el catálogo local para restarle lo comprado
+    const idBuscar = Number(item.id);
+    const prodCatalogo = productos.find(p => Number(p.id) === idBuscar);
+    
+    // Si lo encuentra usamos su stock, de lo contrario usamos una base estándar de 10 u.
+    const stockActual = prodCatalogo && prodCatalogo.stock !== undefined ? Number(prodCatalogo.stock) : 10;
+    const nuevoStock = Math.max(0, stockActual - Number(item.cantidad));
 
-          fetch(`${API_URL}/admin/productos/stock`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              id: item.id,
-              nuevoStock: nuevoStock,
-              usuarioAdmin: `Venta Sistema (Pedro)`
-            })
-          }).catch(err => console.error("Error stock PUT:", err));
-        }
-      }).catch(err => console.error("Error stock GET:", err));
+    // 2. Modificamos el stock local en memoria para mantenerlo sincronizado
+    if (prodCatalogo) {
+      prodCatalogo.stock = nuevoStock;
+    }
+
+    // 3. Enviamos la actualización directa al endpoint de tu backend en Clever Cloud
+    fetch(`${API_URL}/admin/productos/stock`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        id: item.id,
+        nuevoStock: nuevoStock,
+        usuarioAdmin: "Venta Sistema (Pedro)"
+      })
+    })
+    .then(res => res.json())
+    .then(data => console.log("Inventario sincronizado:", data))
+    .catch(err => console.error("Error stock PUT:", err));
   });
+
+  // Guardamos la colección con sus existencias actualizadas en el almacenamiento local
+  escribirJSON("productos", productos);
+
 }
 
 function alternarChatbot() {
