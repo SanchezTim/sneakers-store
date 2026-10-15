@@ -180,3 +180,43 @@
     gap: 24px !important;
   }
 }
+/* Corrección responsiva exacta para el encabezado real en móviles */
+@media (max-width: 768px) {
+  .site-header {
+    display: flex !important;
+    flex-direction: column !important; /* Apila el logo y el botón uno abajo del otro */
+    gap: 14px !important;
+    text-align: center !important;
+    padding: 16px 10px !important;
+    height: auto !important;
+  }
+
+  /* Fuerza a que el bloque gris del rol y botón se centre y se mantenga visible */
+  .site-header div, 
+  .site-header span,
+  .site-header .auth-container {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 8px !important;
+    position: relative !important;
+    right: auto !important;
+    top: auto !important;
+    transform: none !important;
+    margin: 0 auto !important;
+  }
+}
+@media (max-width: 768px) {
+  /* Hace que el botón de Cerrar Sesión sea grande y cómodo de presionar en celulares */
+  .site-header button,
+  .site-header a.nav-btn,
+  .site-header [onclick*="cerrarSesion"] {
+    display: block !important;
+    width: 100% !important;
+    max-width: 200px !important;
+    text-align: center !important;
+    padding: 8px 16px !important;
+    margin: 4px auto 0 !important;
+    box-sizing: border-box !important;
+  }
+}
