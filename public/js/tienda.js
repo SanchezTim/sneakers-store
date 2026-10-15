@@ -2,7 +2,6 @@
 
 const API_URL = "/api";
 
-
 const PRODUCTOS_INICIALES = [
   { id: 3, nombre: "Nike Air Max Pulse", precio: 2500, imagen: "images/Nike air max.jpg", categoria: "Running", descripcion: "Estilo retro icónico con el soporte del mañana.", etiqueta: "NUEVO" },
   { id: 1, nombre: "Adidas Street Flex", precio: 2100, imagen: "images/adidas1.jpg", categoria: "Lifestyle", descripcion: "Amortiguación cómoda para tu ritmo diario.", etiqueta: "MÁS VENDIDO" },
@@ -97,6 +96,7 @@ function actualizarContadorCarrito() {
   const total = carrito.reduce((suma, p) => suma + Number(p.cantidad || 1), 0);
   const badge = document.getElementById("cartCount"); if (badge) badge.textContent = total;
 }
+
 function verCarrito() {
   const lista = document.getElementById("listaCarrito"); 
   if (!lista) return;
@@ -107,9 +107,7 @@ function verCarrito() {
         <div class="empty-cart-icon">🛒</div>
         <h3>Tu carrito está esperando</h3>
         <p>Parece que aún no has añadido ningún par de sneakers a tu colección. Explora los últimos lanzamientos de temporada y encuentra el estilo perfecto para ti.</p>
-        <button class="btn-empty-explore" onclick="cambiarVista('productos')">
-          Explorar Catálogo ↗
-        </button>
+        <button class="btn-empty-explore" onclick="cambiarVista('productos')">Explorar Catálogo ↗</button>
       </li>
     `;
     const res = document.getElementById("resumenCarrito"); if (res) res.style.display = "none";
@@ -136,16 +134,15 @@ function verCarrito() {
     if (destinoResumen) {
       destinoResumen.innerHTML = `
         <h3>Resumen de compra</h3>
-        <div class="summary-row"><span>Subtotal</span><span>$${precioMXN(subtotal)} MXN</span></div>
-        <div class="summary-row"><span>Envío</span><span>${envio === 0 ? "Gratis" : `\$\${precioMXN(envio)} MXN`}</span></div>
+        <div class="summary-row"><span>Subtotal</span><span>$` + precioMXN(subtotal) + ` MXN</span></div>
+        <div class="summary-row"><span>Envío</span><span>` + (envio === 0 ? "Gratis" : ("\$" + precioMXN(envio) + " MXN")) + `</span></div>
         <hr>
-        <div class="summary-row total-row"><span>Total</span><span>$${precioMXN(total)} MXN</span></div>
+        <div class="summary-row total-row"><span>Total</span><span>$` + precioMXN(total) + ` MXN</span></div>
         <button class="btn-checkout" onclick="procesarPago()">Proceder al pago</button>
       `;
     }
   }
 }
-
 function eliminarDelCarrito(id) {
   const idx = carrito.findIndex(item => Number(item.id) === Number(id));
   if (idx > -1) {
@@ -160,7 +157,6 @@ function procesarLoginForm(event) {
   const email = document.getElementById("loginUsername")?.value.trim();
   const password = document.getElementById("loginPassword")?.value;
 
-  // Validación de respaldo local por si acaso
   if (email === "admin" && password === "123") {
     escribirJSON("usuario", { nombre: "Tim Admin", rol: "admin" });
     alert("¡Bienvenido de vuelta, Tim Admin!");
@@ -168,7 +164,6 @@ function procesarLoginForm(event) {
     return;
   }
 
-  // Petición dinámica al backend en la nube
   fetch(`${API_URL}/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -177,21 +172,15 @@ function procesarLoginForm(event) {
   .then(res => res.json())
   .then(data => {
     if (data.exito) {
-      // Guardamos la sesión en el almacenamiento del navegador usando tu función
       escribirJSON("usuario", { nombre: data.nombre, rol: data.rol });
-      
       alert(`¡Bienvenido de vuelta, ${data.nombre}!`);
-      
-      // Intentamos actualizar tu barra de navegación si la función existe
       if (typeof actualizarNavbarSesion === "function") {
         actualizarNavbarSesion(data.nombre);
       }
-
-      // Redirección inteligente basada en el rol que viene desde MySQL
       if (data.rol === "admin") {
-        window.location.href = "admin.html"; // El administrador va al Dashboard
+        window.location.href = "admin.html";
       } else {
-        window.location.href = "index.html"; // El cliente se queda en el catálogo comercial
+        window.location.href = "index.html";
       }
     } else {
       alert(`❌ Error: ${data.mensaje}`);
@@ -356,50 +345,54 @@ window.ejecutarCerrarSesionCliente = ejecutarCerrarSesionCliente;
 document.addEventListener("DOMContentLoaded", () => {
   actualizarContadorCarrito();
   cambiarVista("inicio");
-const userSesion = leerJSON("usuario", null);
-if (userSesion && userSesion.rol !== "admin") {
-actualizarNavbarSesion(userSesion.nombre);
-}
+  const userSesion = leerJSON("usuario", null);
+  if (userSesion && userSesion.rol !== "admin") {
+    actualizarNavbarSesion(userSesion.nombre);
+  }
 });
+
 document.addEventListener("DOMContentLoaded", () => {
-const menuToggle = document.getElementById("menuToggleBtn");
-const mainNav = document.getElementById("mainNav");
-if (menuToggle && mainNav) {
-menuToggle.addEventListener("click", () => {
-mainNav.classList.toggle("open");
-menuToggle.textContent = mainNav.classList.contains("open") ? "✕" : "☰";
+  const menuToggle = document.getElementById("menuToggleBtn");
+  const mainNav = document.getElementById("mainNav");
+  if (menuToggle && mainNav) {
+    menuToggle.addEventListener("click", () => {
+      mainNav.classList.toggle("open");
+      menuToggle.textContent = mainNav.classList.contains("open") ? "✕" : "☰";
+    });
+  }
 });
-}
-});
+
 function cerrarMenuMovil(vista) {
-const mainNav = document.getElementById("mainNav");
-const menuToggle = document.getElementById("menuToggleBtn");
-if (mainNav) mainNav.classList.remove("open");
-if (menuToggle) menuToggle.textContent = "☰";
-cambiarVista(vista);
+  const mainNav = document.getElementById("mainNav");
+  const menuToggle = document.getElementById("menuToggleBtn");
+  if (mainNav) mainNav.classList.remove("open");
+  if (menuToggle) menuToggle.textContent = "☰";
+  cambiarVista(vista);
 }
 window.cerrarMenuMovil = cerrarMenuMovil;
+
 document.addEventListener("DOMContentLoaded", () => {
-const campoFecha = document.querySelector('input[placeholder="MM/AA"]');
-if (campoFecha) {
-campoFecha.setAttribute("maxlength", "5");
-campoFecha.addEventListener("input", (e) => {
-let valor = e.target.value.replace(/\D/g, "");
-if (valor.length > 2) {
-e.target.value = valor.substring(0, 2) + "/" + valor.substring(2, 4);
-} else { e.target.value = valor; }
+  const campoFecha = document.querySelector('input[placeholder="MM/AA"]');
+  if (campoFecha) {
+    campoFecha.setAttribute("maxlength", "5");
+    campoFecha.addEventListener("input", (e) => {
+      let valor = e.target.value.replace(/\D/g, "");
+      if (valor.length > 2) {
+        e.target.value = valor.substring(0, 2) + "/" + valor.substring(2, 4);
+      } else { e.target.value = valor; }
+    });
+  }
 });
-}
-});
+
 document.addEventListener("DOMContentLoaded", () => {
-const campoTarjeta = document.querySelector('input[placeholder="Número de Tarjeta"]');
-if (campoTarjeta) {
-campoTarjeta.setAttribute("maxlength", "19");
-campoTarjeta.addEventListener("input", (e) => {
-let valor = e.target.value.replace(/\D/g, "");
-let bloques = valor.match(/.{1,4}/g);
-if (bloques) { e.target.value = bloques.join(" "); }
-else { e.target.value = valor; }
-});
-}
+  const campoTarjeta = document.querySelector('input[placeholder="Número de Tarjeta"]');
+  if (campoTarjeta) {
+    campoTarjeta.setAttribute("maxlength", "19");
+    campoTarjeta.addEventListener("input", (e) => {
+      let valor = e.target.value.replace(/\D/g, "");
+      let bloques = valor.match(/.{1,4}/g);
+      if (bloques) { e.target.value = bloques.join(" "); }
+      else { e.target.value = valor; }
+    });
+  }
 });

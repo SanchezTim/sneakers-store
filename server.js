@@ -162,12 +162,45 @@ app.get('/api/admin/usuarios', (req, res) => {
     res.json({ exito: true, usuarios: results });
   });
 });
+  db.execute(query, [], (err, results) => {
+    if (err) return res.status(500).json({ exito: false, mensaje: err.message });
+    res.json({ exito: true, usuarios: results });
+  });
+});
 
-// Enrutamiento final compatible con SPA
+// 📌 PEGA EL NUEVO ENDPOINT AQUÍ (Línea 165):
+app.put('/api/admin/productos/stock', (req, res) => {
+  const { id, nuevoStock, usuarioAdmin } = req.body;
+  if (id === undefined || nuevoStock === undefined) return res.status(400).json({ exito: false, mensaje: 'Datos incompletos.' });
+
+  const sqlGet = 'SELECT nombre, stock FROM productos WHERE id = ?';
+  db.execute(sqlGet, [id], (err, results) => {
+    if (err) return res.status(500).json({ exito: false, mensaje: err.message });
+    if (results.length === 0) return res.status(404).json({ exito: false, mensaje: 'Producto no encontrado.' });
+
+    const producto = results[0];
+    const descripcionBitacora = `${usuarioAdmin} modificó el stock de "${producto.nombre}" (ID: #${id}). De ${producto.stock} u. a ${nuevoStock} u.`;
+
+    const sqlUpdate = 'UPDATE productos SET stock = ? WHERE id = ?';
+    db.execute(sqlUpdate, [nuevoStock, id], (err) => {
+      if (err) return res.status(500).json({ exito: false, mensaje: err.message });
+
+            const sqlBitacora = 'INSERT INTO bitacora (descripcion, fecha) VALUES (?, NOW())';
+      db.execute(sqlBitacora, [descripcionBitacora], (err) => {
+        if (err) return res.status(500).json({ exito: false, mensaje: err.message });
+        res.json({ exito: true, mensaje: 'Inventario y bitácora actualizados.' });
+      }); // Cierra sqlBitacora
+    }); // Cierra sqlUpdate
+  }); // Cierra sqlGet
+}); 
+
+
 app.use((req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
 app.listen(PORT, () => {
-  console.log(`🎯 Servidor corriendo en el puerto dinámico ${PORT}`);
+  console.log(` Servidor corriendo en el puerto dinámico ${PORT}`);
 });
+
+
