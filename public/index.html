@@ -10,7 +10,7 @@
   <script src="https://cloudflare.com"></script>
   <!-- Optimización Estética Móvil: Compactar Carrito, Resumen y Ticket Corto -->
     <!-- Optimización de Compactación Total: Succiona espacios muertos en móviles -->
-  <style>
+    <style>
     @media (max-width: 768px) {
       /* 1. Unificar contenedores flex y eliminar márgenes exagerados */
       main div, section div, .payment-layout-wrapper {
@@ -44,21 +44,7 @@
         font-size: 13px !important;
       }
 
-      /* 3. Reducir la altura del bloque "Resumen de compra" */
-      .invoice-summary-card, 
-      div[style*="background: #fafaf9"],
-      div[style*="background:#fafaf9"] {
-        padding: 12px !important;
-        margin-top: 0 !important;
-        gap: 6px !important;
-      }
-      
-      .invoice-summary-card h3, 
-      .invoice-summary-card p {
-        margin: 2px 0 !important;
-      }
-
-      /* 4. Estilizar el recibo de compra final estilo Miniprint */
+      /* Estilizar el recibo de compra final estilo Miniprint */
       pre, .ticket-print, [style*="font-family: monospace"], [style*="font-family:monospace"] {
         font-size: 11px !important;
         line-height: 1.2 !important; /* Junta las líneas del ticket */
@@ -67,43 +53,30 @@
         width: 100% !important;
         box-sizing: border-box !important;
       }
-    }
-          /* ==========================================================================
-         REFINAMIENTO PREMIUM: ALINEACIÓN DE TEXTOS Y BOTÓN ELIMINAR en MÓVIL
+      /* ==========================================================================
+         REFINAMIENTO PREMIUM: ALINEACIÓN DE TEXTOS Y BOTÓN ELIMINAR EN MÓVIL
          ========================================================================== */
-          /* Forzar alineación horizontal EXCLUSIVAMENTE en las tarjetas de los tenis */
-    #carrito-section .cart-item,
-    [id*="carrito"] .cart-item,
-    #carrito-section div[style*="display: flex"] div[style*="border-bottom"],
-    #carrito div div div:not(.payment-form-card):not(.invoice-summary-card):not(form):not(.form-group) {
-      display: flex !important;
-      flex-direction: row !important; /* Pone imagen, textos y bote en fila horizontal */
-      align-items: center !important;
-      justify-content: space-between !important; /* Empuja el bote al extremo derecho */
-      width: 100% !important;
-      box-sizing: border-box !important;
-      gap: 12px !important;
-      padding: 8px 4px !important;
-    }
 
-    /* Mantener la alineación de textos a la izquierda */
-    #carrito-section h3, #carrito-section p,
-    [id*="carrito"] h3, [id*="carrito"] p {
-      text-align: left !important;
-      margin: 0 !important;
-    }
-
-      /* Forzar que el renglón superior tape por completo la tarjeta y empuje el bote a la derecha */
-      #carrito-section .cart-item, 
+      /* Forzar alineación horizontal EXCLUSIVAMENTE en las tarjetas de los tenis */
+      #carrito-section .cart-item,
       [id*="carrito"] .cart-item,
-      #carrito-section div div div {
+      #carrito-section div[style*="display: flex"] div[style*="border-bottom"],
+      #carrito div div div:not(.payment-form-card):not(.invoice-summary-card):not(form):not(.form-group) {
         display: flex !important;
-        flex-direction: row !important; /* Alinea imagen y textos de lado a lado */
+        flex-direction: row !important; /* Pone imagen, textos y bote en fila horizontal */
         align-items: center !important;
         justify-content: space-between !important; /* Empuja el bote al extremo derecho */
         width: 100% !important;
-        padding: 8px !important;
         box-sizing: border-box !important;
+        gap: 12px !important;
+        padding: 8px 4px !important;
+      }
+
+      /* Mantener la alineación de textos a la izquierda */
+      #carrito-section h3, #carrito-section p,
+      [id*="carrito"] h3, [id*="carrito"] p {
+        text-align: left !important;
+        margin: 0 !important;
       }
 
       /* Darle un espacio de separación superior al botón "Seguir Comprando" */
@@ -112,7 +85,7 @@
         display: inline-block !important;
       }
 
-      /* Hacer que el bote de basura se vea un poco más sutil y estilizado */
+      /* Hacer que el bote de basura se vea un poco más sutil y estilizado al extremo derecho */
       button[onclick*="eliminar"], .btn-delete, img[src*="trash"] {
         margin-left: auto !important; /* Garantiza su posición al extremo derecho */
         cursor: pointer !important;
@@ -123,6 +96,59 @@
         opacity: 1 !important;
       }
 
+      /* ==========================================================================
+         PARCHE DE REACOMODO PARA EL RESUMEN DE COMPRA BAJO Y BOTÓN NARANJA
+         ========================================================================== */
+         
+      /* Forza a que la barra inferior de resumen se organice en bloques verticales */
+      .invoice-summary-card,
+      div[style*="background: #fafaf9"],
+      div[style*="background:#fafaf9"],
+      main + div,
+      section + div {
+        display: flex !important;
+        flex-direction: column !important; /* Cambia filas por columnas */
+        width: 100% !important;
+        max-width: calc(100% - 16px) !important;
+        margin: 16px auto !important;
+        padding: 12px !important;
+        box-sizing: border-box !important;
+        gap: 12px !important;
+        text-align: center !important;
+      }
+
+      /* Hace que cada renglón de precios (Subtotal, Envío, Total) ocupe su propia línea amplia */
+      .invoice-summary-card div,
+      div[style*="background: #fafaf9"] div,
+      div[style*="background:#fafaf9"] div {
+        display: flex !important;
+        flex-direction: row !important;
+        justify-content: space-between !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+        padding: 4px 0 !important;
+      }
+
+      .invoice-summary-card h3, 
+      .invoice-summary-card p {
+        margin: 2px 0 !important;
+      }
+
+      /* Expandir y centrar el botón naranja de Proceder al Pago */
+      .btn-submit-payment,
+      [onclick*="Proceder"],
+      button[class*="Proceder"],
+      .invoice-summary-card button,
+      div[style*="background: #fafaf9"] button {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 8px 0 0 0 !important;
+        padding: 14px !important;
+        font-size: 15px !important;
+        box-sizing: border-box !important;
+      }
+    } 
   </style>
 </head>
 <body>
