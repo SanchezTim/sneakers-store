@@ -220,3 +220,36 @@
     box-sizing: border-box !important;
   }
 }
+
+/* ==========================================
+   SOLUCIÓN AL COMODO DE CERRAR SESIÓN EN MÓVIL
+   ========================================== */
+@media (max-width: 768px) {
+  header.site-header {
+    display: flex !important;
+    flex-direction: column !important; /* Apila el título y el botón uno abajo del otro */
+    align-items: center !important;
+    justify-content: center !important;
+    height: auto !important;
+    padding: 16px !important;
+    gap: 12px !important;
+  }
+}
+@media (max-width: 768px) {
+  /* Quita cualquier posicionamiento absoluto o flotante que oculte el cuadro gris */
+  header.site-header div, 
+  header.site-header .auth-container,
+  header.site-header [style*="position: absolute"] {
+    position: relative !important;
+    right: auto !important;
+    top: auto !important;
+    transform: none !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+  }
+}
