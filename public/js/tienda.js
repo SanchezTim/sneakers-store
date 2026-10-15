@@ -271,19 +271,19 @@ function procesarPagoFinal(event) {
     .then(() => console.log("Factura descargada."))
     .catch((err) => console.error("Error PDF:", err));
 
-    productosComprados.forEach(item => {
-    // 1. Buscamos el artículo en el catálogo local para restarle lo comprado
-    const idBuscar = Number(item.id);
-    const prodCatalogo = productos.find(p => Number(p.id) === idBuscar);
-    
-    // Si lo encuentra usamos su stock, de lo contrario usamos una base estándar de 10 u.
-    const stockActual = prodCatalogo && prodCatalogo.stock !== undefined ? Number(prodCatalogo.stock) : 10;
-    const nuevoStock = Math.max(0, stockActual - Number(item.cantidad));
+      productosComprados.forEach(item => {
+    // 1. Extraemos el ID y la cantidad de forma segura convirtiéndolos a números puros
+    const idBuscar = Number(item.id || item.ID);
+    if (!idBuscar) return;
 
-    // 2. Modificamos el stock local en memoria para mantenerlo sincronizado
-    if (prodCatalogo) {
-      prodCatalogo.stock = nuevoStock;
-    }
+    // 2. Calculamos el nuevo stock restando directamente la cantidad comprada del stock actual del artículo
+    const stockActual = item.stock !== undefined ? Number(item.stock) : 10;
+    const cantidadComprada = Number(item.cantidad || 1);
+    const nuevoStock = Math.max(0, stockActual - cantidadComprada);
+
+    // 3. Modificamos el objeto en el carrito temporal para sincronía de la vista actual
+    item.stock = nuevoStock;
+
 
     // 3. Enviamos la actualización directa al endpoint de tu backend en Clever Cloud
     fetch(`${API_URL}/admin/productos/stock`, {
