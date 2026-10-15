@@ -130,15 +130,22 @@ function verCarrito() {
     const envio = subtotal >= 4500 ? 0 : 250;
     const total = subtotal + envio;
 
-    const destinoResumen = document.getElementById("resumenCarrito");
+        const destinoResumen = document.getElementById("resumenCarrito");
     if (destinoResumen) {
-    destinoResumen.innerHTML = "<h3>Resumen de compra</h3>" +
-      "<div class='summary-row'><span>Subtotal</span><span>$" + precioMXN(subtotal) + " MXN</span></div>" +
-      "<div class='summary-row'><span>Envío</span><span>" + (envio === 0 ? "Gratis" : "$" + precioMXN(envio) + " MXN") + "</span></div>" +
-      "<hr>" +
-      "<div class='summary-row total-row'><span>Total</span><span>$" + precioMXN(total) + " MXN</span></div>" +
-      "<button class='btn-checkout' onclick='procesarPago()'>Proceder al pago</button>";
+      // Forzamos el diseño vertical y cajas estiradas anti-caché
+      destinoResumen.style.display = "flex";
+      destinoResumen.style.flexDirection = "column";
+      destinoResumen.style.gap = "15px";
+      destinoResumen.style.width = "100%";
+      destinoResumen.style.boxSizing = "border-box";
+      destinoResumen.style.padding = "20px";
 
+      destinoResumen.innerHTML = "<h3>Resumen de compra</h3>" +
+        "<div class='summary-row' style='display:flex; justify-content:space-between; width:100%;'><span>Subtotal</span><span>$" + precioMXN(subtotal) + " MXN</span></div>" +
+        "<div class='summary-row' style='display:flex; justify-content:space-between; width:100%;'><span>Envío</span><span>" + (envio === 0 ? "Gratis" : "$" + precioMXN(envio) + " MXN") + "</span></div>" +
+        "<hr style='width:100%; margin: 5px 0;'>" +
+        "<div class='summary-row total-row' style='display:flex; justify-content:space-between; width:100%; font-weight:800; font-size:18px;'><span>Total</span><span>$" + precioMXN(total) + " MXN</span></div>" +
+        "<button class='btn-checkout' onclick='procesarPago()' style='width:100% !important; display:block !important; background:#f36b21; color:white; border:none; padding:14px; border-radius:8px; font-weight:700; font-size:14px; margin-top:10px; position:relative; z-index:999999;'>Proceder al pago</button>";
     }
   }
 }
