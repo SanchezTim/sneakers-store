@@ -17,15 +17,20 @@ document.addEventListener("DOMContentLoaded", () => {
 window.cargarDashboardCompleto = function() {
   console.log("🔄 Sincronizando datos con el panel MySQL...");
 
-  // 1. Cargar KPIs superiores
+    // 1. Cargar KPIs superiores (Corregido con validaciones de seguridad)
   fetch(`${URL_API_LOCAL}/admin/stats`)
     .then(res => res.json())
     .then(res => {
       if (res.exito && res.data) {
         const stats = Array.isArray(res.data) ? res.data[0] : res.data;
-        document.getElementById("kpi-modelos").textContent = stats.total_modelos || 0;
-        document.getElementById("kpi-stock").textContent = `${stats.stock_total || 0} pares`;
-        document.getElementById("kpi-alerta").textContent = `${stats.stock_bajo || 0} modelos`;
+        
+        const elModelos = document.getElementById("kpi-modelos");
+        const elStock = document.getElementById("kpi-stock");
+        const elAlerta = document.getElementById("kpi-alerta");
+
+        if (elModelos) elModelos.textContent = stats.total_modelos || 0;
+        if (elStock) elStock.textContent = `${stats.stock_total || 0} pares`;
+        if (elAlerta) elAlerta.textContent = `${stats.stock_bajo || 0} modelos`;
       }
     })
     .catch(err => console.error("Error al descargar KPIs:", err));
