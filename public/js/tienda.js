@@ -280,7 +280,7 @@ function procesarPagoFinal(event) {
       body: JSON.stringify({
         id: idBuscar,
         nuevoStock: nuevoStock,
-        usuarioAdmin: "Venta Sistema (Pedro)"
+        usuarioAdmin: (usuario && usuario.nombre) ? `Cliente: ${usuario.nombre}` : "Venta Online (Anónima)"
       })
     })
     .then(res => res.json())
