@@ -106,8 +106,13 @@ button { cursor: pointer; }
 
 .view[hidden] { display: none !important; }
 
-/* CHATBOT GLOBAL */
-.chatbot-global-wrapper { position: fixed; bottom: 24px; right: 24px; z-index: 999999; }
+/* CHATBOT GLOBAL - CORREGIDO CON ALTURA RESPONSIVA DE SEGURIDAD */
+.chatbot-global-wrapper { 
+  position: fixed; 
+  bottom: 24px; 
+  right: 24px; 
+  z-index: 100000; 
+}
 
 .chatbot-toggle-trigger {
   width: 56px;
@@ -159,40 +164,6 @@ button { cursor: pointer; }
   align-items: center;
   justify-content: center;
 }
-/* ==========================================
-   AJUSTES RESPONSIVOS PARA MÓVIL (SNEAKERS STORE)
-   ========================================== */
-
-/* 1. Evitar que la ventana del chatbot desborde la pantalla en celulares */
-@media (max-width: 400px) {
-  .chatbot-window {
-    width: calc(100vw - 48px) !important; /* Toma el ancho de la pantalla restando los márgenes */
-    right: -10px !important; /* Lo alinea de forma estética con el botón */
-  }
-}
-
-/* 2. Reparar desborde horizontal del carrito y el botón de pago */
-@media (max-width: 768px) {
-  #resumenCarrito {
-    max-width: 100% !important;
-    width: 100% !important;
-    box-sizing: border-box !important;
-    padding: 16px !important;
-    margin: 15px auto !important;
-  }
-
-  .summary-row {
-    flex-wrap: wrap !important; /* Evita que el precio empuje el contenedor hacia la derecha */
-    gap: 8px;
-  }
-
-  .btn-checkout {
-    width: 100% !important; /* Hace que el botón naranja baje y ocupe el ancho correcto */
-    margin-top: 16px !important;
-    display: block !important;
-  }
-}
-
 .chatbot-close-x:hover {
   opacity: 0.7;
 }
@@ -207,12 +178,12 @@ button { cursor: pointer; }
 .chatbot-footer input { flex: 1; padding: 10px; border: 1px solid var(--line); border-radius: 6px; }
 .btn-chat-send { background: var(--ink); color: white; border: none; padding: 0 16px; border-radius: 6px; }
 
-/* Inicialización global del botón de menú (Oculto en computadoras) */
 .menu-toggle {
   display: none;
 }
+
 /* ==========================================================================
-   OPTIMIZACIÓN RESPONSIVA Y ESTÉTICA MÓVIL (PANTALLAS CELULARES)
+   OPTIMIZACIÓN RESPONSIVA Y REACOMODO VERTICAL COMPLETO (MÓVILES)
    ========================================================================== */
 @media (max-width: 768px) {
   
@@ -227,7 +198,6 @@ button { cursor: pointer; }
     padding: 4px 8px !important;
   }
 
-  /* 2. Reacomodar el Header en móviles */
   .site-header {
     padding: 12px 16px !important;
     position: relative !important;
@@ -238,9 +208,8 @@ button { cursor: pointer; }
     margin-left: auto !important;
   }
 
-  /* 3. Transformar el menú estirado en una lista desplegable oculta */
   .main-nav {
-    display: none !important; /* Oculto por defecto */
+    display: none !important;
     flex-direction: column !important;
     position: absolute !important;
     top: 100% !important;
@@ -254,7 +223,6 @@ button { cursor: pointer; }
     box-shadow: 0 10px 20px rgba(0,0,0,0.05) !important;
   }
 
-  /* Clase que activa el JavaScript al presionar la hamburguesa */
   .main-nav.open {
     display: flex !important;
   }
@@ -266,13 +234,19 @@ button { cursor: pointer; }
     padding: 12px 16px !important;
   }
 
-  /* 4. Encoger el Chatbot para que no sature pantallas WVGA / Móviles */
+  /* Rediseño del Chatbot para que no interfiera físicamente con los clics */
+  .chatbot-global-wrapper {
+    bottom: 12px !important;
+    right: 12px !important;
+    z-index: 200000 !important;
+  }
+
   .chatbot-window {
-    width: calc(100vw - 40px) !important;
+    width: calc(100vw - 32px) !important;
     max-width: 340px !important;
-    height: 420px !important;
-    right: -10px !important;
-    bottom: 64px !important;
+    height: 400px !important;
+    right: 0 !important;
+    bottom: 68px !important;
   }
   
   .chatbot-options-grid button {
@@ -280,22 +254,42 @@ button { cursor: pointer; }
     font-size: 11px !important;
   }
 
-    /* ==========================================================
-     OPTIMIZACIÓN ULTRA-ESTÉTICA PARA EL CARRITO EN CELULARES
-     ========================================================== */
+  /* Forzar al resumen del carrito a estructurarse hacia abajo de forma limpia */
+  #resumenCarrito, .cart-sidebar-summary {
+    position: static !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    padding: 16px !important;
+    margin: 15px auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px !important;
+  }
+
+  .summary-row {
+    display: flex !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    flex-wrap: wrap !important;
+    gap: 4px;
+  }
+
+  /* Desbloqueo del botón naranja: Ocupa todo su propio renglón y se va al frente */
+  .btn-checkout {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-top: 8px !important;
+    display: block !important;
+    position: relative !important;
+    z-index: 1000 !important; /* Capa por encima del wrapper invisible del chat */
+  }
+
   .cart-container-layout {
-    grid-template-columns: 1fr !important; /* Cambia a una sola columna vertical */
+    grid-template-columns: 1fr !important;
     gap: 20px !important;
     width: 100% !important;
   }
-
-  .cart-sidebar-summary {
-    position: static !important; /* Desactiva el modo fijo lateral */
-    width: 100% !important;
-    margin-top: 10px !important;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.02) !important;
-  }
-
 }
 
 /* ==========================================================================
@@ -315,10 +309,9 @@ button { cursor: pointer; }
 }
 
 .chat-msg p {
-  margin: 0 !important; /* Elimina márgenes internos innecesarios que inflaban la burbuja */
+  margin: 0 !important;
 }
 
-/* Encoger ligeramente los botones de preguntas para que queden balanceados */
 .chatbot-options-grid {
   gap: 4px !important;
 }
