@@ -61,16 +61,17 @@ db.getConnection((err, connection) => {
       } else {
         console.log('✅ Tablas verificadas en MySQL remota.');
         
-        const sqlInsert = "INSERT INTO productos (nombre, marca, precio, stock) VALUES " +
-          "('Air Max Pulse 90', 'Nike', 3299.00, 10), " +
-          "('Dunk Low Panda', 'Nike', 2599.00, 2), " +
-          "('Forum Low Classic', 'Adidas', 2299.00, 15), " +
-          "('Air Force 1 Triple White', 'Nike', 2499.00, 20), " +
-          "('Samba OG Crystal', 'Adidas', 2199.00, 8), " +
-          "('New Balance 550 White Blue', 'New Balance', 2899.00, 1), " +
-          "('Air Jordan 1 Retro High Chicago', 'Jordan', 4599.00, 5), " +
-          "('Yeezy Boost 350 V2 Bone', 'Adidas', 5299.00, 3), " +
-          "('Superstar Core Black', 'Adidas', 1999.00, 12)";
+        const sqlInsert = "INSERT INTO productos (id, nombre, marca, precio, stock) VALUES " +
+          "(3, 'Nike Air Max Pulse', 'Nike', 2500.00, 10), " +
+          "(1, 'Adidas Street Flex', 'Adidas', 2100.00, 15), " +
+          "(2, 'Jordan Street One', 'Jordan', 3200.00, 8), " +
+          "(4, 'Nike Pulse Red', 'Nike', 2400.00, 12), " +
+          "(5, 'Nike Revolution Volt', 'Nike', 1900.00, 20), " +
+          "(6, 'Nike Revolution Runner', 'Nike', 1900.00, 5), " +
+          "(7, 'Nike Court Classic', 'Nike', 1800.00, 14), " +
+          "(8, 'Puma Caracal White', 'Puma', 2200.00, 7), " +
+          "(9, 'Puma Flex Black', 'Puma', 2150.00, 11)";
+
 
         connection.query('TRUNCATE TABLE productos', (err) => {
           if (err) console.error('Error al vaciar tabla:', err.message);
