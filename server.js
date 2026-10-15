@@ -155,6 +155,14 @@ app.get('/api/admin/movimientos', (req, res) => {
   });
 });
 
+app.get('/api/admin/usuarios', (req, res) => {
+  const query = 'SELECT id, nombre, email, rol FROM usuarios ORDER BY id DESC';
+  db.execute(query, [], (err, results) => {
+    if (err) return res.status(500).json({ exito: false, mensaje: err.message });
+    res.json({ exito: true, usuarios: results });
+  });
+});
+
 // Enrutamiento final compatible con SPA
 app.use((req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));

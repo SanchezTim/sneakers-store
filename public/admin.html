@@ -5,94 +5,112 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Panel Administrativo | Sneakers Store</title>
   <link href="https://googleapis.com" rel="stylesheet">
-  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/variables.css">
   <link rel="stylesheet" href="css/admin.css">
 </head>
-<body style="background:#f4f4f2; margin:0; padding:0;">
+<body>
 
   <!-- Cabecera Exclusiva del Dueño de la Tienda de Sneakers -->
-<header class="site-header">
-  <div class="logo-container">
-    <span style="font-size: 24px; margin-right: 8px;">⚙️</span>
-    <h1 style="font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 20px; letter-spacing: -0.03em; margin: 0; color: #1e3a2f;">
-      SNEAKERS<span style="color: #2ec4b6;">DASHBOARD</span>
-    </h1>
-  </div>
-  
-  <div class="auth-container" style="background: #f1f3f2; border: 1px solid #e1e3e2; padding: 6px 14px; border-radius: 20px; display: flex; align-items: center; gap: 12px;">
-    <span style="font-size: 12px; font-weight: 700; color: #5c6761; text-transform: uppercase;">Rol: Administrador</span>
-    <button onclick="cerrarSesionAdmin()" style="background: #fff0f0; color: #d93838; border: 1px solid #ffcccc; padding: 4px 10px; border-radius: 6px; font-family: 'Manrope', sans-serif; font-weight: 700; font-size: 11px; cursor: pointer; transition: all 0.2s;">
-      Cerrar Sesión X
-    </button>
-  </div>
-</header>
-
-  <main class="admin-dashboard-container" style="max-width:1200px; margin:40px auto; padding:0 20px;">
+  <header class="site-header" style="box-shadow: 0 2px 10px rgba(0,0,0,0.02); background:#fff; display: flex; justify-content: space-between; align-items: center; padding: 16px 24px;">
+    <div class="logo-container" style="display:flex; align-items:center;">
+      <span style="font-size: 24px; margin-right: 8px;">⚙️</span>
+      <h1 style="font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 20px; letter-spacing: -0.03em; margin: 0; color: var(--ink);">
+        SNEAKERS<span style="color: var(--orange);">DASHBOARD</span>
+      </h1>
+    </div>
     
-    <!-- Encabezado Operativo Minimalista y Elegante -->
-    <div class="admin-header-row" style="margin-bottom: 32px; border-bottom: 2px solid var(--line); padding-bottom: 16px;">
-      <h1 style="margin:0; font-weight:800; font-size:26px; color:var(--ink); letter-spacing:-0.02em;">Gestión de Inventario</h1>
+    <div class="auth-container" style="background: #f1f3f2; border: 1px solid #e1e3e2; padding: 6px 14px; border-radius: 20px; display: flex; align-items: center; gap: 12px;">
+      <span style="font-size: 12px; font-weight: 700; color: #5c6761; text-transform: uppercase;">Rol: Administrador</span>
+      <button onclick="cerrarSesionAdmin()" style="background: #fff0f0; color: #d93838; border: 1px solid #ffcccc; padding: 4px 10px; border-radius: 6px; font-family: 'Manrope', sans-serif; font-weight: 700; font-size: 11px; cursor: pointer; transition: all 0.2s;">
+        Cerrar Sesión X
+      </button>
+    </div>
+  </header>
+
+  <div class="admin-dashboard-container">
+    <div class="admin-header-row">
+      <h2 style="font-weight: 800; font-size: 28px; margin: 0;">Gestión de Inventario</h2>
     </div>
 
-    <!-- Módulo de Tarjetas Superiores Limpio (KPIs de Alto Nivel) -->
-    <div class="admin-kpi-grid" style="margin-bottom: 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px;">
-      <div class="kpi-card" style="background:#ffffff; border:1px solid var(--line); border-radius:12px; padding:24px; display:flex; align-items:center; gap:16px;">
-        <div class="kpi-icon" style="font-size:24px;">👟</div>
+    <!-- METRICAS KPI CARDS -->
+    <div class="admin-kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-icon">👟</div>
         <div class="kpi-info">
-          <h4 style="margin:0; font-size:11px; color:var(--muted); text-transform:uppercase; font-weight:700; letter-spacing:0.05em;">Modelos Totales</h4>
-          <p id="kpi-modelos" style="margin:4px 0 0 0; font-size:22px; font-weight:800; color:var(--ink);">0</p>
+          <h4>Modelos Totales</h4>
+          <p id="kpi-modelos">0</p>
         </div>
       </div>
-      <div class="kpi-card" style="background:#ffffff; border:1px solid var(--line); border-radius:12px; padding:24px; display:flex; align-items:center; gap:16px;">
-        <div class="kpi-icon" style="background:#e6f4ff; color:#0050b3; font-size:24px;">📦</div>
+      <div class="kpi-card">
+        <div class="kpi-icon">📦</div>
         <div class="kpi-info">
-          <h4 style="margin:0; font-size:11px; color:var(--muted); text-transform:uppercase; font-weight:700; letter-spacing:0.05em;">Existencia Total</h4>
-          <p id="kpi-stock" style="margin:4px 0 0 0; font-size:22px; font-weight:800; color:var(--ink);">0 pares</p>
+          <h4>Existencia Total</h4>
+          <p id="kpi-stock">0 pares</p>
         </div>
       </div>
-      <div class="kpi-card" style="background:#ffffff; border:1px solid var(--line); border-radius:12px; padding:24px; display:flex; align-items:center; gap:16px;">
-        <div class="kpi-icon" style="background:#fff0f0; color:#d93838; font-size:24px;">⚠️</div>
+      <div class="kpi-card">
+        <div class="kpi-icon">⚠️</div>
         <div class="kpi-info">
-          <h4 style="margin:0; font-size:11px; color:var(--muted); text-transform:uppercase; font-weight:700; letter-spacing:0.05em;">Alertas de Stock</h4>
-          <p id="kpi-alerta" style="margin:4px 0 0 0; font-size:22px; font-weight:800; color:var(--ink);">0 modelos</p>
+          <h4>Alertas de Stock</h4>
+          <p id="kpi-alerta">0 modelos</p>
         </div>
       </div>
     </div>
-    <!-- Distribución del Tablero Operativo -->
-    <div class="admin-split-layout" style="display: grid; grid-template-columns: 2fr 1fr; gap: 32px; align-items: start;">
+    <!-- SECCIÓN DIVIDIDA EN DOS COLUMNAS: TABLA PRINCIPAL Y HISTORIAL HISTÓRICO -->
+    <div class="admin-split-layout">
       
-      <!-- Listado de Almacén Registrado en MySQL -->
-      <div class="admin-table-card" style="background:#ffffff; border:1px solid var(--line); border-radius:12px; padding:24px; box-shadow:0 4px 12px rgba(0,0,0,0.01);">
-        <h3 style="margin-top:0; margin-bottom:20px; font-size:18px; font-weight:700;">Productos en Existencia</h3>
-        <table class="admin-table" style="width:100%; border-collapse:collapse; text-align:left;">
+      <!-- Listado de Sneakers en Almacén -->
+      <div class="admin-table-card">
+        <h3 style="margin-top:0; margin-bottom:20px; font-weight:800;">Productos en Existencia</h3>
+        <table class="admin-table">
           <thead>
             <tr>
-              <th style="padding:12px 8px; border-bottom:2px solid var(--line); color:var(--muted); font-size:12px; text-transform:uppercase; font-weight:700;">ID</th>
-              <th style="padding:12px 8px; border-bottom:2px solid var(--line); color:var(--muted); font-size:12px; text-transform:uppercase; font-weight:700;">Modelo</th>
-              <th style="padding:12px 8px; border-bottom:2px solid var(--line); color:var(--muted); font-size:12px; text-transform:uppercase; font-weight:700;">Marca</th>
-              <th style="padding:12px 8px; border-bottom:2px solid var(--line); color:var(--muted); font-size:12px; text-transform:uppercase; font-weight:700;">Precio</th>
-              <th style="padding:12px 8px; border-bottom:2px solid var(--line); color:var(--muted); font-size:12px; text-transform:uppercase; font-weight:700;">Cantidad</th>
-              <th style="padding:12px 8px; border-bottom:2px solid var(--line); color:var(--muted); font-size:12px; text-transform:uppercase; font-weight:700; text-align:center;">Gestionar</th>
+              <th>ID</th>
+              <th>Modelo</th>
+              <th>Marca</th>
+              <th>Precio</th>
+              <th>Cantidad</th>
+              <th style="text-align:center;">Gestionar</th>
             </tr>
           </thead>
           <tbody id="tabla-admin-productos">
-            <!-- Inyección de filas automatizada por admin.js -->
+            <!-- Cargado de forma elástica por admin.js -->
           </tbody>
         </table>
       </div>
 
-      <!-- Bitácora de Transacciones para Auditoría Escolar -->
-      <div class="bitacora-card" style="background:#ffffff; border:1px solid var(--line); border-radius:12px; padding:24px; max-height:560px; overflow-y:auto; box-shadow:0 4px 12px rgba(0,0,0,0.01);">
-        <h3 style="margin:0; font-size:18px; font-weight:700;">Historial de Cambios</h3>
-        <p style="color:var(--muted); font-size:12px; margin:4px 0 16px 0;">Registro transaccional de auditoría en el turno</p>
-        <div class="bitacora-timeline" id="bitacora-movimientos-lista" style="display:flex; flex-direction:column; gap:12px;">
-          <!-- Inyección automática por API -->
+      <!-- Historial de Cambios Operacionales -->
+      <div class="bitacora-card">
+        <h3 style="margin-top:0; font-weight:800;">Historial de Cambios</h3>
+        <p style="font-size:11px; color:var(--muted); margin:4px 0 16px 0;">Registro transaccional de auditoría en el turno</p>
+        <div id="bitacora-movimientos-lista" class="bitacora-timeline">
+          <!-- Cargado de forma elástica por admin.js -->
         </div>
       </div>
 
     </div>
+    <!-- MÓDULO VISUAL ADICIONAL: TABLA DE USUARIOS Y CLIENTES REGISTRADOS EN MYSQL -->
+    <div class="admin-table-card" style="margin-top: 32px; background:#fff; border: 1px solid var(--line); border-radius:12px; padding:24px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h3 style="font-family: 'Manrope', sans-serif; font-weight: 800; margin: 0; color: var(--ink);">👥 Clientes y Usuarios Registrados</h3>
+        <span style="font-size: 11px; font-weight: 700; background: #fff2e9; color: var(--orange); padding: 4px 10px; border-radius: 12px;">Base de Datos Real</span>
+      </div>
+      <table class="admin-table" style="width:100%; border-collapse:collapse; text-align:left;">
+        <thead>
+          <tr style="color:var(--muted); font-size:13px; text-transform:uppercase; border-bottom:2px solid var(--line);">
+            <th style="padding:12px 8px;">ID</th>
+            <th style="padding:12px 8px;">Nombre Completo</th>
+            <th style="padding:12px 8px;">Correo Electrónico</th>
+            <th style="padding:12px 8px;">Rango / Rol</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-admin-usuarios">
+          <!-- Los usuarios de MySQL se inyectarán aquí automáticamente por admin.js -->
+        </tbody>
+      </table>
+    </div>
 
-  </main>
+  </div> <!-- Cierre del admin-dashboard-container -->
 
   <script src="js/admin.js"></script>
 </body>

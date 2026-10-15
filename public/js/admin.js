@@ -17,7 +17,7 @@ document.addEventListener("DOMContentLoaded", () => {
 window.cargarDashboardCompleto = function() {
   console.log("🔄 Sincronizando datos con el panel MySQL...");
 
-    // 1. Cargar KPIs superiores (Corregido con validaciones de seguridad)
+  // 1. Cargar KPIs superiores (Corregido con validaciones de seguridad)
   fetch(`${URL_API_LOCAL}/admin/stats`)
     .then(res => res.json())
     .then(res => {
@@ -63,7 +63,6 @@ window.cargarDashboardCompleto = function() {
       }
     })
     .catch(err => console.error("Error al descargar inventario:", err));
-
   // 3. Descargar el historial de la bitácora
   fetch(`${URL_API_LOCAL}/admin/movimientos`)
     .then(res => res.json())
@@ -90,6 +89,33 @@ window.cargarDashboardCompleto = function() {
       }
     })
     .catch(err => console.error("Error al mapear bitácora:", err));
+
+  // 4. NUEVO: Descargar e Inyectar listado de usuarios reales desde la base de datos MySQL
+  fetch(`${URL_API_LOCAL}/admin/usuarios`)
+    .then(res => res.json())
+    .then(res => {
+      const tbodyUsuarios = document.getElementById("tabla-admin-usuarios");
+      if (!tbodyUsuarios) return;
+      tbodyUsuarios.innerHTML = "";
+
+      if (res.exito && res.usuarios) {
+        res.usuarios.forEach(user => {
+          const rolBadge = user.rol === 'admin' 
+            ? 'background:#fff2e9; color:var(--orange); font-weight:800; padding:2px 8px; border-radius:12px; font-size:11px;' 
+            : 'background:#f0efea; color:var(--muted); font-weight:600; padding:2px 8px; border-radius:12px; font-size:11px;';
+          
+          tbodyUsuarios.innerHTML += `
+            <tr style="border-bottom: 1px solid var(--line);">
+              <td style="padding:12px 8px; color:var(--muted);">#${user.id}</td>
+              <td style="padding:12px 8px; font-weight:700; color:var(--ink);">${String(user.nombre)}</td>
+              <td style="padding:12px 8px; font-weight:500;">${String(user.email)}</td>
+              <td style="padding:12px 8px;"><span style="${rolBadge}">${String(user.rol).toUpperCase()}</span></td>
+            </tr>
+          `;
+        });
+      }
+    })
+    .catch(err => console.error("Error al descargar listado de usuarios:", err));
 };
 
 window.modificarExistenciasPrompt = function(id, stockActual, nombreProducto) {
