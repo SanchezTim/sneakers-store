@@ -10,17 +10,22 @@
 </head>
 <body style="background:#f4f4f2; margin:0; padding:0;">
 
-  <!-- Cabecera Exclusiva del Dueño de la Tienda -->
-  <header class="site-header" style="box-shadow:0 2px 10px rgba(0,0,0,0.02); background:#ffffff;">
-    <div class="brand">
-      <div class="brand-mark" style="background:var(--green)">⚙️</div>
-      <span>SNEAKERS<span class="brand-light" style="color:var(--green); font-weight:700;">DASHBOARD</span></span>
-    </div>
-    <nav class="main-nav">
-      <span style="font-size:12px; font-weight:700; color:var(--muted); background:#e9e7e1; padding:6px 12px; border-radius:12px;">Rol: Administrador</span>
-      <button class="nav-btn" onclick="cerrarSesionAdmin()" style="border:1px solid #fcc2c2; color:#d93838; background:#fff5f5; font-size:12px; font-weight:700; padding:8px 14px; border-radius:24px;">Cerrar Sesión X</button>
-    </nav>
-  </header>
+  <!-- Cabecera Exclusiva del Dueño de la Tienda de Sneakers -->
+<header class="site-header">
+  <div class="logo-container">
+    <span style="font-size: 24px; margin-right: 8px;">⚙️</span>
+    <h1 style="font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 20px; letter-spacing: -0.03em; margin: 0; color: #1e3a2f;">
+      SNEAKERS<span style="color: #2ec4b6;">DASHBOARD</span>
+    </h1>
+  </div>
+  
+  <div class="auth-container" style="background: #f1f3f2; border: 1px solid #e1e3e2; padding: 6px 14px; border-radius: 20px; display: flex; align-items: center; gap: 12px;">
+    <span style="font-size: 12px; font-weight: 700; color: #5c6761; text-transform: uppercase;">Rol: Administrador</span>
+    <button onclick="cerrarSesionAdmin()" style="background: #fff0f0; color: #d93838; border: 1px solid #ffcccc; padding: 4px 10px; border-radius: 6px; font-family: 'Manrope', sans-serif; font-weight: 700; font-size: 11px; cursor: pointer; transition: all 0.2s;">
+      Cerrar Sesión X
+    </button>
+  </div>
+</header>
 
   <main class="admin-dashboard-container" style="max-width:1200px; margin:40px auto; padding:0 20px;">
     
