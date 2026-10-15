@@ -8,51 +8,58 @@
   <link rel="stylesheet" href="css/global.css">
   <link rel="stylesheet" href="css/tienda.css">
   <script src="https://cloudflare.com"></script>
-      <!-- Corrección Estética Definitiva: Apilado vertical para máxima legibilidad en móviles -->
+  <!-- Optimización Estética Móvil: Compactar Carrito, Resumen y Ticket Corto -->
   <style>
     @media (max-width: 768px) {
-      /* Rompe las dos columnas del JS y obliga a que el Ticket baje ordenadamente abajo del pago */
-      main div, 
-      section div,
-      div[style*="display: grid"],
-      div[style*="display: flex"] {
+      /* 1. Apilado e inline fluido para evitar estiramientos innecesarios */
+      main div, section div, .payment-layout-wrapper {
         display: flex !important;
         flex-direction: column !important;
         width: 100% !important;
         box-sizing: border-box !important;
-        gap: 20px !important;
+        gap: 12px !important;
       }
 
-      /* Hace que el formulario de Mercado Pago y el Ticket aprovechen todo el ancho del celular */
-      .payment-form-card, 
-      .invoice-summary-card,
-      main div div,
-      section div div,
-      div[style*="width: 60%"],
-      div[style*="width: 35%"],
-      div[style*="width: 40%"] {
-        display: block !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        box-sizing: border-box !important;
-        padding: 24px 16px !important; /* Espacio interno cómodo para leer */
+      /* 2. Reducir el tamaño de las tarjetas de los productos en el carrito */
+      #carrito-section div div, 
+      [id*="carrito"] div div {
+        padding: 12px !important; /* Colchón interno más pequeño */
+        margin-bottom: 4px !important;
       }
 
-      /* Evita que los inputs (Nombre, Número, MM/AA, CVV) se encimen o aplasten */
-      input, 
-      select, 
-      .form-group,
-      form div {
-        width: 100% !important;
-        max-width: 100% !important;
-        box-sizing: border-box !important;
-        font-size: 16px !important; /* Tamaño de letra ideal para celulares */
+      /* Hacer que la imagen del tenis en el carrito sea pequeña y discreta */
+      #carrito-section img, 
+      [id*="carrito"] img {
+        width: 60px !important;
+        height: 60px !important;
+        object-fit: contain !important;
+      }
+
+      /* 3. Compactar el Resumen de Compra */
+      .invoice-summary-card, 
+      div[style*="background: #fafaf9"],
+      div[style*="background:#fafaf9"] {
+        padding: 16px !important;
+        font-size: 14px !important;
+      }
+
+      /* 4. Compactar el Ticket Final (Estilo Recibo de Compra Corto Elegante) */
+      pre, .ticket-print, [style*="font-family: monospace"], [style*="font-family:monospace"] {
+        font-size: 11px !important; /* Letra de ticket más pequeña y estética */
+        line-height: 1.3 !important; /* Líneas más juntas para reducir la altura */
+        padding: 12px !important;
+        white-space: pre-wrap !important; /* Evita que el texto se salga de los lados */
+      }
+
+      /* Reducir espacios en blanco artificiales dentro del recibo */
+      br {
+        display: none !important; /* Elimina saltos de línea dobles que estiran el código */
       }
       
-      /* Ajuste para que las filas compartidas de MM/AA y CVV ocupen su propia línea */
-      div[style*="display: flex"][style*="gap"] {
-        flex-direction: column !important;
-        gap: 12px !important;
+      /* Mantener cajas y inputs al 100% estirados horizontalmente */
+      .payment-form-card, form, input, .btn-submit-payment {
+        width: 100% !important;
+        box-sizing: border-box !important;
       }
     }
   </style>
