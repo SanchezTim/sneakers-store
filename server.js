@@ -63,12 +63,25 @@ db.getConnection((err, connection) => {
         
         connection.query('SELECT COUNT(*) AS total FROM productos', (err, rows) => {
           if (!err && rows && (rows[0]?.total === 0 || rows.total === 0)) {
-            const sqlInsert = "INSERT INTO productos (nombre, marca, precio, stock) VALUES " +
-              "('Air Max Pulse 90', 'Nike', 3299.00, 10), " +
-              "('Dunk Low Panda', 'Nike', 2599.00, 2), " +
-              "('Forum Low Classic', 'Adidas', 2299.00, 15)";
-            connection.query(sqlInsert, () => console.log('📦 Productos iniciales inyectados con éxito.'));
-          }
+           const sqlInsert = "INSERT INTO productos (nombre, marca, precio, stock) VALUES " +
+             "('Air Max Pulse 90', 'Nike', 3299.00, 10), " +
+             "('Dunk Low Panda', 'Nike', 2599.00, 2), " +
+             "('Forum Low Classic', 'Adidas', 2299.00, 15), " +
+             "('Air Force 1 Triple White', 'Nike', 2499.00, 20), " +
+             "('Samba OG Crystal', 'Adidas', 2199.00, 8), " +
+             "('New Balance 550 White Blue', 'New Balance', 2899.00, 1), " +
+             "('Air Jordan 1 Retro High Chicago', 'Jordan', 4599.00, 5), " +
+             "('Yeezy Boost 350 V2 Bone', 'Adidas', 5299.00, 3), " +
+             "('Superstar Core Black', 'Adidas', 1999.00, 12)";
+
+                    // Forzar la limpieza e inserción de la colección completa de 9 artículos
+        connection.query('TRUNCATE TABLE productos', (err) => {
+          if (err) console.error('Error al vaciar tabla:', err.message);
+          
+          connection.query(sqlInsert, (error) => {
+            if (error) console.error('Error al inyectar catálogo extenso:', error.message);
+            else console.log('📦 Colección completa de 9 productos inyectada con éxito.');
+          });
         });
       }
       connection.release();
