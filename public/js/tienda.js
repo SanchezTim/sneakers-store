@@ -1,6 +1,7 @@
 "use strict";
 
-const API_URL = "http://localhost:3000/api";
+const API_URL = "/api";
+
 
 const PRODUCTOS_INICIALES = [
   { id: 3, nombre: "Nike Air Max Pulse", precio: 2500, imagen: "images/Nike air max.jpg", categoria: "Running", descripcion: "Estilo retro icónico con el soporte del mañana.", etiqueta: "NUEVO" },
