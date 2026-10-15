@@ -202,7 +202,6 @@ function procesarLoginForm(event) {
   });
 }
 
-
 function actualizarNavbarSesion(nombreUsuario) {
   const loginBtn = document.getElementById("menuLoginBtn");
   if (loginBtn) {
