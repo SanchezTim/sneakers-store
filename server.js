@@ -26,6 +26,7 @@ const db = mysql.createPool({
   connectionLimit: 10,
   queueLimit: 0
 });
+
 db.getConnection((err, connection) => {
   if (err) {
     console.error('❌ Error crítico al conectar con MySQL:', err.message);
@@ -71,7 +72,6 @@ db.getConnection((err, connection) => {
           "('Yeezy Boost 350 V2 Bone', 'Adidas', 5299.00, 3), " +
           "('Superstar Core Black', 'Adidas', 1999.00, 12)";
 
-        // Forzar la limpieza e inserción de la colección completa de 9 artículos
         connection.query('TRUNCATE TABLE productos', (err) => {
           if (err) console.error('Error al vaciar tabla:', err.message);
           
@@ -85,6 +85,7 @@ db.getConnection((err, connection) => {
     });
   }
 });
+
 // ==========================================================================
 // ENDPOINTS DE LA API (RUTAS ACADÉMICAS)
 // ==========================================================================
@@ -162,13 +163,7 @@ app.get('/api/admin/usuarios', (req, res) => {
     res.json({ exito: true, usuarios: results });
   });
 });
-  db.execute(query, [], (err, results) => {
-    if (err) return res.status(500).json({ exito: false, mensaje: err.message });
-    res.json({ exito: true, usuarios: results });
-  });
-});
 
-// 📌 PEGA EL NUEVO ENDPOINT AQUÍ (Línea 165):
 app.put('/api/admin/productos/stock', (req, res) => {
   const { id, nuevoStock, usuarioAdmin } = req.body;
   if (id === undefined || nuevoStock === undefined) return res.status(400).json({ exito: false, mensaje: 'Datos incompletos.' });
@@ -185,22 +180,21 @@ app.put('/api/admin/productos/stock', (req, res) => {
     db.execute(sqlUpdate, [nuevoStock, id], (err) => {
       if (err) return res.status(500).json({ exito: false, mensaje: err.message });
 
-            const sqlBitacora = 'INSERT INTO bitacora (descripcion, fecha) VALUES (?, NOW())';
+      const sqlBitacora = 'INSERT INTO bitacora (descripcion, fecha) VALUES (?, NOW())';
       db.execute(sqlBitacora, [descripcionBitacora], (err) => {
         if (err) return res.status(500).json({ exito: false, mensaje: err.message });
         res.json({ exito: true, mensaje: 'Inventario y bitácora actualizados.' });
-      }); // Cierra sqlBitacora
-    }); // Cierra sqlUpdate
-  }); // Cierra sqlGet
+      });
+    });
+  });
 }); 
-
 
 app.use((req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
 app.listen(PORT, () => {
-  console.log(` Servidor corriendo en el puerto dinámico ${PORT}`);
+  console.log(`🎯 Servidor corriendo en el puerto dinámico ${PORT}`);
 });
 
 
