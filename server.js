@@ -4,7 +4,9 @@ const cors = require('cors');
 const path = require('path');
 
 const app = express();
-const PORT = 3000;
+
+// Puerto dinámico asignado por Clever Cloud en producción o 3000 local
+const PORT = process.env.PORT || 3000;
 
 app.use(cors());
 app.use(express.json());
@@ -12,12 +14,13 @@ app.use(express.json());
 // Servir archivos del frontend desde la carpeta 'public'
 app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
 
-// Pool de conexión optimizado hacia MySQL en XAMPP
+// Pool de conexión optimizado hacia MySQL (Clever Cloud en nube o XAMPP local)
 const db = mysql.createPool({
-  host: 'localhost',
-  user: 'root',
-  password: '',
-  database: 'sneakers_store', 
+  host: process.env.MYSQL_ADDON_HOST || 'localhost',
+  user: process.env.MYSQL_ADDON_USER || 'root',
+  password: process.env.MYSQL_ADDON_PASSWORD || '',
+  database: process.env.MYSQL_ADDON_DB || 'sneakers_store', 
+  port: process.env.MYSQL_ADDON_PORT || 3306,
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0
@@ -25,13 +28,12 @@ const db = mysql.createPool({
 
 db.getConnection((err, connection) => {
   if (err) {
-    console.error('❌ Error crítico al conectar con MySQL en XAMPP:', err.message);
+    console.error('❌ Error crítico al conectar con MySQL:', err.message);
   } else {
-    console.log('🚀 Conexión exitosa con la base de datos en XAMPP.');
+    console.log('🚀 Conexión exitosa con la base de datos.');
     connection.release();
   }
 });
-
 // ==========================================
 // ENDPOINTS DE LA API (RUTAS ACADÉMICAS)
 // ==========================================
@@ -144,13 +146,11 @@ app.get('/api/admin/movimientos', (req, res) => {
   });
 });
 
-// Solución definitiva de enrutamiento compatible con Node v24
+// Enrutamiento final compatible con SPA
 app.use((req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-
-
 app.listen(PORT, () => {
-  console.log(`🎯 Servidor escolar corriendo en http://localhost:${PORT}`);
+  console.log(`🎯 Servidor corriendo en el puerto dinámico ${PORT}`);
 });

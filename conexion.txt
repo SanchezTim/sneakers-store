@@ -1,0 +1,13 @@
+bx8rhz4awlxmiuzj4fnn-mysql.services.clever-cloud.com
+
+bx8rhz4awlxmiuzj4fnn
+
+uevh6brcr4ke7phk
+
+7Ml0Jutb7ZnihAMtA8ew
+
+3306
+
+mysql://uevh6brcr4ke7phk:7Ml0Jutb7ZnihAMtA8ew@bx8rhz4awlxmiuzj4fnn-mysql.services.clever-cloud.com:3306/bx8rhz4awlxmiuzj4fnn
+
+mysql -h bx8rhz4awlxmiuzj4fnn-mysql.services.clever-cloud.com -P 3306 -u uevh6brcr4ke7phk -p bx8rhz4awlxmiuzj4fnn
