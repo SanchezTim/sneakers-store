@@ -71,25 +71,27 @@
           /* ==========================================================================
          REFINAMIENTO PREMIUM: ALINEACIÓN DE TEXTOS Y BOTÓN ELIMINAR en MÓVIL
          ========================================================================== */
-         
-               /* Fuerza a que el contenedor una las tres columnas en fila horizontal */
-      #carrito-section main div div,
-      #carrito-section section div div,
-      #carrito div div div {
-        display: flex !important;
-        flex-direction: row !important; /* Pone imagen, textos y bote en la misma fila */
-        align-items: center !important;
-        justify-content: space-between !important; /* Manda el bote obligatoriamente a la derecha */
-        width: 100% !important;
-        box-sizing: border-box !important;
-        gap: 16px !important;
-      }
+          /* Forzar alineación horizontal EXCLUSIVAMENTE en las tarjetas de los tenis */
+    #carrito-section .cart-item,
+    [id*="carrito"] .cart-item,
+    #carrito-section div[style*="display: flex"] div[style*="border-bottom"],
+    #carrito div div div:not(.payment-form-card):not(.invoice-summary-card):not(form):not(.form-group) {
+      display: flex !important;
+      flex-direction: row !important; /* Pone imagen, textos y bote en fila horizontal */
+      align-items: center !important;
+      justify-content: space-between !important; /* Empuja el bote al extremo derecho */
+      width: 100% !important;
+      box-sizing: border-box !important;
+      gap: 12px !important;
+      padding: 8px 4px !important;
+    }
 
-      /* Alinea los textos del modelo y precio al lado izquierdo */
-      #carrito-section h3, #carrito-section p,
-      [id*="carrito"] h3, [id*="carrito"] p {
-        text-align: left !important;
-      }
+    /* Mantener la alineación de textos a la izquierda */
+    #carrito-section h3, #carrito-section p,
+    [id*="carrito"] h3, [id*="carrito"] p {
+      text-align: left !important;
+      margin: 0 !important;
+    }
 
       /* Forzar que el renglón superior tape por completo la tarjeta y empuje el bote a la derecha */
       #carrito-section .cart-item, 
