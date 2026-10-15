@@ -8,23 +8,51 @@
   <link rel="stylesheet" href="css/global.css">
   <link rel="stylesheet" href="css/tienda.css">
   <script src="https://cloudflare.com"></script>
-    <!-- Fuerza el colchón lateral estético de la pasarela en teléfonos -->
+      <!-- Corrección Estética Definitiva: Apilado vertical para máxima legibilidad en móviles -->
   <style>
     @media (max-width: 768px) {
-      main, 
-      section, 
-      #carrito,
-      #carrito-section,
-      .payment-layout-wrapper {
-        padding-left: 20px !important;
-        padding-right: 20px !important;
-        box-sizing: border-box !important;
-      }
-      .payment-form-card, 
-      .invoice-summary-card,
-      form {
+      /* Rompe las dos columnas del JS y obliga a que el Ticket baje ordenadamente abajo del pago */
+      main div, 
+      section div,
+      div[style*="display: grid"],
+      div[style*="display: flex"] {
+        display: flex !important;
+        flex-direction: column !important;
         width: 100% !important;
         box-sizing: border-box !important;
+        gap: 20px !important;
+      }
+
+      /* Hace que el formulario de Mercado Pago y el Ticket aprovechen todo el ancho del celular */
+      .payment-form-card, 
+      .invoice-summary-card,
+      main div div,
+      section div div,
+      div[style*="width: 60%"],
+      div[style*="width: 35%"],
+      div[style*="width: 40%"] {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+        padding: 24px 16px !important; /* Espacio interno cómodo para leer */
+      }
+
+      /* Evita que los inputs (Nombre, Número, MM/AA, CVV) se encimen o aplasten */
+      input, 
+      select, 
+      .form-group,
+      form div {
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+        font-size: 16px !important; /* Tamaño de letra ideal para celulares */
+      }
+      
+      /* Ajuste para que las filas compartidas de MM/AA y CVV ocupen su propia línea */
+      div[style*="display: flex"][style*="gap"] {
+        flex-direction: column !important;
+        gap: 12px !important;
       }
     }
   </style>
