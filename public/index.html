@@ -8,6 +8,26 @@
   <link rel="stylesheet" href="css/global.css">
   <link rel="stylesheet" href="css/tienda.css">
   <script src="https://cloudflare.com"></script>
+    <!-- Fuerza el colchón lateral estético de la pasarela en teléfonos -->
+  <style>
+    @media (max-width: 768px) {
+      main, 
+      section, 
+      #carrito,
+      #carrito-section,
+      .payment-layout-wrapper {
+        padding-left: 20px !important;
+        padding-right: 20px !important;
+        box-sizing: border-box !important;
+      }
+      .payment-form-card, 
+      .invoice-summary-card,
+      form {
+        width: 100% !important;
+        box-sizing: border-box !important;
+      }
+    }
+  </style>
 </head>
 <body>
 
