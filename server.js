@@ -26,7 +26,6 @@ const db = mysql.createPool({
   connectionLimit: 10,
   queueLimit: 0
 });
-
 db.getConnection((err, connection) => {
   if (err) {
     console.error('❌ Error crítico al conectar con MySQL:', err.message);
@@ -61,20 +60,18 @@ db.getConnection((err, connection) => {
       } else {
         console.log('✅ Tablas verificadas en MySQL remota.');
         
-        connection.query('SELECT COUNT(*) AS total FROM productos', (err, rows) => {
-          if (!err && rows && (rows[0]?.total === 0 || rows.total === 0)) {
-           const sqlInsert = "INSERT INTO productos (nombre, marca, precio, stock) VALUES " +
-             "('Air Max Pulse 90', 'Nike', 3299.00, 10), " +
-             "('Dunk Low Panda', 'Nike', 2599.00, 2), " +
-             "('Forum Low Classic', 'Adidas', 2299.00, 15), " +
-             "('Air Force 1 Triple White', 'Nike', 2499.00, 20), " +
-             "('Samba OG Crystal', 'Adidas', 2199.00, 8), " +
-             "('New Balance 550 White Blue', 'New Balance', 2899.00, 1), " +
-             "('Air Jordan 1 Retro High Chicago', 'Jordan', 4599.00, 5), " +
-             "('Yeezy Boost 350 V2 Bone', 'Adidas', 5299.00, 3), " +
-             "('Superstar Core Black', 'Adidas', 1999.00, 12)";
+        const sqlInsert = "INSERT INTO productos (nombre, marca, precio, stock) VALUES " +
+          "('Air Max Pulse 90', 'Nike', 3299.00, 10), " +
+          "('Dunk Low Panda', 'Nike', 2599.00, 2), " +
+          "('Forum Low Classic', 'Adidas', 2299.00, 15), " +
+          "('Air Force 1 Triple White', 'Nike', 2499.00, 20), " +
+          "('Samba OG Crystal', 'Adidas', 2199.00, 8), " +
+          "('New Balance 550 White Blue', 'New Balance', 2899.00, 1), " +
+          "('Air Jordan 1 Retro High Chicago', 'Jordan', 4599.00, 5), " +
+          "('Yeezy Boost 350 V2 Bone', 'Adidas', 5299.00, 3), " +
+          "('Superstar Core Black', 'Adidas', 1999.00, 12)";
 
-                    // Forzar la limpieza e inserción de la colección completa de 9 artículos
+        // Forzar la limpieza e inserción de la colección completa de 9 artículos
         connection.query('TRUNCATE TABLE productos', (err) => {
           if (err) console.error('Error al vaciar tabla:', err.message);
           
@@ -88,10 +85,9 @@ db.getConnection((err, connection) => {
     });
   }
 });
-
-// ==========================================
+// ==========================================================================
 // ENDPOINTS DE LA API (RUTAS ACADÉMICAS)
-// ==========================================
+// ==========================================================================
 
 app.post('/api/login', (req, res) => {
   const { email, password } = req.body;
@@ -118,7 +114,7 @@ app.post('/api/register', (req, res) => {
   }
 
   const queryInsert = 'INSERT INTO usuarios (nombre, email, password, rol) VALUES (?, ?, ?, "cliente")';
-  db.execute(queryInsert, [nombre, email, password], (err, result) => {
+  db.execute(queryInsert, [nombre, email, password], (err) => {
     if (err) {
       if (err.code === 'ER_DUP_ENTRY') {
         return res.status(400).json({ exito: false, mensaje: 'El correo electrónico ya está registrado.' });
@@ -139,7 +135,7 @@ app.get('/api/admin/stats', (req, res) => {
     
   db.execute(query, [], (err, results) => {
     if (err) return res.status(500).json({ exito: false, mensaje: err.message });
-    res.json({ exito: true, data: results });
+    res.json({ exito: true, data: results[0] });
   });
 });
 
@@ -148,48 +144,6 @@ app.get('/api/admin/productos', (req, res) => {
   db.execute(query, [], (err, results) => {
     if (err) return res.status(500).json({ exito: false, mensaje: err.message });
     res.json({ exito: true, productos: results });
-  });
-});
-
-app.put('/api/admin/productos/stock', (req, res) => {
-  const { id, nuevoStock, usuarioAdmin } = req.body;
-  
-  db.getConnection((err, connection) => {
-    if (err) return res.status(500).json({ exito: false, mensaje: err.message });
-
-    connection.beginTransaction(err => {
-      if (err) { connection.release(); return res.status(500).json({ exito: false, mensaje: err.message }); }
-
-      connection.execute('SELECT nombre, stock FROM productos WHERE id = ?', [id], (err, rows) => {
-        if (err || rows.length === 0) {
-          return connection.rollback(() => { connection.release(); res.status(404).json({ exito: false, mensaje: 'Producto no encontrado' }); });
-        }
-
-        const producto = rows[0];
-        const stockAnterior = producto.stock;
-
-        connection.execute('UPDATE productos SET stock = ? WHERE id = ?', [nuevoStock, id], (err) => {
-          if (err) {
-            return connection.rollback(() => { connection.release(); res.status(500).json({ exito: false, mensaje: err.message }); });
-          }
-
-          const descripcionBitacora = `${usuarioAdmin} modificó el stock de "${producto.nombre}" (ID: #${id}). De ${stockAnterior} u. a ${nuevoStock} u.`;
-          connection.execute('INSERT INTO bitacora (descripcion, fecha) VALUES (?, NOW())', [descripcionBitacora], (err) => {
-            if (err) {
-              return connection.rollback(() => { connection.release(); res.status(500).json({ exito: false, mensaje: err.message }); });
-            }
-
-            connection.commit(err => {
-              if (err) {
-                return connection.rollback(() => { connection.release(); res.status(500).json({ exito: false, mensaje: err.message }); });
-              }
-              connection.release();
-              res.json({ exito: true, mensaje: 'Inventario sincronizado con éxito.' });
-            });
-          });
-        });
-      });
-    });
   });
 });
 
