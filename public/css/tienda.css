@@ -462,24 +462,27 @@
 }
 
 /* ==========================================================================
-   CORRECCIÓN DEFINITIVA DE COLCHÓN LATERAL PARA PASARELA EN CELULARES
+   PARCHE RESPONSIVO UNIVERSAL PARA PASARELA DE PAGOS (CELULARES)
    ========================================================================== */
 @media (max-width: 768px) {
-  /* Apunta directamente a la sección del carrito para obligar a dejar márgenes */
-  section#carrito-section,
-  #carrito-section .payment-layout-wrapper {
+  /* Envuelve las dos tarjetas y las empuja hacia adentro creando el colchón rosa */
+  .payment-layout-wrapper {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
     padding-left: 20px !important;
     padding-right: 20px !important;
-    width: 100% !important;
     box-sizing: border-box !important;
+    gap: 24px !important;
   }
 
-  /* Asegura que las dos cajas internas respeten el espacio sin desbordarse */
+  /* Forza a que las tarjetas de Mercado Pago y el Ticket no se estiren de más */
   .payment-form-card,
   .invoice-summary-card {
+    width: 100% !important;
+    max-width: calc(100% - 8px) !important;
     margin-left: auto !important;
     margin-right: auto !important;
-    width: 100% !important;
     box-sizing: border-box !important;
   }
 }
