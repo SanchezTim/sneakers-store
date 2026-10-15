@@ -8,9 +8,8 @@
   <link rel="stylesheet" href="css/global.css">
   <link rel="stylesheet" href="css/tienda.css">
   <script src="https://cloudflare.com"></script>
-  <!-- Optimización Estética Móvil: Compactar Carrito, Resumen y Ticket Corto -->
     <!-- Optimización de Compactación Total: Succiona espacios muertos en móviles -->
-    <style>
+  <style>
     @media (max-width: 768px) {
       /* 1. Unificar contenedores flex y eliminar márgenes exagerados */
       main div, section div, .payment-layout-wrapper {
@@ -23,7 +22,7 @@
 
       /* 2. Compactar tarjetas de productos del carrito y arrimar los textos */
       #carrito-section div, [id*="carrito"] div {
-        padding: 4px !important; /* Colchón mínimo para pegar los elementos */
+        padding: 4px !important;
         margin: 0 !important;
         gap: 4px !important;
       }
@@ -47,15 +46,12 @@
       /* Estilizar el recibo de compra final estilo Miniprint */
       pre, .ticket-print, [style*="font-family: monospace"], [style*="font-family:monospace"] {
         font-size: 11px !important;
-        line-height: 1.2 !important; /* Junta las líneas del ticket */
+        line-height: 1.2 !important;
         padding: 10px !important;
         margin: 0 auto !important;
         width: 100% !important;
         box-sizing: border-box !important;
       }
-      /* ==========================================================================
-         REFINAMIENTO PREMIUM: ALINEACIÓN DE TEXTOS Y BOTÓN ELIMINAR EN MÓVIL
-         ========================================================================== */
 
       /* Forzar alineación horizontal EXCLUSIVAMENTE en las tarjetas de los tenis */
       #carrito-section .cart-item,
@@ -63,9 +59,9 @@
       #carrito-section div[style*="display: flex"] div[style*="border-bottom"],
       #carrito div div div:not(.payment-form-card):not(.invoice-summary-card):not(form):not(.form-group) {
         display: flex !important;
-        flex-direction: row !important; /* Pone imagen, textos y bote en fila horizontal */
+        flex-direction: row !important;
         align-items: center !important;
-        justify-content: space-between !important; /* Empuja el bote al extremo derecho */
+        justify-content: space-between !important;
         width: 100% !important;
         box-sizing: border-box !important;
         gap: 12px !important;
@@ -85,9 +81,9 @@
         display: inline-block !important;
       }
 
-      /* Hacer que el bote de basura se vea un poco más sutil y estilizado al extremo derecho */
+      /* Hacer que el bote de basura se vea un poco más sutil al extremo derecho */
       button[onclick*="eliminar"], .btn-delete, img[src*="trash"] {
-        margin-left: auto !important; /* Garantiza su posición al extremo derecho */
+        margin-left: auto !important;
         cursor: pointer !important;
         opacity: 0.7 !important;
         transition: opacity 0.2s !important;
@@ -96,10 +92,6 @@
         opacity: 1 !important;
       }
 
-      /* ==========================================================================
-         PARCHE DE REACOMODO PARA EL RESUMEN DE COMPRA BAJO Y BOTÓN NARANJA
-         ========================================================================== */
-         
       /* Forza a que la barra inferior de resumen se organice en bloques verticales */
       .invoice-summary-card,
       div[style*="background: #fafaf9"],
@@ -107,7 +99,7 @@
       main + div,
       section + div {
         display: flex !important;
-        flex-direction: column !important; /* Cambia filas por columnas */
+        flex-direction: column !important;
         width: 100% !important;
         max-width: calc(100% - 16px) !important;
         margin: 16px auto !important;
@@ -117,7 +109,7 @@
         text-align: center !important;
       }
 
-      /* Hace que cada renglón de precios (Subtotal, Envío, Total) ocupe su propia línea amplia */
+      /* Hace que cada renglón de precios ocupe su propia línea amplia */
       .invoice-summary-card div,
       div[style*="background: #fafaf9"] div,
       div[style*="background:#fafaf9"] div {
@@ -148,7 +140,7 @@
         font-size: 15px !important;
         box-sizing: border-box !important;
       }
-    } 
+    }
   </style>
 </head>
 <body>
