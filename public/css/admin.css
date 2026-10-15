@@ -112,7 +112,12 @@
    ========================================== */
 .site-header {
   transition: box-shadow 0.3s ease;
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  padding: 16px 24px !important;
 }
+
 .site-header:hover {
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04) !important;
 }
@@ -152,11 +157,61 @@
   transform: translateY(-3px);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.03) !important;
 }
-
 /* ==========================================================================
-   OPTIMIZACIÓN RESPONSIVA EXCLUSIVA PARA MÓVILES (SNEAKERSDASHBOARD)
+   OPTIMIZACIÓN RESPONSIVA UNIFICADA PARA MÓVILES (SNEAKERSDASHBOARD)
    ========================================================================== */
 @media (max-width: 768px) {
+  /* Cabecera apilada verticalmente */
+  header.site-header {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+    text-align: center !important;
+    padding: 16px 12px !important;
+    height: auto !important;
+  }
+
+  /* Control de tamaño para el engranaje del logo en celulares */
+  header.site-header .logo-container,
+  header.site-header h1,
+  header.site-header svg,
+  header.site-header div:first-child {
+    font-size: 24px !important;
+    width: auto !important;
+    height: auto !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  /* Desactivar posiciones fijas absolutas en el cuadro gris del botón */
+  header.site-header div:last-child,
+  header.site-header .auth-container,
+  header.site-header [style*="position: absolute"] {
+    position: relative !important;
+    right: auto !important;
+    top: auto !important;
+    transform: none !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 8px !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+  }
+
+  /* Botón de cerrar sesión adaptivo y estético para móviles */
+  header.site-header button, 
+  header.site-header a,
+  header.site-header [onclick*="cerrarSesion"] {
+    display: inline-block !important;
+    width: 100% !important;
+    max-width: 220px !important;
+    padding: 8px 16px !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Estructura del cuerpo del Dashboard en una sola columna */
   .admin-header-row {
     flex-direction: column !important;
     gap: 12px !important;
@@ -178,78 +233,5 @@
   .admin-split-layout {
     grid-template-columns: 1fr !important;
     gap: 24px !important;
-  }
-}
-/* Corrección responsiva exacta para el encabezado real en móviles */
-@media (max-width: 768px) {
-  .site-header {
-    display: flex !important;
-    flex-direction: column !important; /* Apila el logo y el botón uno abajo del otro */
-    gap: 14px !important;
-    text-align: center !important;
-    padding: 16px 10px !important;
-    height: auto !important;
-  }
-
-  /* Fuerza a que el bloque gris del rol y botón se centre y se mantenga visible */
-  .site-header div, 
-  .site-header span,
-  .site-header .auth-container {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    gap: 8px !important;
-    position: relative !important;
-    right: auto !important;
-    top: auto !important;
-    transform: none !important;
-    margin: 0 auto !important;
-  }
-}
-@media (max-width: 768px) {
-  /* Hace que el botón de Cerrar Sesión sea grande y cómodo de presionar en celulares */
-  .site-header button,
-  .site-header a.nav-btn,
-  .site-header [onclick*="cerrarSesion"] {
-    display: block !important;
-    width: 100% !important;
-    max-width: 200px !important;
-    text-align: center !important;
-    padding: 8px 16px !important;
-    margin: 4px auto 0 !important;
-    box-sizing: border-box !important;
-  }
-}
-
-/* ==========================================
-   SOLUCIÓN AL COMODO DE CERRAR SESIÓN EN MÓVIL
-   ========================================== */
-@media (max-width: 768px) {
-  header.site-header {
-    display: flex !important;
-    flex-direction: column !important; /* Apila el título y el botón uno abajo del otro */
-    align-items: center !important;
-    justify-content: center !important;
-    height: auto !important;
-    padding: 16px !important;
-    gap: 12px !important;
-  }
-}
-@media (max-width: 768px) {
-  /* Quita cualquier posicionamiento absoluto o flotante que oculte el cuadro gris */
-  header.site-header div, 
-  header.site-header .auth-container,
-  header.site-header [style*="position: absolute"] {
-    position: relative !important;
-    right: auto !important;
-    top: auto !important;
-    transform: none !important;
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 8px !important;
-    width: 100% !important;
-    margin: 0 auto !important;
   }
 }
