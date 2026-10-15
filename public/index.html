@@ -110,10 +110,10 @@
   <div style="background: #1e3a2f; color: #ffffff; text-align: center; padding: 8px 12px; font-size: 11px; font-family: 'Manrope', sans-serif; font-weight: 700; letter-spacing: 0.05em;">
     Envío gratis en compras mayores a $4,500 MXN • 🔥 Aprovecha 3 y 6 Meses sin Intereses
   </div>
-  <!-- Encabezado de Navegación Original Restaurado -->
+  <!-- Encabezado de Navegación Comercial -->
   <header class="site-header" style="box-shadow: 0 2px 10px rgba(0,0,0,0.02); background:#fff; position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; padding: 16px 40px;">
     <div class="logo-container" style="display:flex; align-items:center;">
-      <span style="font-size: 24px; margin-right: 8px;">%7F👟%7F</span>
+      <span style="font-size: 24px; margin-right: 8px;">👟</span>
       <h1 style="font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 20px; letter-spacing: -0.03em; margin: 0; color: #1e3a2f;">
         SNEAKERS<span style="color: #ff5722;">STORE</span>
       </h1>
@@ -150,7 +150,7 @@
 
   <!-- Catálogo Comercial -->
   <section id="catalogo-section" class="admin-dashboard-container" style="max-width: 1200px; margin: 60px auto 0; padding: 0 20px;">
-    <h2 style="font-weight: 800; font-size: 26px; margin: 0 0 24px 0;">Nuestro Catálogo (<span id="catalogo-contador-modelos">0</span> modelos)</h2>
+    <h2 style="font-weight: 800; font-size: 26px; margin: 0 0 24px 0;">Nuestro Catálogo (0 modelos)</h2>
     <div class="product-grid" id="contenedor-tienda-productos" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px;">
       <!-- Las tarjetas se inyectan automáticamente desde MySQL por tienda.js -->
     </div>
@@ -162,39 +162,54 @@
       <input type="text" placeholder="Tu Nombre" style="padding:12px; border:1px solid #eeece7; border-radius:8px; font-family:'Manrope';" required>
       <input type="email" placeholder="Tu Correo" style="padding:12px; border:1px solid #eeece7; border-radius:8px; font-family:'Manrope';" required>
       <textarea placeholder="¿En qué te podemos ayudar?" rows="4" style="padding:12px; border:1px solid #eeece7; border-radius:8px; font-family:'Manrope';" required></textarea>
-      <button type="submit" style="background: #1e3a2f; color: #fff; border: none; padding: 12px; border-radius: 8px; font-weight: 700; cursor: pointer;">Enviar Formulario %7F✉%7F</button>
+      <button type="submit" style="background: #1e3a2f; color: #fff; border: none; padding: 12px; border-radius: 8px; font-weight: 700; cursor: pointer;">Enviar Formulario ✉</button>
     </form>
   </section>
 
-  <!-- Módulos Académicos de Autenticación (Ocultos de fábrica para activar por JS) -->
+  <!-- Módulos Académicos de Autenticación Completos Línea por Línea -->
   <section id="login-section" style="display:none; max-width: 450px; background: #fff; border: 1px solid #eeece7; padding: 32px; border-radius: 16px; margin: 40px auto;">
     <h2 style="font-family:'Manrope'; font-weight:800; text-align:center; margin-bottom:24px;">Iniciar Sesión</h2>
     <form id="form-login" style="display:flex; flex-direction:column; gap:16px;">
-      <input type="email" id="login-email" placeholder="USUARIO / CORREO" style="padding:12px; border:1px solid #eeece7; border-radius:8px;" required>
-      <input type="password" id="login-pass" placeholder="CONTRASEÑA" style="padding:12px; border:1px solid #eeece7; border-radius:8px;" required>
-      <button type="submit" style="background:#1e3a2f; color:#fff; padding:12px; border:none; border-radius:8px; font-weight:700; cursor:pointer;">Ingresar a la tienda %7F👟%7F</button>
+      <div class="form-group">
+        <label style="font-size: 12px; font-weight: 700; color: #5c6761; margin-bottom: 6px; display: block;">USUARIO / CORREO</label>
+        <input type="email" id="login-email" placeholder="Ingresa tu correo electrónico" style="width:100%; padding:12px; border:1px solid #eeece7; border-radius:8px; box-sizing:border-box;" required>
+      </div>
+      <div class="form-group">
+        <label style="font-size: 12px; font-weight: 700; color: #5c6761; margin-bottom: 6px; display: block;">CONTRASEÑA</label>
+        <input type="password" id="login-pass" placeholder="Ingresa tu clave de acceso" style="width:100%; padding:12px; border:1px solid #eeece7; border-radius:8px; box-sizing:border-box;" required>
+      </div>
+      <button type="submit" style="background:#1e3a2f; color:#fff; padding:12px; border:none; border-radius:8px; font-weight:700; cursor:pointer; width:100%; margin-top:8px;">Ingresar a la tienda 👟</button>
     </form>
   </section>
 
   <section id="register-section" style="display:none; max-width: 450px; background: #fff; border: 1px solid #eeece7; padding: 32px; border-radius: 16px; margin: 40px auto;">
     <h2 style="font-family:'Manrope'; font-weight:800; text-align:center; margin-bottom:24px;">Crear Cuenta</h2>
     <form id="form-register" style="display:flex; flex-direction:column; gap:16px;">
-      <input type="text" id="reg-nombre" placeholder="NOMBRE COMPLETO" style="padding:12px; border:1px solid #eeece7; border-radius:8px;" required>
-      <input type="email" id="reg-email" placeholder="CORREO ELECTRÓNICO" style="padding:12px; border:1px solid #eeece7; border-radius:8px;" required>
-      <input type="password" id="reg-pass" placeholder="CONTRASEÑA SEGURA" style="padding:12px; border:1px solid #eeece7; border-radius:8px;" required>
-      <button type="submit" style="background:#ff5722; color:#fff; padding:12px; border:none; border-radius:8px; font-weight:700; cursor:pointer;">Crear mi cuenta ↗</button>
+      <div class="form-group">
+        <label style="font-size: 12px; font-weight: 700; color: #5c6761; margin-bottom: 6px; display: block;">NOMBRE COMPLETO</label>
+        <input type="text" id="reg-nombre" placeholder="Tu nombre y apellido" style="width:100%; padding:12px; border:1px solid #eeece7; border-radius:8px; box-sizing:border-box;" required>
+      </div>
+      <div class="form-group">
+        <label style="font-size: 12px; font-weight: 700; color: #5c6761; margin-bottom: 6px; display: block;">CORREO ELECTRÓNICO</label>
+        <input type="email" id="reg-email" placeholder="ejemplo@correo.com" style="width:100%; padding:12px; border:1px solid #eeece7; border-radius:8px; box-sizing:border-box;" required>
+      </div>
+      <div class="form-group">
+        <label style="font-size: 12px; font-weight: 700; color: #5c6761; margin-bottom: 6px; display: block;">CONTRASEÑA SEGURA</label>
+        <input type="password" id="reg-pass" placeholder="Crea una contraseña fuerte" style="width:100%; padding:12px; border:1px solid #eeece7; border-radius:8px; box-sizing:border-box;" required>
+      </div>
+      <button type="submit" style="background:#ff5722; color:#fff; padding:12px; border:none; border-radius:8px; font-weight:700; cursor:pointer; width:100%; margin-top:8px;">Crear mi cuenta ↗</button>
     </form>
   </section>
 
   <!-- SECCIÓN DE PAGOS CON INTEGRACIÓN RESPONSIVA -->
   <section id="carrito-section" style="max-width: 1200px; margin: 60px auto 80px; padding: 0 20px;">
-    <h2 style="font-family: 'Manrope'; font-weight: 800; font-size: 26px; margin-bottom: 24px;">%7F🛒%7F Tu Carrito de Compras</h2>
+    <h2 style="font-family: 'Manrope'; font-weight: 800; font-size: 26px; margin-bottom: 24px;">🛒 Tu Carrito de Compras</h2>
     <a href="#catalogo-section" class="btn-back" style="text-decoration: none; color: #ff5722; font-weight: 700; font-size: 14px; display: inline-block; margin-bottom: 24px;">← Seguir Comprando</a>
 
     <div class="payment-layout-wrapper" style="display: grid; grid-template-columns: 2fr 1fr; gap: 32px; align-items: start;">
       <!-- Pasarela Izquierda -->
       <div class="payment-form-card" style="background: #fff; border: 1px solid #eeece7; border-radius: 16px; padding: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.01);">
-        <h3 style="font-family: 'Manrope'; font-weight: 800; font-size: 18px; margin: 0 0 16px 0;">%7F💳%7F Mercado Pago <span style="font-weight: 500; font-size: 13px; color: #2ec4b6; background: #e6f9f7; padding: 3px 8px; border-radius: 12px; margin-left: 6px;">Transacción Segura</span></h3>
+        <h3 style="font-family: 'Manrope'; font-weight: 800; font-size: 18px; margin: 0 0 16px 0;">💳 Mercado Pago <span style="font-weight: 500; font-size: 13px; color: #2ec4b6; background: #e6f9f7; padding: 3px 8px; border-radius: 12px; margin-left: 6px;">Transacción Segura</span></h3>
         <form id="form-pasarela-pago" style="display: flex; flex-direction: column; gap: 14px;">
           <div>
             <label style="font-size: 12px; font-weight: 700; color: #5c6761; margin-bottom: 6px; display: block;">Nombre del Titular</label>
@@ -217,6 +232,7 @@
           <button type="submit" class="btn-submit-payment" style="background: #1e3a2f; color: #fff; border: none; padding: 14px; border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 10px; width:100%;">Concluir Pago y Descargar Factura 📄</button>
         </form>
       </div>
+
       <!-- Ticket Factura Derecho -->
       <div class="invoice-summary-card" style="background: #fafaf9; border: 1px solid #eeece7; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px;">
         <div style="border-bottom: 2px dashed #eeece7; padding-bottom: 12px; text-align: center;">
@@ -235,7 +251,7 @@
         </div>
         <div style="border-top: 2px dashed #eeece7; padding-top: 14px; display: flex; justify-content: space-between; align-items: center;">
           <span style="font-weight: 800; font-size: 15px;">TOTAL PAGADO:</span>
-          <span id="checkout-total-amount" style="font-family: 'Manrope'; font-weight: 800; font-size: 20px; color: #ff5722;">$0.00 MXN</span>
+          <span id="checkout-total-amount" style="font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 20px; color: #ff5722;">$0.00 MXN</span>
         </div>
       </div>
     </div>
@@ -244,10 +260,10 @@
   <!-- Modales de Éxito de Compra -->
   <div id="modal-exito-compra" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 1000; place-items: center; padding: 20px;">
     <div style="background: #fff; padding: 40px; border-radius: 16px; text-align: center; max-width: 400px; width: 100%;">
-      <span style="font-size: 48px;">%7F🎉%7F</span>
+      <span style="font-size: 48px;">🎉</span>
       <h2>¡Transacción Completada!</h2>
       <p style="color: #5c6761; font-size: 14px;">Tu archivo de comprobante de compra PDF se ha descargado de manera automática.</p>
-      <button onclick="document.getElementById('modal-exito-compra').style.display='none'" style="background:#1e3a2f; color:#fff; border:none; padding:12px; width:100%; border-radius:8px; font-weight:700; margin-top:16px; cursor:pointer;">Seguir comprando %7F👟%7F</button>
+      <button onclick="document.getElementById('modal-exito-compra').style.display='none'" style="background:#1e3a2f; color:#fff; border:none; padding:12px; width:100%; border-radius:8px; font-weight:700; margin-top:16px; cursor:pointer;">Seguir comprando 👟</button>
     </div>
   </div>
 
