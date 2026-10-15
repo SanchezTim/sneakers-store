@@ -1,6 +1,7 @@
 "use strict";
 
-const URL_API_LOCAL = "http://localhost:3000/api";
+// Ruta relativa universal compatible con local (XAMPP) y producción (Clever Cloud)
+const URL_API_LOCAL = "/api";
 
 // Guardián Escolar de Seguridad: Evita accesos fraudulentos por URL
 document.addEventListener("DOMContentLoaded", () => {
@@ -21,7 +22,6 @@ window.cargarDashboardCompleto = function() {
     .then(res => res.json())
     .then(res => {
       if (res.exito && res.data) {
-        // En algunas configuraciones de mysql2 viene como arreglo o como objeto directo
         const stats = Array.isArray(res.data) ? res.data[0] : res.data;
         document.getElementById("kpi-modelos").textContent = stats.total_modelos || 0;
         document.getElementById("kpi-stock").textContent = `${stats.stock_total || 0} pares`;
@@ -29,6 +29,7 @@ window.cargarDashboardCompleto = function() {
       }
     })
     .catch(err => console.error("Error al descargar KPIs:", err));
+
   // 2. Mapear tabla física de inventario
   fetch(`${URL_API_LOCAL}/admin/productos`)
     .then(res => res.json())
@@ -90,7 +91,7 @@ window.modificarExistenciasPrompt = function(id, stockActual, nombreProducto) {
   const sesion = JSON.parse(localStorage.getItem("usuario"));
   const adminName = sesion ? sesion.nombre : "Administrador";
 
-  const input = prompt(`Modificar Stock de: "${nombreProducto}"\n\nCantidad actual en XAMPP: ${stockActual} unidades.\nIngresa las nuevas existencias:`, stockActual);
+  const input = prompt(`Modificar Stock de: "${nombreProducto}"\n\nCantidad actual en la nube: ${stockActual} unidades.\nIngresa las nuevas existencias:`, stockActual);
   if (input === null) return;
 
   const nuevoStock = parseInt(input.trim(), 10);
@@ -109,8 +110,7 @@ window.modificarExistenciasPrompt = function(id, stockActual, nombreProducto) {
   .catch(() => alert("Fallo al actualizar el inventario físico en MySQL."));
 };
 
-// FUNCIÓN CRÍTICA CORREGIDA PARA CERRAR SESIÓN DE MANERA SEGURA
 window.cerrarSesionAdmin = function() {
   localStorage.removeItem("usuario");
-  window.location.href = "index.html"; // Remueve las credenciales y lo bota a la tienda
+  window.location.href = "index.html";
 };

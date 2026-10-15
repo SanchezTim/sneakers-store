@@ -79,7 +79,6 @@
 .admin-table td {
   padding: 12px 8px;
 }
-
 .bitacora-card {
   background: var(--white);
   border: 1px solid var(--line);
@@ -130,29 +129,54 @@
   box-shadow: 0 4px 12px rgba(217, 56, 56, 0.15);
 }
 
-/* Estilización interactiva de las filas de la tabla */
 .admin-table tbody tr {
   transition: background-color 0.2s ease;
 }
 .admin-table tbody tr:hover {
-  background-color: #fcfcfb !important; /* Ilumina la fila donde está el cursor */
+  background-color: #fcfcfb !important;
 }
 
-/* Animación para el botón del engranaje de edición */
 .admin-table td button {
   transition: transform 0.2s ease, opacity 0.2s;
   opacity: 0.7;
 }
 .admin-table td button:hover {
-  transform: scale(1.2) rotate(45deg); /* El engrane gira levemente al pasar el mouse */
+  transform: scale(1.2) rotate(45deg);
   opacity: 1;
 }
 
-/* Tarjetas KPI interactivas */
 .kpi-card {
   transition: transform 0.25s ease, box-shadow 0.25s ease !important;
 }
 .kpi-card:hover {
   transform: translateY(-3px);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.03) !important;
+}
+
+/* ==========================================================================
+   OPTIMIZACIÓN RESPONSIVA EXCLUSIVA PARA MÓVILES (SNEAKERSDASHBOARD)
+   ========================================================================== */
+@media (max-width: 768px) {
+  .admin-header-row {
+    flex-direction: column !important;
+    gap: 12px !important;
+    text-align: center !important;
+    padding-bottom: 20px !important;
+  }
+
+  .admin-dashboard-container {
+    padding: 0 12px !important;
+    margin: 15px auto !important;
+  }
+
+  .admin-table-card {
+    padding: 12px !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .admin-split-layout {
+    grid-template-columns: 1fr !important;
+    gap: 24px !important;
+  }
 }
