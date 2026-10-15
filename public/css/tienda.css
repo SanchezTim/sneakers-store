@@ -460,3 +460,13 @@
     box-sizing: border-box !important;
   }
 }
+
+/* ==========================================================================
+   COLCHÓN LATERAL PARA LA PASARELA DE PAGOS EN CELULARES
+   ========================================================================== */
+@media (max-width: 768px) {
+  .payment-layout-wrapper {
+    padding: 0 16px !important; /* Agrega un margen interno izquierdo y derecho */
+    box-sizing: border-box !important;
+  }
+}
