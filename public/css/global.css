@@ -159,6 +159,39 @@ button { cursor: pointer; }
   align-items: center;
   justify-content: center;
 }
+/* ==========================================
+   AJUSTES RESPONSIVOS PARA MÓVIL (SNEAKERS STORE)
+   ========================================== */
+
+/* 1. Evitar que la ventana del chatbot desborde la pantalla en celulares */
+@media (max-width: 400px) {
+  .chatbot-window {
+    width: calc(100vw - 48px) !important; /* Toma el ancho de la pantalla restando los márgenes */
+    right: -10px !important; /* Lo alinea de forma estética con el botón */
+  }
+}
+
+/* 2. Reparar desborde horizontal del carrito y el botón de pago */
+@media (max-width: 768px) {
+  #resumenCarrito {
+    max-width: 100% !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    padding: 16px !important;
+    margin: 15px auto !important;
+  }
+
+  .summary-row {
+    flex-wrap: wrap !important; /* Evita que el precio empuje el contenedor hacia la derecha */
+    gap: 8px;
+  }
+
+  .btn-checkout {
+    width: 100% !important; /* Hace que el botón naranja baje y ocupe el ancho correcto */
+    margin-top: 16px !important;
+    display: block !important;
+  }
+}
 
 .chatbot-close-x:hover {
   opacity: 0.7;
