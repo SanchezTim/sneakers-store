@@ -5,20 +5,21 @@
   max-width: 1370px !important;
   margin: 24px auto 0 !important;
   padding: 48px clamp(24px, 6vw, 120px) !important;
-  /* Degradado de fondo radial con iluminación de estudio fotográfico */
   background: radial-gradient(circle at 85% 50%, #f7f5ef 0%, #eceae3 100%) !important;
-  display: grid !important;
-  grid-template-columns: 1.1fr 0.9fr !important; /* Equilibra el ancho de ambos bloques */
+  display: flex !important;
+  flex-wrap: wrap !important; /* Permite adaptación en múltiples pantallas */
+  justify-content: space-between !important;
   align-items: center !important;
   gap: 48px !important;
   position: relative !important;
-  overflow: visible !important; /* Permite que el tenis sobresalga de la caja gris */
+  overflow: visible !important;
   border-radius: 16px;
 }
 
 .hero-copy { 
   position: relative; 
   z-index: 2; 
+  flex: 1 1 500px !important; /* Hace que el texto sea elástico */
 }
 
 .eyebrow {
@@ -50,15 +51,13 @@
   margin-bottom: 28px;
   max-width: 480px;
 }
-
 /* INTERACCIÓN DE LA TARJETA COMPACTA Y EL CALZADO FLOTANTE TRIDIMENSIONAL */
 .hero-image {
-  width: 100% !important;
+  flex: 1 1 450px !important;
   height: 360px !important;
   display: flex !important;
   align-items: center !important;
   position: relative !important;
-  /* Animación armónica flotante continua para todo el conjunto derecho */
   animation: flotarTenisHeroPremium 4.5s infinite ease-in-out !important;
 }
 
@@ -73,8 +72,8 @@
   position: absolute !important;
   left: 0 !important;
   top: 50% !important;
-  transform: translateY(-50%) !important; /* La centra verticalmente perfecto */
-  z-index: 5 !important; /* La pone por encima de cualquier fondo */
+  transform: translateY(-50%) !important;
+  z-index: 5 !important;
   text-align: left !important;
 }
 
@@ -125,13 +124,12 @@
   box-shadow: 0 6px 16px rgba(243, 107, 33, 0.2) !important;
 }
 
-/* Calibración milimétrica de espaciado y alineación tridimensional */
 .hero-shoe-render {
   width: 380px !important;
   height: 380px !important;
   position: absolute !important;
-  right: -90px !important; /* Cambiado de -50px a -90px para alejarlo hacia la derecha */
-  top: 48% !important;   /* Cambiado a 48% para que flote a la altura perfecta del texto */
+  right: -90px !important;
+  top: 48% !important;
   transform: translateY(-50%) !important;
   z-index: 2 !important;
   pointer-events: none;
@@ -256,7 +254,6 @@
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(243, 107, 33, 0.2);
 }
-
 /* ==========================================================================
    ESTRUCTURA DE COLUMNAS EXCLUSIVA PARA COMPUTADORAS (PANTALLAS GRANDES PC)
    ========================================================================= */
@@ -343,17 +340,11 @@
 
 .btn-checkout:hover { background: var(--orange-dark); }
 
-/* ==========================================================================
-   ANIMACIÓN INTERACTIVA DE OSCILACIÓN VERTICAL (KEYFRAMES)
-   ========================================================================= */
 @keyframes flotarTenisHeroPremium {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-12px); }
 }
 
-/* ==========================================================================
-   DISEÑO PREMIUM CORREGIDO PARA EL CARRITO VACÍO (UI BALANCED)
-   ========================================================================== */
 .empty-cart-premium {
   display: flex !important;
   flex-direction: column !important;
@@ -361,22 +352,21 @@
   justify-content: center !important;
   text-align: center !important;
   padding: 60px 40px !important;
-  list-style: none !important; /* <- ESTO ELIMINA EL PUNTO NEGRO DE LA VIÑETA */
+  list-style: none !important;
   list-style-type: none !important;
   background: var(--white) !important;
   border-radius: 16px !important;
   border: 1px solid var(--line) !important;
   box-shadow: var(--shadow) !important;
-  width: 100% !important; /* <- FORZA A QUE SE EXTIENDA DE FORMA ELEGANTE */
+  width: 100% !important;
   max-width: 700px !important;
-  margin: 40px auto !important; /* <- CENTRA LA TARJETA EN MEDIO DE LA PÁGINA */
+  margin: 40px auto !important;
 }
 
 .empty-cart-icon {
   font-size: 64px !important;
   margin-bottom: 20px !important;
   filter: drop-shadow(0 8px 16px rgba(0,0,0,0.04));
-  animation: bounceSuave 3s infinite ease-in-out;
   display: inline-block !important;
 }
 
@@ -414,4 +404,59 @@
   background: var(--orange) !important;
   transform: translateY(-2px) !important;
   box-shadow: 0 6px 16px rgba(243, 107, 33, 0.2) !important;
+}
+
+/* ==========================================================================
+   SECCIÓN DE MEDIA QUERIES RESPONSIVAS PARA DISPOSITIVOS MÓVILES (REDISEÑO)
+   ========================================================================= */
+@media (max-width: 768px) {
+  .hero {
+    flex-direction: column !important;
+    padding: 32px 20px !important;
+    text-align: center !important;
+    gap: 32px !important;
+  }
+
+  .hero-copy {
+    flex: 1 1 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+  }
+
+  .hero p {
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+
+  .hero-image {
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    height: 480px !important; /* Da espacio vertical extra para apilar elementos */
+    display: flex !important;
+    flex-direction: column-reverse !important; /* Pone la tarjeta blanca ABAJO del tenis */
+    justify-content: center !important;
+    align-items: center !important;
+  }
+
+  .hero-shoe-render {
+    position: relative !important;
+    right: 0 !important;
+    top: 0 !important;
+    transform: none !important;
+    width: 280px !important;
+    height: 280px !important;
+    margin-bottom: 20px !important;
+  }
+
+  .hero-featured-card {
+    position: relative !important;
+    left: 0 !important;
+    top: 0 !important;
+    transform: none !important;
+    width: 100% !important;
+    max-width: 290px !important;
+    margin: 0 auto !important;
+    box-sizing: border-box !important;
+  }
 }
