@@ -16,6 +16,7 @@ app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] })
 
 // Pool de conexión optimizado hacia MySQL (Clever Cloud en nube o XAMPP local)
 const db = mysql.createPool({
+  multipleStatements: true,
   host: process.env.MYSQL_ADDON_HOST || 'localhost',
   user: process.env.MYSQL_ADDON_USER || 'root',
   password: process.env.MYSQL_ADDON_PASSWORD || '',
@@ -30,10 +31,51 @@ db.getConnection((err, connection) => {
   if (err) {
     console.error('❌ Error crítico al conectar con MySQL:', err.message);
   } else {
-    console.log('🚀 Conexión exitosa con la base de datos.');
-    connection.release();
+    console.log('🚀 Conexión exitosa. Sincronizando tablas en Clever Cloud...');
+
+    const scriptTablas = `
+      CREATE TABLE IF NOT EXISTS usuarios (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        nombre VARCHAR(100) NOT NULL,
+        email VARCHAR(100) UNIQUE NOT NULL,
+        password VARCHAR(255) NOT NULL,
+        rol VARCHAR(50) DEFAULT 'cliente'
+      );
+      CREATE TABLE IF NOT EXISTS productos (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        nombre VARCHAR(100) NOT NULL,
+        marca VARCHAR(50) NOT NULL,
+        precio DECIMAL(10,2) NOT NULL,
+        stock INT NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS bitacora (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        descripcion TEXT NOT NULL,
+        fecha DATETIME NOT NULL
+      );
+    `;
+
+    connection.query(scriptTablas, (error) => {
+      if (error) {
+        console.error('⚠️ Error al estructurar tablas:', error.message);
+      } else {
+        console.log('✅ Tablas verificadas en MySQL remota.');
+        
+        connection.query('SELECT COUNT(*) AS total FROM productos', (err, rows) => {
+          if (!err && rows && (rows[0]?.total === 0 || rows.total === 0)) {
+            const sqlInsert = "INSERT INTO productos (nombre, marca, precio, stock) VALUES " +
+              "('Air Max Pulse 90', 'Nike', 3299.00, 10), " +
+              "('Dunk Low Panda', 'Nike', 2599.00, 2), " +
+              "('Forum Low Classic', 'Adidas', 2299.00, 15)";
+            connection.query(sqlInsert, () => console.log('📦 Productos iniciales inyectados con éxito.'));
+          }
+        });
+      }
+      connection.release();
+    });
   }
 });
+
 // ==========================================
 // ENDPOINTS DE LA API (RUTAS ACADÉMICAS)
 // ==========================================
