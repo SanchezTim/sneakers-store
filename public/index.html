@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sneakers Store | Proyecto TSPW</title>
   <link href="https://googleapis.com" rel="stylesheet">
-  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/global.css">
   <link rel="stylesheet" href="css/tienda.css">
-
-  <!-- Optimización de Compactación Total: Succiona espacios muertos en móviles -->
+  <script src="https://cloudflare.com"></script>
+  <!-- Optimización Estética Móvil: Compactar Carrito, Resumen y Ticket Corto -->
+    <!-- Optimización de Compactación Total: Succiona espacios muertos en móviles -->
   <style>
     @media (max-width: 768px) {
-      /* Unificar contenedores flex y eliminar márgenes exagerados */
+      /* 1. Unificar contenedores flex y eliminar márgenes exagerados */
       main div, section div, .payment-layout-wrapper {
         display: flex !important;
         flex-direction: column !important;
@@ -20,9 +21,9 @@
         gap: 8px !important;
       }
 
-      /* Compactar tarjetas de productos del carrito y arrimar los textos */
+      /* 2. Compactar tarjetas de productos del carrito y arrimar los textos */
       #carrito-section div, [id*="carrito"] div {
-        padding: 4px !important;
+        padding: 4px !important; /* Colchón mínimo para pegar los elementos */
         margin: 0 !important;
         gap: 4px !important;
       }
@@ -43,7 +44,7 @@
         font-size: 13px !important;
       }
 
-      /* Reducir la altura del bloque "Resumen de compra" */
+      /* 3. Reducir la altura del bloque "Resumen de compra" */
       .invoice-summary-card, 
       div[style*="background: #fafaf9"],
       div[style*="background:#fafaf9"] {
@@ -57,24 +58,28 @@
         margin: 2px 0 !important;
       }
 
-      /* Estilizar el recibo de compra final estilo Miniprint */
+      /* 4. Estilizar el recibo de compra final estilo Miniprint */
       pre, .ticket-print, [style*="font-family: monospace"], [style*="font-family:monospace"] {
         font-size: 11px !important;
-        line-height: 1.2 !important;
+        line-height: 1.2 !important; /* Junta las líneas del ticket */
         padding: 10px !important;
         margin: 0 auto !important;
         width: 100% !important;
         box-sizing: border-box !important;
       }
-
-      /* REFINAMIENTO PREMIUM: ALINEACIÓN DE TEXTOS Y BOTÓN ELIMINAR */
+    }
+          /* ==========================================================================
+         REFINAMIENTO PREMIUM: ALINEACIÓN DE TEXTOS Y BOTÓN ELIMINAR en MÓVIL
+         ========================================================================== */
+         
+      /* Forzar que el renglón superior tape por completo la tarjeta y empuje el bote a la derecha */
       #carrito-section .cart-item, 
       [id*="carrito"] .cart-item,
       #carrito-section div div div {
         display: flex !important;
-        flex-direction: row !important;
+        flex-direction: row !important; /* Alinea imagen y textos de lado a lado */
         align-items: center !important;
-        justify-content: space-between !important;
+        justify-content: space-between !important; /* Empuja el bote al extremo derecho */
         width: 100% !important;
         padding: 8px !important;
         box-sizing: border-box !important;
@@ -86,9 +91,9 @@
         display: inline-block !important;
       }
 
-      /* Hacer que el bote de basura se vea un poco más sutil y estilizado al extremo derecho */
+      /* Hacer que el bote de basura se vea un poco más sutil y estilizado */
       button[onclick*="eliminar"], .btn-delete, img[src*="trash"] {
-        margin-left: auto !important;
+        margin-left: auto !important; /* Garantiza su posición al extremo derecho */
         cursor: pointer !important;
         opacity: 0.7 !important;
         transition: opacity 0.2s !important;
@@ -97,188 +102,228 @@
         opacity: 1 !important;
       }
 
-      .payment-form-card, form, input, .btn-submit-payment {
-        width: 100% !important;
-        box-sizing: border-box !important;
-      }
-    }
   </style>
 </head>
 <body>
 
-  <!-- Cintilla Informativa Superior -->
-  <div style="background: #1e3a2f; color: #ffffff; text-align: center; padding: 8px 12px; font-size: 11px; font-family: 'Manrope', sans-serif; font-weight: 700; letter-spacing: 0.05em;">
-    Envío gratis en compras mayores a $4,500 MXN • 🔥 Aprovecha 3 y 6 Meses sin Intereses
+  <div class="announcement">
+    Envío gratis en compras mayores a <span>$4,500 MXN</span> • 🔥 Aprovecha 3 y 6 Meses sin Intereses
   </div>
-  <!-- Encabezado de Navegación Comercial -->
-  <header class="site-header" style="box-shadow: 0 2px 10px rgba(0,0,0,0.02); background:#fff; position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; padding: 16px 40px;">
-    <div class="logo-container" style="display:flex; align-items:center;">
-      <span style="font-size: 24px; margin-right: 8px;">👟</span>
-      <h1 style="font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 20px; letter-spacing: -0.03em; margin: 0; color: #1e3a2f;">
-        SNEAKERS<span style="color: #ff5722;">STORE</span>
-      </h1>
-    </div>
-    <nav class="main-nav" style="display: flex; gap: 24px; align-items: center;">
-      <a href="#hero-section" style="font-family: 'Manrope'; font-weight: 700; font-size: 14px; color: #1e3a2f; text-decoration: none;">Inicio</a>
-      <a href="#catalogo-section" style="font-family: 'Manrope'; font-weight: 700; font-size: 14px; color: #1e3a2f; text-decoration: none;">Catálogo</a>
-      <a href="#contacto-section" style="font-family: 'Manrope'; font-weight: 700; font-size: 14px; color: #1e3a2f; text-decoration: none;">Contacto</a>
-      <a href="admin.html" style="font-family: 'Manrope'; font-weight: 700; font-size: 14px; color: #1e3a2f; text-decoration: none; background: #f1f3f2; padding: 6px 12px; border-radius: 8px;">Dashboard 🛠️</a>
+
+  <header class="site-header">
+    <a href="#" class="brand" onclick="cambiarVista('inicio')">
+      <div class="brand-mark">👟</div>
+      <span>SNEAKERS<span class="brand-light">STORE</span></span>
+    </a>
+    
+    <button class="menu-toggle" id="menuToggleBtn" aria-label="Abrir menú">
+      ☰
+    </button>
+    
+    <nav class="main-nav" id="mainNav">
+      <button class="nav-btn active" onclick="cerrarMenuMovil('inicio')">Inicio</button>
+      <button class="nav-btn" onclick="cerrarMenuMovil('productos')">Catálogo</button>
+      <button class="nav-btn" onclick="cerrarMenuMovil('contacto')">Contacto</button>
+      <button class="nav-btn" id="menuLoginBtn" onclick="cerrarMenuMovil('login')">Iniciar Sesión 👤</button>
     </nav>
+
+    <div class="header-actions">
+      <button class="icon-button" onclick="cambiarVista('carrito')">
+        🛒 <span class="cart-count" id="cartCount">0</span>
+      </button>
+    </div>
   </header>
 
-  <!-- Sección Hero con Posiciones Absolutas Originales Fijas -->
-  <section id="hero-section" class="hero" style="max-width: 1370px; margin: 24px auto 0; padding: 48px 40px; background: radial-gradient(circle at 85% 50%, #f7f5ef 0%, #eceae3 100%); display: flex; justify-content: space-between; align-items: center; position: relative; border-radius: 16px; min-height: 400px;">
-    <div class="hero-copy" style="max-width: 550px; z-index: 2;">
-      <div class="eyebrow" style="font-size: 11px; font-weight: 800; color: #ff5722; letter-spacing: .15em; margin-bottom: 16px;">NUEVA COLECCIÓN DE TEMPORADA</div>
-      <h1 style="font-size: 48px; font-weight: 800; line-height: 1.1; margin: 0 0 20px; color: #1e3a2f;">Encuentra tu estilo <em style="font-style: normal; color: #ff5722;">urbano</em></h1>
-      <p style="font-size: 15px; color: #5c6761; line-height: 1.6; margin-bottom: 28px;">Modelos exclusivos directos de distribuidores autorizados. Calidad garantizada al 100% para tus pasos diarios.</p>
-      <a href="#catalogo-section" style="background: #1e3a2f; color: #fff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-family: 'Manrope'; font-weight: 700; font-size: 14px;">Comprar Ahora ↗</a>
-    </div>
+  <main>
     
-    <div class="hero-image" style="position: absolute; right: 40px; top: 50%; transform: translateY(-50%); width: 600px; height: 380px; display: flex; align-items: center;">
-      <div class="hero-featured-card" style="background: #fff; border: 1px solid #eeece7; border-radius: 16px; padding: 24px; max-width: 250px; box-shadow: 0 12px 32px rgba(0,0,0,0.04); position: absolute; left: 0; z-index: 5;">
-        <span class="hot-release-tag" style="background: #ff5722; color: #fff; font-size: 9px; font-weight: 800; padding: 4px 10px; border-radius: 12px; display: inline-block; margin-bottom: 10px;">HOT RELEASE</span>
-        <h2 style="font-size: 20px; font-weight: 800; margin: 0 0 6px 0; color: #1e3a2f;">Air Max Pulse 90</h2>
-        <p style="font-size: 11px; color: #5c6761; margin: 0 0 16px 0; line-height: 1.4;">Edición especial con amortiguación premium optimizada para el asfalto urbano.</p>
-        <button style="background: #1e3a2f; color: #fff; border: none; width: 100%; padding: 10px; border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer;">Llevartelos ya ↗</button>
-      </div>
-      <div class="hero-shoe-render" style="width: 420px; height: 420px; position: absolute; right: 0; z-index: 2;">
-        <img src="img/nike.png" alt="Air Max Pulse 90 Masters" style="width: 100%; height: 100%; object-fit: contain;">
-      </div>
-    </div>
-  </section>
-
-  <!-- Catálogo Comercial -->
-  <section id="catalogo-section" class="admin-dashboard-container" style="max-width: 1200px; margin: 60px auto 0; padding: 0 20px;">
-    <h2 style="font-weight: 800; font-size: 26px; margin: 0 0 24px 0;">Nuestro Catálogo (0 modelos)</h2>
-    <div class="product-grid" id="contenedor-tienda-productos" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px;">
-      <!-- Las tarjetas se inyectan automáticamente desde MySQL por tienda.js -->
-    </div>
-  </section>
-  <!-- Formulario de Contacto -->
-  <section id="contacto-section" style="max-width: 600px; background: #fff; border: 1px solid #eeece7; padding: 32px; border-radius: 16px; margin: 60px auto 0;">
-    <h3 style="font-family: 'Manrope'; font-weight: 800; font-size: 22px; margin: 0 0 20px 0;">Escríbenos un mensaje</h3>
-    <form style="display:flex; flex-direction:column; gap:16px;">
-      <input type="text" placeholder="Tu Nombre" style="padding:12px; border:1px solid #eeece7; border-radius:8px; font-family:'Manrope';" required>
-      <input type="email" placeholder="Tu Correo" style="padding:12px; border:1px solid #eeece7; border-radius:8px; font-family:'Manrope';" required>
-      <textarea placeholder="¿En qué te podemos ayudar?" rows="4" style="padding:12px; border:1px solid #eeece7; border-radius:8px; font-family:'Manrope';" required></textarea>
-      <button type="submit" style="background: #1e3a2f; color: #fff; border: none; padding: 12px; border-radius: 8px; font-weight: 700; cursor: pointer;">Enviar Formulario ✉</button>
-    </form>
-  </section>
-
-  <!-- Módulos Académicos de Autenticación Completos Línea por Línea -->
-  <section id="login-section" style="display:none; max-width: 450px; background: #fff; border: 1px solid #eeece7; padding: 32px; border-radius: 16px; margin: 40px auto;">
-    <h2 style="font-family:'Manrope'; font-weight:800; text-align:center; margin-bottom:24px;">Iniciar Sesión</h2>
-    <form id="form-login" style="display:flex; flex-direction:column; gap:16px;">
-      <div class="form-group">
-        <label style="font-size: 12px; font-weight: 700; color: #5c6761; margin-bottom: 6px; display: block;">USUARIO / CORREO</label>
-        <input type="email" id="login-email" placeholder="Ingresa tu correo electrónico" style="width:100%; padding:12px; border:1px solid #eeece7; border-radius:8px; box-sizing:border-box;" required>
-      </div>
-      <div class="form-group">
-        <label style="font-size: 12px; font-weight: 700; color: #5c6761; margin-bottom: 6px; display: block;">CONTRASEÑA</label>
-        <input type="password" id="login-pass" placeholder="Ingresa tu clave de acceso" style="width:100%; padding:12px; border:1px solid #eeece7; border-radius:8px; box-sizing:border-box;" required>
-      </div>
-      <button type="submit" style="background:#1e3a2f; color:#fff; padding:12px; border:none; border-radius:8px; font-weight:700; cursor:pointer; width:100%; margin-top:8px;">Ingresar a la tienda 👟</button>
-    </form>
-  </section>
-
-  <section id="register-section" style="display:none; max-width: 450px; background: #fff; border: 1px solid #eeece7; padding: 32px; border-radius: 16px; margin: 40px auto;">
-    <h2 style="font-family:'Manrope'; font-weight:800; text-align:center; margin-bottom:24px;">Crear Cuenta</h2>
-    <form id="form-register" style="display:flex; flex-direction:column; gap:16px;">
-      <div class="form-group">
-        <label style="font-size: 12px; font-weight: 700; color: #5c6761; margin-bottom: 6px; display: block;">NOMBRE COMPLETO</label>
-        <input type="text" id="reg-nombre" placeholder="Tu nombre y apellido" style="width:100%; padding:12px; border:1px solid #eeece7; border-radius:8px; box-sizing:border-box;" required>
-      </div>
-      <div class="form-group">
-        <label style="font-size: 12px; font-weight: 700; color: #5c6761; margin-bottom: 6px; display: block;">CORREO ELECTRÓNICO</label>
-        <input type="email" id="reg-email" placeholder="ejemplo@correo.com" style="width:100%; padding:12px; border:1px solid #eeece7; border-radius:8px; box-sizing:border-box;" required>
-      </div>
-      <div class="form-group">
-        <label style="font-size: 12px; font-weight: 700; color: #5c6761; margin-bottom: 6px; display: block;">CONTRASEÑA SEGURA</label>
-        <input type="password" id="reg-pass" placeholder="Crea una contraseña fuerte" style="width:100%; padding:12px; border:1px solid #eeece7; border-radius:8px; box-sizing:border-box;" required>
-      </div>
-      <button type="submit" style="background:#ff5722; color:#fff; padding:12px; border:none; border-radius:8px; font-weight:700; cursor:pointer; width:100%; margin-top:8px;">Crear mi cuenta ↗</button>
-    </form>
-  </section>
-
-  <!-- SECCIÓN DE PAGOS CON INTEGRACIÓN RESPONSIVA -->
-  <section id="carrito-section" style="max-width: 1200px; margin: 60px auto 80px; padding: 0 20px;">
-    <h2 style="font-family: 'Manrope'; font-weight: 800; font-size: 26px; margin-bottom: 24px;">🛒 Tu Carrito de Compras</h2>
-    <a href="#catalogo-section" class="btn-back" style="text-decoration: none; color: #ff5722; font-weight: 700; font-size: 14px; display: inline-block; margin-bottom: 24px;">← Seguir Comprando</a>
-
-    <div class="payment-layout-wrapper" style="display: grid; grid-template-columns: 2fr 1fr; gap: 32px; align-items: start;">
-      <!-- Pasarela Izquierda -->
-      <div class="payment-form-card" style="background: #fff; border: 1px solid #eeece7; border-radius: 16px; padding: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.01);">
-        <h3 style="font-family: 'Manrope'; font-weight: 800; font-size: 18px; margin: 0 0 16px 0;">💳 Mercado Pago <span style="font-weight: 500; font-size: 13px; color: #2ec4b6; background: #e6f9f7; padding: 3px 8px; border-radius: 12px; margin-left: 6px;">Transacción Segura</span></h3>
-        <form id="form-pasarela-pago" style="display: flex; flex-direction: column; gap: 14px;">
-          <div>
-            <label style="font-size: 12px; font-weight: 700; color: #5c6761; margin-bottom: 6px; display: block;">Nombre del Titular</label>
-            <input type="text" id="cardholderName" placeholder="Como aparece en la tarjeta" style="width: 100%; padding: 12px; border: 1px solid #eeece7; border-radius: 8px; box-sizing: border-box;" required>
+    <!-- 1. VISTA DE INICIO -->
+    <section id="inicio" class="view">
+      <div class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><i></i> NUEVA COLECCIÓN DE TEMPORADA</div>
+          <h1>Encuentra tu estilo <em>urbano</em></h1>
+          <p>Modelos exclusivos directos de distribuidores autorizados. Calidad garantizada al 100% para tus pasos diarios.</p>
+          <button class="btn-add-to-cart" style="max-width:200px;" onclick="cambiarVista('productos')">Comprar Ahora ↗</button>
+        </div>
+                <!-- CONTENEDOR HERO DERECHO: TARJETA INTERACTIVA DE COMPRA DIRECTA -->
+        <div class="hero-image">
+          <div class="hero-featured-card">
+            <span class="hot-release-tag">HOT RELEASE</span>
+            <h2>Air Max Pulse 90</h2>
+            <p>Edición especial con amortiguación premium optimizada para el asfalto urbano.</p>
+            <button class="btn-buy-now-hero" onclick="agregar(3)">
+              Llevartelos ya ↗
+            </button>
           </div>
-          <div>
-            <label style="font-size: 12px; font-weight: 700; color: #5c6761; margin-bottom: 6px; display: block;">Número de Tarjeta</label>
-            <input type="text" id="cardNumber" placeholder="0000 0000 0000 0000" style="width: 100%; padding: 12px; border: 1px solid #eeece7; border-radius: 8px; box-sizing: border-box;" required>
+          <div class="hero-shoe-render">
+            <img src="images/Nike air max.jpg" alt="Air Max Pulse 90 Masters">
           </div>
-          <div style="display: flex; gap: 12px;">
-            <div style="flex: 1;">
-              <label style="font-size: 12px; font-weight: 700; color: #5c6761; margin-bottom: 6px; display: block;">MM / AA</label>
-              <input type="text" id="cardExpiration" placeholder="MM/AA" style="width: 100%; padding: 12px; border: 1px solid #eeece7; border-radius: 8px; box-sizing: border-box;" required>
-            </div>
-            <div style="flex: 1;">
-              <label style="font-size: 12px; font-weight: 700; color: #5c6761; margin-bottom: 6px; display: block;">CVV</label>
-              <input type="password" id="securityCode" placeholder="123" maxlength="4" style="width: 100%; padding: 12px; border: 1px solid #eeece7; border-radius: 8px; box-sizing: border-box;" required>
-            </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 2. VISTA DEL CATÁLOGO -->
+    <section id="productos" class="view" hidden>
+      <div style="max-width:1200px; margin:30px auto; padding:0 16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; flex-wrap:wrap; gap:16px;">
+          <h2>Nuestro Catálogo (<span id="resultCount">0 modelos</span>)</h2>
+          <div style="display:flex; gap:12px; flex-wrap:wrap;">
+            <input type="text" placeholder="Buscar par..." oninput="buscar(this.value)" style="padding:10px 14px; border:1px solid var(--line); border-radius:8px; font-size:13px;">
+            <select onchange="ordenarProductos(this.value)" style="padding:10px; border:1px solid var(--line); border-radius:8px; font-size:13px;">
+              <option value="featured">Destacados</option>
+              <option value="low">Precio: Menor a Mayor</option>
+              <option value="high">Precio: Mayor a Menor</option>
+              <option value="name">Orden Alfabético</option>
+            </select>
           </div>
-          <button type="submit" class="btn-submit-payment" style="background: #1e3a2f; color: #fff; border: none; padding: 14px; border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 10px; width:100%;">Concluir Pago y Descargar Factura 📄</button>
+        </div>
+        <div class="product-grid" id="listaProductos"></div>
+      </div>
+    </section>
+
+    <!-- 3. VISTA DE CONTACTO -->
+    <section id="contacto" class="view" hidden>
+      <div style="max-width:550px; margin:50px auto; background:white; padding:32px; border-radius:16px; border:1px solid var(--line); box-shadow:var(--shadow);">
+        <h2 style="margin-top:0;">Escríbenos un mensaje</h2>
+        <form onsubmit="event.preventDefault(); alert('¡Mensaje enviado con éxito!'); this.reset();">
+          <input type="text" placeholder="Nombre completo" required style="width:100%; padding:12px; margin-bottom:12px; border:1px solid var(--line); border-radius:8px;">
+          <input type="email" placeholder="Correo electrónico" required style="width:100%; padding:12px; margin-bottom:12px; border:1px solid var(--line); border-radius:8px;">
+          <textarea placeholder="¿En qué podemos ayudarte?" required rows="4" style="width:100%; padding:12px; margin-bottom:16px; border:1px solid var(--line); border-radius:8px; resize:none;"></textarea>
+          <button type="submit" class="btn-add-to-cart">Enviar Formulario ✉️</button>
         </form>
       </div>
+    </section>
+    <!-- 4. VISTA DE INICIO DE SESIÓN -->
+    <section id="login" class="view" hidden>
+      <div style="max-width:400px; margin:60px auto; background:white; padding:36px; border-radius:16px; border:1px solid var(--line); box-shadow:var(--shadow);">
+        <h2 style="margin-top:0; text-align:center;">Iniciar Sesión</h2>
+        <form onsubmit="procesarLoginForm(event)">
+          <div style="margin-bottom:14px;">
+            <label style="display:block; font-size:11px; font-weight:700; margin-bottom:6px; color:var(--muted);">USUARIO / CORREO</label>
+            <input type="text" id="loginUsername" placeholder="Usuario o correo@ejemplo.com" required style="width:100%; padding:12px; border:1px solid var(--line); border-radius:8px;">
+          </div>
+          <div style="margin-bottom:20px;">
+            <label style="display:block; font-size:11px; font-weight:700; margin-bottom:6px; color:var(--muted);">CONTRASEÑA</label>
+            <input type="password" id="loginPassword" placeholder="Ingresa tu contraseña" required style="width:100%; padding:12px; border:1px solid var(--line); border-radius:8px;">
+          </div>
+          <button type="submit" class="btn-add-to-cart" style="margin-bottom:16px;">Ingresar a la tienda 👟</button>
+        </form>
+        <p style="text-align:center; font-size:13px; margin:0;">¿No tienes una cuenta? <a href="#" onclick="cambiarVista('registro')" style="color:var(--orange); font-weight:700; text-decoration:none;">Regístrate aquí</a></p>
+      </div>
+    </section>
 
-      <!-- Ticket Factura Derecho -->
-      <div class="invoice-summary-card" style="background: #fafaf9; border: 1px solid #eeece7; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px;">
-        <div style="border-bottom: 2px dashed #eeece7; padding-bottom: 12px; text-align: center;">
-          <h3 style="font-family: 'Manrope'; font-weight: 800; font-size: 16px; margin: 0;">SNEAKERS STORE S.A.</h3>
-          <p style="font-size: 11px; color: #5c6761; margin: 4px 0 0 0;">RFC: SST-092312-TSP</p>
-        </div>
-        <div style="display: flex; flex-direction: column; gap: 10px; font-size: 13px;" id="checkout-items-list">
-          <div style="display: flex; justify-content: space-between; color: #5c6761;">
-            <span>Subtotal Productos</span>
-            <span style="font-weight: 700; color: #1e3a2f;">$0.00</span>
+    <!-- 5. VISTA DE REGISTRO -->
+    <section id="registro" class="view" hidden>
+      <div style="max-width:400px; margin:60px auto; background:white; padding:36px; border-radius:16px; border:1px solid var(--line); box-shadow:var(--shadow);">
+        <h2 style="margin-top:0; text-align:center;">Crear Cuenta</h2>
+        <form onsubmit="procesarRegistroForm(event)">
+          <div style="margin-bottom:12px;">
+            <label style="display:block; font-size:11px; font-weight:700; margin-bottom:4px; color:var(--muted);">NOMBRE COMPLETO</label>
+            <input type="text" id="registroNombre" placeholder="Tu nombre real" required style="width:100%; padding:12px; border:1px solid var(--line); border-radius:8px;">
           </div>
-          <div style="display: flex; justify-content: space-between; color: #5c6761;">
-            <span>Envío Estándar</span>
-            <span style="color: #2ec4b6; font-weight: 700;">Gratis 🔥</span>
+          <div style="margin-bottom:12px;">
+            <label style="display:block; font-size:11px; font-weight:700; margin-bottom:4px; color:var(--muted);">CORREO ELECTRÓNICO</label>
+            <input type="email" id="registroEmail" placeholder="correo@ejemplo.com" required style="width:100%; padding:12px; border:1px solid var(--line); border-radius:8px;">
           </div>
+          <div style="margin-bottom:20px;">
+            <label style="display:block; font-size:11px; font-weight:700; margin-bottom:4px; color:var(--muted);">CONTRASEÑA SEGURA</label>
+            <input type="password" id="registroPassword" placeholder="Crea una clave" required style="width:100%; padding:12px; border:1px solid var(--line); border-radius:8px;">
+          </div>
+          <button type="submit" class="btn-add-to-cart" style="margin-bottom:16px;">Crear mi cuenta ↗</button>
+        </form>
+        <p style="text-align:center; font-size:13px; margin:0;">¿Ya tienes una cuenta? <a href="#" onclick="cambiarVista('login')" style="color:var(--orange); font-weight:700; text-decoration:none;">Inicia sesión aquí</a></p>
+      </div>
+    </section>
+
+    <!-- 6. VISTA DEL CARRITO CORREGIDA -->
+    <section id="carrito" class="view" hidden>
+      <div style="max-width:1100px; margin:30px auto; padding:0 16px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <h2 style="margin:0;">Tu Carrito de Compras</h2>
+          <button onclick="cambiarVista('productos')" style="background: none; border: 1px solid var(--ink); padding: 8px 16px; border-radius: 8px; font-weight: 600; cursor: pointer;">
+            ← Seguir Comprando
+          </button>
         </div>
-        <div style="border-top: 2px dashed #eeece7; padding-top: 14px; display: flex; justify-content: space-between; align-items: center;">
-          <span style="font-weight: 800; font-size: 15px;">TOTAL PAGADO:</span>
-          <span id="checkout-total-amount" style="font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 20px; color: #ff5722;">$0.00 MXN</span>
+        <div class="cart-container-layout">
+          <!-- Aquí removemos los estilos en línea rígidos viejos para que tienda.css tome el control global -->
+          <ul class="cart-main-content" id="listaCarrito"></ul>
+          <div class="cart-sidebar-summary" id="resumenCarrito"></div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Modales de Éxito de Compra -->
-  <div id="modal-exito-compra" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 1000; place-items: center; padding: 20px;">
-    <div style="background: #fff; padding: 40px; border-radius: 16px; text-align: center; max-width: 400px; width: 100%;">
-      <span style="font-size: 48px;">🎉</span>
-      <h2>¡Transacción Completada!</h2>
-      <p style="color: #5c6761; font-size: 14px;">Tu archivo de comprobante de compra PDF se ha descargado de manera automática.</p>
-      <button onclick="document.getElementById('modal-exito-compra').style.display='none'" style="background:#1e3a2f; color:#fff; border:none; padding:12px; width:100%; border-radius:8px; font-weight:700; margin-top:16px; cursor:pointer;">Seguir comprando 👟</button>
-    </div>
-  </div>
+    <!-- 7. PANTALLA DE CHECKOUT -->
+    <section id="checkout" class="view" hidden>
+      <div style="max-width:900px; margin:40px auto; padding:0 16px; display:grid; grid-template-columns:1fr 380px; gap:32px;">
+        <div style="background:white; padding:24px; border-radius:12px; border:1px solid var(--line);">
+          <h3 style="margin-top:0; color:#009ee3;">Mercado Pago Transacción Segura</h3>
+          <form onsubmit="procesarPagoFinal(event)">
+            <input type="text" placeholder="Nombre del titular" required style="width:100%; padding:12px; margin-bottom:12px; border:1px solid #ddd; border-radius:8px;">
+            <input type="text" placeholder="Número de Tarjeta" required style="width:100%; padding:12px; margin-bottom:12px; border:1px solid #ddd; border-radius:8px;">
+             <div style="display:flex; gap:16px; margin-bottom:16px; width:100%;">
+            <input type="text" placeholder="MM/AA" required style="width:50%; padding:12px; border:1px solid #ddd; border-radius:8px;">
+            <input type="text" placeholder="CVV" maxlength="3" oninput="this.value = this.value.replace(/\D/g, '')" required style="width:50%; padding:12px; border:1px solid #ddd; border-radius:8px;">
+          </div>
 
-  <!-- Chatbot de Soporte Técnico en Línea integrado -->
-  <div style="position: fixed; bottom: 20px; right: 20px; background: #fff; border: 1px solid #eeece7; border-radius: 12px; width: 300px; box-shadow: 0 8px 24px rgba(0,0,0,0.05); font-family: 'Manrope'; z-index: 999;">
-    <div style="background: #1e3a2f; color: #fff; padding: 12px; border-radius: 12px 12px 0 0; display: flex; justify-content: space-between; align-items: center;">
-      <div style="display:flex; align-items:center; gap:8px;"><span style="color:#2ec4b6;">●</span><strong style="font-size:13px;">Soporte Sneaker Store</strong></div>
-      <span>✕</span>
-    </div>
-    <div style="padding: 16px; font-size: 13px;">
-      <p style="margin:0 0 12px 0; background:#f5f5f3; padding:8px; border-radius:8px;">¡Hola! ¿En qué puedo ayudarte hoy?</p>
-      <div style="display:flex; flex-direction:column; gap:6px;">
-        <button style="text-align:left; background:none; border:1px solid #eeece7; padding:6px; border-radius:6px; font-size:11px; cursor:pointer;">⏱ Horarios de atención</button>
-        <button style="text-align:left; background:none; border:1px solid #eeece7; padding:6px; border-radius:6px; font-size:11px; cursor:pointer;">🚚 Tiempos y costos de envío</button>
-        <button style="text-align:left; background:none; border:1px solid #eeece7; padding:6px; border-radius:6px; font-size:11px; cursor:pointer;">👤 Hablar con un asesor humano</button>
+            <button type="submit" style="width:100%; background:#009ee3; color:white; border:none; padding:14px; border-radius:8px; font-weight:800;">Concluir Pago y Descargar Factura 📄</button>
+          </form>
+        </div>
+
+        <div style="background:white; border:1px dashed #999; padding:24px; font-family:'Courier New', monospace; font-size:12px;" id="ticketImprimible">
+          <div style="text-align:center; margin-bottom:16px;">
+            <h3 style="margin:0;">SNEAKERS STORE S.A.</h3>
+            <p id="ticketFecha">Fecha: --/--/----</p>
+            <p style="margin:0;">RFC: SST-092312-TSP</p>
+          </div>
+          <hr style="border:0; border-top:1px dashed #333; margin-bottom:12px;">
+          <div id="ticketProductosListado" style="min-height:60px;"></div>
+          <hr style="border:0; border-top:1px dashed #333; margin:12px 0;">
+          <div style="display:flex; justify-content:space-between; font-size:14px; font-weight:800;">
+            <span>TOTAL PAGADO:</span>
+            <span id="ticketTotalMonto">$0.00 MXN</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="compraExitosa" class="view" hidden>
+      <div style="text-align:center; max-width:500px; margin:80px auto; background:white; padding:40px; border-radius:16px; border:1px solid var(--line);">
+        <div style="font-size:64px; margin-bottom:16px;">🎉</div>
+        <h2 style="color:var(--green);">¡Transacción Completada!</h2>
+        <p>Tu archivo de comprobante de compra PDF se ha descargado.</p>
+        <button class="btn-add-to-cart" onclick="cambiarVista('productos')">Seguir comprando 👟</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- INTERFAZ OPTIMIZADA DEL CHATBOT DE ASISTENCIA -->
+  <div class="chatbot-global-wrapper">
+    <button class="chatbot-toggle-trigger" onclick="alternarChatbot()">💬</button>
+    <div class="chatbot-window" id="chatbotWindow">
+      <div class="chatbot-header">
+        <div class="chatbot-profile">
+          <span style="font-size:18px;">🤖</span>
+          <div>
+            <h3>Soporte Sneaker Store</h3>
+            <span class="chatbot-status">● En Línea</span>
+          </div>
+        </div>
+        <button class="chatbot-close-x" onclick="alternarChatbot()">✕</button>
+      </div>
+      <div class="chatbot-body">
+        <div class="chat-msg bot"><p>¡Hola! ¿En qué puedo ayudarte hoy?</p></div>
+        <div class="chatbot-options-grid">
+          <button onclick="responderChatbot('¿Cuáles son los horarios de atención?')">⏱️ Horarios de atención</button>
+          <button onclick="responderChatbot('¿Cuáles son los tiempos y costos de envío?')">🚚 Tiempos y costos de envío</button>
+          <button onclick="responderChatbot('¿Cómo funcionan los Cambios y Devoluciones?')">🔄 Cambios y Devoluciones</button>
+          <button onclick="responderChatbot('¿Son productos originales?')">💯 ¿Son productos originales?</button>
+          <button onclick="responderChatbot('¿Cuál es el Estado de mi pedido?')">🔍 Estado de mi pedido</button>
+          <button onclick="responderChatbot('Quiero Hablar con un asesor humano')">👤 Hablar con un asesor humano</button>
+        </div>
+        <!-- Aquí removemos el inline style rígido viejo para el contenedor asíncrono -->
+        <div id="chatRespuestasContenedor"></div>
       </div>
     </div>
   </div>
