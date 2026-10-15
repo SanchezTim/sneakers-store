@@ -253,44 +253,25 @@ function procesarPagoFinal(event) {
 
   const productosComprados = [...carrito];
 
-  carrito = []; 
-  escribirJSON("carrito", []); 
-  actualizarContadorCarrito();
-  cambiarVista("compraExitosa");
-
-  const element = document.getElementById("ticketImprimible");
-  const opt = { 
-    margin: 12, 
-    filename: 'Ticket_SneakersStore.pdf', 
-    image: { type: 'jpeg', quality: 0.98 }, 
-    html2canvas: { scale: 2, useCORS: true, logging: false }, 
-    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } 
-  };
-  
-  html2pdf().set(opt).from(element).save()
-    .then(() => console.log("Factura descargada."))
-    .catch((err) => console.error("Error PDF:", err));
-
-      productosComprados.forEach(item => {
-    // 1. Extraemos el ID y la cantidad de forma segura convirtiéndolos a números puros
+  // 1. Enviamos PRIMERO las actualizaciones de stock a tu backend en MySQL
+  let peticiones = productosComprados.map(item => {
     const idBuscar = Number(item.id || item.ID);
-    if (!idBuscar) return;
+    if (!idBuscar) return Promise.resolve();
 
-    // 2. Calculamos el nuevo stock restando directamente la cantidad comprada del stock actual del artículo
-    const stockActual = item.stock !== undefined ? Number(item.stock) : 10;
+    const prodCatalogo = productos.find(p => Number(p.id || p.ID) === idBuscar);
+    const stockActual = prodCatalogo && prodCatalogo.stock !== undefined ? Number(prodCatalogo.stock) : 10;
     const cantidadComprada = Number(item.cantidad || 1);
     const nuevoStock = Math.max(0, stockActual - cantidadComprada);
 
-    // 3. Modificamos el objeto en el carrito temporal para sincronía de la vista actual
-    item.stock = nuevoStock;
+    if (prodCatalogo) {
+      prodCatalogo.stock = nuevoStock;
+    }
 
-
-    // 3. Enviamos la actualización directa al endpoint de tu backend en Clever Cloud
-    fetch(`${API_URL}/admin/productos/stock`, {
+    return fetch(`${API_URL}/admin/productos/stock`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        id: item.id,
+        id: idBuscar,
         nuevoStock: nuevoStock,
         usuarioAdmin: "Venta Sistema (Pedro)"
       })
@@ -300,9 +281,35 @@ function procesarPagoFinal(event) {
     .catch(err => console.error("Error stock PUT:", err));
   });
 
-  // Guardamos la colección con sus existencias actualizadas en el almacenamiento local
-  escribirJSON("productos", productos);
+  // 2. Cuando TODOS los descuentos en MySQL terminen con éxito, pasamos al PDF y pantalla final
+  Promise.all(peticiones).then(() => {
+    // Sincronizamos el almacenamiento local del navegador
+    escribirJSON("productos", productos);
 
+    // Vaciar carrito
+    carrito = []; 
+    escribirJSON("carrito", []); 
+    actualizarContadorCarrito();
+    
+    // Cambiar a pantalla de éxito
+    cambiarVista("compraExitosa");
+
+    // 3. Generar y descargar el comprobante PDF de forma segura al final
+    const element = document.getElementById("ticketImprimible");
+    if (element && typeof html2pdf !== "undefined") {
+      const opt = { 
+        margin: 12, 
+        filename: 'Ticket_SneakersStore.pdf', 
+        image: { type: 'jpeg', quality: 0.98 }, 
+        html2canvas: { scale: 2, useCORS: true, logging: false }, 
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } 
+      };
+      
+      html2pdf().set(opt).from(element).save()
+        .then(() => console.log("Factura descargada con éxito."))
+        .catch((err) => console.error("Error al generar PDF:", err));
+    }
+  });
 }
 
 function alternarChatbot() {
