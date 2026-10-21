@@ -449,6 +449,7 @@ document.addEventListener("DOMContentLoaded", () => {
     menuWindow.hidden = true;
   });
 
+  
     // --- LÓGICA: Control del Estado de Configuración ---
   const config = JSON.parse(localStorage.getItem("acc_config")) || {
     dark: false, contrast: false, font: "100", mises: "normal", cursor: false, reading: false, voice: false
@@ -513,12 +514,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const tagsSoportados = ["H1", "H2", "H3", "H4", "P", "SPAN", "BUTTON", "A", "TD", "STRONG"];
     if (tagsSoportados.includes(e.target.tagName)) {
       const textoALeer = e.target.innerText || e.target.textContent;
-      const enunciado = new SpeechSynthesisUtterance(textoModificado);
-
-      if (textoALeer && textoALeer.trim() !== "") {
+      let textoModificado = textoALeer ? textoALeer.trim() : "";
+      textoModificado = textoModificado.replace(/Nike/gi, "Naiki");
+      textoModificado = textoModificado.replace(/Adidas/gi, "Adídas");
+ 
+        if (textoModificado !== "") {
         window.speechSynthesis.cancel(); // Evita que se amontonen las voces
         
-        const enunciado = new SpeechSynthesisUtterance(textoModificado);
+       const enunciado = new SpeechSynthesisUtterance(textoModificado);
         enunciado.lang = "es-MX"; 
         enunciado.rate = 1.1;     
         window.speechSynthesis.speak(enunciado);
