@@ -10,7 +10,7 @@ const PRODUCTOS_INICIALES = [
   { id: 5, nombre: "Nike Revolution Volt", precio: 1900, imagen: "images/nike_revolution.jpg", categoria: "Running", descripcion: "Ligereza y soporte para sumar kilómetros.", etiqueta: "NUEVO" },
   { id: 6, nombre: "Nike Revolution Runner", precio: 1900, imagen: "images/nike1.jpg", categoria: "Running", descripcion: "Diseñado para dominar la pista o el asfalto.", etiqueta: "Lifestyle" },
   { id: 7, nombre: "Nike Court Classic", precio: 1800, imagen: "images/nike2.jpg", categoria: "Training", descripcion: "Diseño clásico para la cancha y la calle.", etiqueta: "Clásico" },
-  { id: 8, merge: true, nombre: "Puma Caracal White", precio: 2200, imagen: "images/puma.jpg", categoria: "Lifestyle", descripcion: "Limpio, atemporal y sumamente versátil.", etiqueta: "Favorito" },
+  { id: 8, nombre: "Puma Caracal White", precio: 2200, imagen: "images/puma.jpg", categoria: "Lifestyle", descripcion: "Limpio, atemporal y sumamente versátil.", etiqueta: "Favorito" },
   { id: 9, nombre: "Puma Flex Black", precio: 2150, imagen: "images/puma_flex.jpg", categoria: "Lifestyle", descripcion: "Contraste audaz para un look urbano único.", etiqueta: "NUEVO" }
 ];
 
@@ -81,6 +81,7 @@ function mostrarProductos() {
 
 function buscar(texto) { terminoBusqueda = texto.trim(); mostrarProductos(); }
 function ordenarProductos(valor) { ordenarPor = valor; mostrarProductos(); }
+
 function agregar(id) {
   const producto = productos.find(p => Number(p.id) === Number(id));
   if (!producto) return;
@@ -105,7 +106,7 @@ function verCarrito() {
       <li class="empty-cart-premium">
         <div class="empty-cart-icon">🛒</div>
         <h3>Tu carrito está esperando</h3>
-        <p>Parece que aún no has añadido ningún par de sneakers a tu colección.</p>
+        <p>Parece que aún no has añadido ningún par de sneakers a tu colección. Explora los últimos lanzamientos de temporada y encuentra el estilo perfecto para ti.</p>
         <button class="btn-empty-explore" onclick="cambiarVista('productos')">Explorar Catálogo ↗</button>
       </li>
     `;
@@ -129,8 +130,9 @@ function verCarrito() {
     const envio = subtotal >= 4500 ? 0 : 250;
     const total = subtotal + envio;
 
-    const destinoResumen = document.getElementById("resumenCarrito");
+        const destinoResumen = document.getElementById("resumenCarrito");
     if (destinoResumen) {
+      // Forzamos el diseño vertical y cajas estiradas anti-caché
       destinoResumen.style.display = "flex";
       destinoResumen.style.flexDirection = "column";
       destinoResumen.style.gap = "15px";
@@ -139,15 +141,14 @@ function verCarrito() {
       destinoResumen.style.padding = "20px";
 
       destinoResumen.innerHTML = "<h3>Resumen de compra</h3>" +
-        "<div class='summary-row'><span>Subtotal</span><span>\$" + precioMXN(subtotal) + " MXN</span></div>" +
-        "<div class='summary-row'><span>Envío</span><span>" + (envio === 0 ? "Gratis" : "\$" + precioMXN(envio) + " MXN") + "</span></div>" +
+        "<div class='summary-row' style='display:flex; justify-content:space-between; width:100%;'><span>Subtotal</span><span>$" + precioMXN(subtotal) + " MXN</span></div>" +
+        "<div class='summary-row' style='display:flex; justify-content:space-between; width:100%;'><span>Envío</span><span>" + (envio === 0 ? "Gratis" : "$" + precioMXN(envio) + " MXN") + "</span></div>" +
         "<hr style='width:100%; margin: 5px 0;'>" +
-        "<div class='summary-row total-row'><span>Total</span><span>\$" + precioMXN(total) + " MXN</span></div>" +
-        "<button class='btn-checkout' onclick='procesarPago()'>Proceder al pago</button>";
+        "<div class='summary-row total-row' style='display:flex; justify-content:space-between; width:100%; font-weight:800; font-size:18px;'><span>Total</span><span>$" + precioMXN(total) + " MXN</span></div>" +
+        "<button class='btn-checkout' onclick='procesarPago()' style='width:100% !important; display:block !important; background:#f36b21; color:white; border:none; padding:14px; border-radius:8px; font-weight:700; font-size:14px; margin-top:10px; position:relative; z-index:999999;'>Proceder al pago</button>";
     }
   }
 }
-
 function eliminarDelCarrito(id) {
   const idx = carrito.findIndex(item => Number(item.id) === Number(id));
   if (idx > -1) {
@@ -179,12 +180,22 @@ function procesarLoginForm(event) {
     if (data.exito) {
       escribirJSON("usuario", { nombre: data.nombre, rol: data.rol });
       alert(`¡Bienvenido de vuelta, ${data.nombre}!`);
-      actualizarNavbarSesion(data.nombre);
-      if (data.rol === "admin") { window.location.href = "admin.html"; } 
-      else { window.location.href = "index.html"; }
-    } else { alert(`❌ Error: ${data.mensaje}`); }
+      if (typeof actualizarNavbarSesion === "function") {
+        actualizarNavbarSesion(data.nombre);
+      }
+      if (data.rol === "admin") {
+        window.location.href = "admin.html";
+      } else {
+        window.location.href = "index.html";
+      }
+    } else {
+      alert(`❌ Error: ${data.mensaje}`);
+    }
   })
-  .catch(() => alert("❌ Error de enlace de red."));
+  .catch(err => {
+    console.error("Error en el inicio de sesión:", err);
+    alert("❌ Error al enlazar con el servidor Node.js.");
+  });
 }
 
 function actualizarNavbarSesion(nombreUsuario) {
@@ -224,6 +235,7 @@ function procesarRegistroForm(event) {
   })
   .catch(() => alert("Fallo de red en el servidor."));
 }
+
 function procesarPago() {
   if (!carrito.length) return alert("Carrito vacío");
   cambiarVista("checkout");
@@ -245,8 +257,10 @@ function procesarPago() {
 function procesarPagoFinal(event) {
   event.preventDefault();
   alert("Procesando pago seguro con Mercado Pago...");
+
   const productosComprados = [...carrito];
 
+  // 1. Enviamos PRIMERO las actualizaciones de stock a tu backend en MySQL
   let peticiones = productosComprados.map(item => {
     const idBuscar = Number(item.id || item.ID);
     if (!idBuscar) return Promise.resolve();
@@ -256,33 +270,86 @@ function procesarPagoFinal(event) {
     const cantidadComprada = Number(item.cantidad || 1);
     const nuevoStock = Math.max(0, stockActual - cantidadComprada);
 
-    if (prodCatalogo) { prodCatalogo.stock = nuevoStock; }
+    if (prodCatalogo) {
+      prodCatalogo.stock = nuevoStock;
+    }
 
     return fetch(`${API_URL}/admin/productos/stock`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id: idBuscar, nuevoStock: nuevoStock })
+      body: JSON.stringify({
+        id: idBuscar,
+        nuevoStock: nuevoStock,
+        usuarioAdmin: (usuario && usuario.nombre) ? `Cliente: ${usuario.nombre}` : "Venta Online (Anónima)"
+      })
     })
     .then(res => res.json())
+    .then(data => console.log("Inventario sincronizado:", data))
     .catch(err => console.error("Error stock PUT:", err));
   });
 
+  // 2. Cuando TODOS los descuentos en MySQL terminen con éxito, pasamos al PDF y pantalla final
   Promise.all(peticiones).then(() => {
+    // Sincronizamos el almacenamiento local del navegador
     escribirJSON("productos", productos);
+
+    // Vaciar carrito
     carrito = []; 
     escribirJSON("carrito", []); 
     actualizarContadorCarrito();
+    
+    // Cambiar a pantalla de éxito
     cambiarVista("compraExitosa");
 
+    // 3. Generar y descargar el comprobante PDF de forma segura al final
     const element = document.getElementById("ticketImprimible");
     if (element && typeof html2pdf !== "undefined") {
       const opt = { 
-        margin: 12, filename: 'Ticket_SneakersStore.pdf', image: { type: 'jpeg', quality: 0.98 }, 
-        html2canvas: { scale: 2, useCORS: true }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } 
+        margin: 12, 
+        filename: 'Ticket_SneakersStore.pdf', 
+        image: { type: 'jpeg', quality: 0.98 }, 
+        html2canvas: { scale: 2, useCORS: true, logging: false }, 
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } 
       };
-      html2pdf().set(opt).from(element).save();
+      
+      html2pdf().set(opt).from(element).save()
+        .then(() => console.log("Factura descargada con éxito."))
+        .catch((err) => console.error("Error al generar PDF:", err));
     }
   });
+}
+
+function alternarChatbot() {
+  const ch = document.getElementById("chatbotWindow");
+  if (ch) ch.style.display = ch.style.display === "flex" ? "none" : "flex";
+}
+
+function responderChatbot(opc) {
+  const box = document.getElementById("chatRespuestasContenedor");
+  if (!box) return;
+  box.innerHTML = `<div class="chat-msg user"><p>${opc}</p></div>`;
+  
+  let r = "Actualmente soy un asistente automatizado. Si requieres apoyo personalizado, envíanos un mensaje formal en la sección de 'Contacto'.";
+  const t = opc.toLowerCase();
+  
+  if (t.includes("horario")) {
+    r = "⏰ Nuestro horario de atención en línea es de Lunes a Viernes de 9:00 AM a 6:00 PM.";
+  } else if (t.includes("tiemp") || t.includes("costo") || t.includes("enví")) {
+    r = "🚚 El envío estándar toma de 2 a 5 días hábiles. ¡Es gratis en compras mayores a \$4,500 MXN! De lo contrario, el costo es de \$250 MXN.";
+  } else if (t.includes("cambio") || t.includes("devolu")) {
+    r = "🔄 Cuentas con 15 días naturales a partir de que recibes tus sneakers para solicitar cualquier cambio de talla o devolución sin costo adicional.";
+  } else if (t.includes("original") || t.includes("autén")) {
+    r = "💯 Todos nuestros productos son 100% originales, facturados y distribuidos por canales oficiales autorizados.";
+  } else if (t.includes("estado") || t.includes("pedido")) {
+    r = "📦 Para consultar el estado de tu pedido, introduce tu número de guía en el portal de la paquetería asignada o revisa tu correo.";
+  } else if (t.includes("asesor") || t.includes("humano")) {
+    r = "👤 Te estamos transfiriendo con un asesor humano. El tiempo estimado de espera es de 3 minutos. Permanecer en el chat.";
+  }
+
+  setTimeout(() => {
+    box.innerHTML += `<div class="chat-msg bot"><p>${r}</p></div>`;
+    const b = document.querySelector(".chatbot-body"); if (b) b.scrollTop = b.scrollHeight;
+  }, 300);
 }
 
 window.cambiarVista = cambiarVista;
@@ -294,13 +361,20 @@ window.procesarLoginForm = procesarLoginForm;
 window.procesarRegistroForm = procesarRegistroForm;
 window.procesarPago = procesarPago;
 window.procesarPagoFinal = procesarPagoFinal;
+window.alternarChatbot = alternarChatbot;
+window.responderChatbot = responderChatbot;
 window.ejecutarCerrarSesionCliente = ejecutarCerrarSesionCliente;
 
 document.addEventListener("DOMContentLoaded", () => {
   actualizarContadorCarrito();
+  cambiarVista("inicio");
   const userSesion = leerJSON("usuario", null);
-  if (userSesion && userSesion.rol !== "admin") { actualizarNavbarSesion(userSesion.nombre); }
+  if (userSesion && userSesion.rol !== "admin") {
+    actualizarNavbarSesion(userSesion.nombre);
+  }
+});
 
+document.addEventListener("DOMContentLoaded", () => {
   const menuToggle = document.getElementById("menuToggleBtn");
   const mainNav = document.getElementById("mainNav");
   if (menuToggle && mainNav) {
@@ -313,7 +387,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
 function cerrarMenuMovil(vista) {
   const mainNav = document.getElementById("mainNav");
+  const menuToggle = document.getElementById("menuToggleBtn");
   if (mainNav) mainNav.classList.remove("open");
+  if (menuToggle) menuToggle.textContent = "☰";
   cambiarVista(vista);
 }
 window.cerrarMenuMovil = cerrarMenuMovil;
@@ -324,11 +400,14 @@ document.addEventListener("DOMContentLoaded", () => {
     campoFecha.setAttribute("maxlength", "5");
     campoFecha.addEventListener("input", (e) => {
       let valor = e.target.value.replace(/\D/g, "");
-      if (valor.length > 2) { e.target.value = valor.substring(0, 2) + "/" + valor.substring(2, 4); } 
-      else { e.target.value = valor; }
+      if (valor.length > 2) {
+        e.target.value = valor.substring(0, 2) + "/" + valor.substring(2, 4);
+      } else { e.target.value = valor; }
     });
   }
+});
 
+document.addEventListener("DOMContentLoaded", () => {
   const campoTarjeta = document.querySelector('input[placeholder="Número de Tarjeta"]');
   if (campoTarjeta) {
     campoTarjeta.setAttribute("maxlength", "19");
@@ -336,15 +415,19 @@ document.addEventListener("DOMContentLoaded", () => {
       let valor = e.target.value.replace(/\D/g, "");
       let bloques = valor.match(/.{1,4}/g);
       if (bloques) { e.target.value = bloques.join(" "); }
+      else { e.target.value = valor; }
     });
   }
 });
+
 document.addEventListener("DOMContentLoaded", () => {
   const body = document.body;
 
+  // Elementos del DOM del Panel
   const toggleBtn = document.getElementById("acc-toggle-btn");
   const menuWindow = document.getElementById("acc-menu-window");
   const closeBtn = document.getElementById("acc-close-btn");
+  
   const chkDark = document.getElementById("acc-dark-mode");
   const chkContrast = document.getElementById("acc-contrast");
   const chkCursor = document.getElementById("acc-cursor");
@@ -352,121 +435,107 @@ document.addEventListener("DOMContentLoaded", () => {
   const selectMises = document.getElementById("acc-mises");
   const readingGuide = document.getElementById("reading-guide-bar");
   const chkVoice = document.getElementById("acc-voice-reader");
+
+  // Botones de tamaño de fuente
   const btnFontNormal = document.getElementById("btn-font-normal");
   const btnFontMid = document.getElementById("btn-font-mid");
   const fontMax = document.getElementById("btn-font-max");
 
-  const chatTrigger = document.getElementById("chat-trigger-btn");
-  const chatWindow = document.getElementById("chat-window-native");
-  const chatClose = document.getElementById("chat-close-btn-native");
-  const chatInput = document.getElementById("chat-input-native");
-  const chatSend = document.getElementById("chat-send-btn-native");
-  const messagesContainer = document.getElementById("chat-messages-container");
+  // --- INTERFAZ: Abrir / Cerrar Menú ---
+  toggleBtn.addEventListener("click", () => {
+    menuWindow.hidden = !menuWindow.hidden;
+  });
+  closeBtn.addEventListener("click", () => {
+    menuWindow.hidden = true;
+  });
 
-  if (toggleBtn) toggleBtn.addEventListener("click", () => { menuWindow.hidden = !menuWindow.hidden; });
-  if (closeBtn) closeBtn.addEventListener("click", () => { menuWindow.hidden = true; });
-  if (chatTrigger) chatTrigger.addEventListener("click", () => { chatWindow.hidden = !chatWindow.hidden; });
-  if (chatClose) chatClose.addEventListener("click", () => { chatWindow.hidden = true; });
-
+  
+    // --- LÓGICA: Control del Estado de Configuración ---
   const config = JSON.parse(localStorage.getItem("acc_config")) || {
     dark: false, contrast: false, font: "100", mises: "normal", cursor: false, reading: false, voice: false
   };
 
   function aplicarConfiguracion() {
+    // 1. Modo Nocturno
     body.setAttribute("data-acc-dark", config.dark);
-    if (chkDark) chkDark.checked = config.dark;
+    chkDark.checked = config.dark;
+
+    // 2. Contraste
     body.setAttribute("data-acc-contrast", config.contrast);
-    if (chkContrast) chkContrast.checked = config.contrast;
+    chkContrast.checked = config.contrast;
 
+    // 3. Fuente (100, 150, 200)
     body.setAttribute("data-acc-font", config.font);
-    if (btnFontNormal && btnFontMid && fontMax) {
-      [btnFontNormal, btnFontMid, fontMax].forEach(b => b.classList.remove("active"));
-      if (config.font === "100") btnFontNormal.classList.add("active");
-      if (config.font === "150") btnFontMid.classList.add("active");
-      if (config.font === "200") fontMax.classList.add("active");
-    }
+    [btnFontNormal, btnFontMid, fontMax].forEach(btn => btn.classList.remove("active"));
+    if (config.font === "100") btnFontNormal.classList.add("active");
+    if (config.font === "150") btnFontMid.classList.add("active");
+    if (config.font === "200") fontMax.classList.add("active");
 
+    // 4. Escala de Mises
     body.setAttribute("data-acc-mises", config.mises);
-    if (selectMises) selectMises.value = config.mises;
-    body.setAttribute("data-acc-cursor", config.cursor);
-    if (chkCursor) chkCursor.checked = config.cursor;
+    selectMises.value = config.mises;
 
-    if (readingGuide) readingGuide.hidden = !config.reading;
-    if (chkReading) chkReading.checked = config.reading;
-    if (chkVoice) chkVoice.checked = config.voice;
+    // 5. Cursor
+    body.setAttribute("data-acc-cursor", config.cursor);
+    chkCursor.checked = config.cursor;
+
+    // 6. Guía de lectura
+    readingGuide.hidden = !config.reading;
+    chkReading.checked = config.reading;
+
+    // 7. Lectura Guiada por Voz
+    chkVoice.checked = config.voice;
     body.setAttribute("data-acc-voice", config.voice);
 
     localStorage.setItem("acc_config", JSON.stringify(config));
   }
 
-  if (chkDark) chkDark.addEventListener("change", (e) => { config.dark = e.target.checked; aplicarConfiguracion(); });
-  if (chkContrast) chkContrast.addEventListener("change", (e) => { config.contrast = e.target.checked; aplicarConfiguracion(); });
-  if (chkCursor) chkCursor.addEventListener("change", (e) => { config.cursor = e.target.checked; aplicarConfiguracion(); });
-  if (chkReading) chkReading.addEventListener("change", (e) => { config.reading = e.target.checked; aplicarConfiguracion(); });
-  if (selectMises) selectMises.addEventListener("change", (e) => { config.mises = e.target.value; aplicarConfiguracion(); });
+  // --- ESCUCHADORES DE EVENTOS (Listeners) ---
+  chkDark.addEventListener("change", (e) => { config.dark = e.target.checked; aplicarConfiguracion(); });
+  chkContrast.addEventListener("change", (e) => { config.contrast = e.target.checked; aplicarConfiguracion(); });
+  chkCursor.addEventListener("change", (e) => { config.cursor = e.target.checked; aplicarConfiguracion(); });
+  chkReading.addEventListener("change", (e) => { config.reading = e.target.checked; aplicarConfiguracion(); });
+  selectMises.addEventListener("change", (e) => { config.mises = e.target.value; aplicarConfiguracion(); });
 
-  if (btnFontNormal) btnFontNormal.addEventListener("click", () => { config.font = "100"; aplicarConfiguracion(); });
-  if (btnFontMid) btnFontMid.addEventListener("click", () => { config.font = "150"; aplicarConfiguracion(); });
-  if (fontMax) fontMax.addEventListener("click", () => { config.font = "200"; aplicarConfiguracion(); });
+  btnFontNormal.addEventListener("click", () => { config.font = "100"; aplicarConfiguracion(); });
+  btnFontMid.addEventListener("click", () => { config.font = "150"; aplicarConfiguracion(); });
+  fontMax.addEventListener("click", () => { config.font = "200"; aplicarConfiguracion(); });
 
-  if (chkVoice) chkVoice.addEventListener("change", (e) => { 
-    config.voice = e.target.checked; aplicarConfiguracion(); 
+  // --- ESCUCHADOR Y LÓGICA DE LECTURA POR VOZ ---
+  chkVoice.addEventListener("change", (e) => { 
+    config.voice = e.target.checked; 
+    aplicarConfiguracion(); 
     if(!config.voice) window.speechSynthesis.cancel(); 
   });
 
   document.addEventListener("mouseover", (e) => {
     if (!config.voice) return;
-    const tags = ["H1", "H2", "H3", "H4", "P", "SPAN", "BUTTON", "A", "TD", "STRONG"];
-    if (tags.includes(e.target.tagName)) {
-      const txt = e.target.innerText || e.target.textContent;
-      let mod = txt ? txt.trim() : "";
-      mod = mod.replace(/Nike/gi, "Naiki").replace(/Adidas/gi, "Adídas");
-      if (mod !== "") {
-        window.speechSynthesis.cancel();
-        const enu = new SpeechSynthesisUtterance(mod);
-        enu.lang = "es-MX"; enu.rate = 1.1; window.speechSynthesis.speak(enu);
+
+    const tagsSoportados = ["H1", "H2", "H3", "H4", "P", "SPAN", "BUTTON", "A", "TD", "STRONG"];
+    if (tagsSoportados.includes(e.target.tagName)) {
+      const textoALeer = e.target.innerText || e.target.textContent;
+      let textoModificado = textoALeer ? textoALeer.trim() : "";
+      textoModificado = textoModificado.replace(/Nike/gi, "Naiki");
+      textoModificado = textoModificado.replace(/Adidas/gi, "Adídas");
+ 
+            if (textoModificado !== "") {
+        window.speechSynthesis.cancel(); // Evita que se amontonen las voces
+        
+       const enunciado = new SpeechSynthesisUtterance(textoModificado);
+        enunciado.lang = "es-MX"; 
+        enunciado.rate = 1.1;     
+        window.speechSynthesis.speak(enunciado);
       }
     }
   });
 
+  // --- SEGUIMIENTO DE LA GUÍA DE LECTURA ---
   window.addEventListener("mousemove", (e) => {
-    if (config.reading && readingGuide) { readingGuide.style.top = `${e.clientY}px`; }
+    if (config.reading) {
+      readingGuide.style.top = `${e.clientY}px`;
+    }
   });
 
-  function agregarMensaje(t, r) {
-    if (!messagesContainer) return;
-    const d = document.createElement("div");
-    d.className = r === "user" ? "msg-user" : "msg-bot";
-    d.innerHTML = t; messagesContainer.appendChild(d);
-    messagesContainer.scrollTop = messagesContainer.scrollHeight;
-  }
-
-  function procesarRespuestaBot(m) {
-    const t = m.toLowerCase();
-    let r = "Lo siento, no entendí tu consulta. 😅 Puedes preguntar por **horarios**, **envío** o **devolución**.";
-
-    if (t.includes("hora") || t.includes("horario")) {
-      r = "⏰ <b>Nuestros Horarios:</b><br>Lunes a Viernes: 9:00 AM - 7:00 PM<br>Sábados: 10:00 AM - 4:00 PM.";
-    } else if (t.includes("envio") || t.includes("costo") || t.includes("gratis")) {
-      r = "🚚 <b>Envíos:</b><br>Cuesta \$250 MXN. ¡Es <b>gratis</b> en compras mayores a \$4,500 MXN!";
-    } else if (t.includes("devolu") || t.includes("cambio")) {
-      r = "🔄 <b>Devoluciones:</b><br>Tienes hasta 15 días naturales. El producto debe estar nuevo en su caja.";
-    } else if (t.includes("original") || t.includes("auten")) {
-      r = "👟 Todos nuestros sneakers son 100% auténticos de distribuidores autorizados.";
-    } else if (t.includes("asesor") || t.includes("humano")) {
-      r = "👤 Transfiriendo con un asesor humano. Espera estimada: 3 minutos.";
-    }
-    setTimeout(() => { agregarMensaje(r, "bot"); }, 500);
-  }
-
-  function enviarMensajeUsuario() {
-    if (!chatInput) return;
-    const m = chatInput.value.trim(); if (m === "") return;
-    agregarMensaje(m, "user"); chatInput.value = ""; procesarRespuestaBot(m);
-  }
-
-  if (chatSend) chatSend.addEventListener("click", enviarMensajeUsuario);
-  if (chatInput) chatInput.addEventListener("keypress", (e) => { if (e.key === "Enter") enviarMensajeUsuario(); });
-
+  // Ejecución inicial al cargar la página
   aplicarConfiguracion();
 });
