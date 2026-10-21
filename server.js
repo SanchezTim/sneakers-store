@@ -187,9 +187,6 @@ app.put('/api/admin/productos/stock', (req, res) => {
   });
 }); 
 
-// ==========================================================================
-// NUEVO ENDPOINT: ACTUALIZAR EL ROL DE UN USUARIO DIRECTAMENTE EN MYSQL
-// ==========================================================================
 app.put('/api/admin/usuarios/rol', (req, res) => {
   const { id, nuevoRol } = req.body;
 
@@ -212,13 +209,7 @@ app.put('/api/admin/usuarios/rol', (req, res) => {
     res.json({ exito: true, mensaje: 'Rango de cuenta actualizado correctamente.' });
   });
 });
-    res.json({ exito: true, mensaje: 'Rango de cuenta actualizado correctamente.' });
-  });
-});
 
-// ==========================================================================
-// ENDPOINT: REGISTRAR UN NUEVO PAR DE SNEAKERS EN EL CATÁLOGO (MYSQL)
-// ==========================================================================
 app.post('/api/admin/productos', (req, res) => {
   const { nombre, marca, precio, stock, usuarioAdmin } = req.body;
 
@@ -230,7 +221,6 @@ app.post('/api/admin/productos', (req, res) => {
   db.execute(sqlInsertProd, [nombre, marca, precio, stock], (err, result) => {
     if (err) return res.status(500).json({ exito: false, mensaje: err.message });
 
-    // Inyectamos una nota descriptiva automática en la bitácora de auditoría
     const notaAuditoria = `${usuarioAdmin} dio de alta un nuevo modelo en el catálogo: "${nombre}" de la marca ${marca} con ${stock} u. iniciales.`;
     const sqlLog = "INSERT INTO bitacora (descripcion, fecha) VALUES (?, NOW())";
     
@@ -240,9 +230,6 @@ app.post('/api/admin/productos', (req, res) => {
     });
   });
 });
-
-// Enrutamiento comodín para servir el frontend
-app.use((req, res) => {
 
 // Enrutamiento comodín para servir el frontend
 app.use((req, res) => {
