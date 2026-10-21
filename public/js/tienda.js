@@ -513,11 +513,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const tagsSoportados = ["H1", "H2", "H3", "H4", "P", "SPAN", "BUTTON", "A", "TD", "STRONG"];
     if (tagsSoportados.includes(e.target.tagName)) {
       const textoALeer = e.target.innerText || e.target.textContent;
-      
+      const enunciado = new SpeechSynthesisUtterance(textoModificado);
+
       if (textoALeer && textoALeer.trim() !== "") {
         window.speechSynthesis.cancel(); // Evita que se amontonen las voces
         
-        const enunciado = new SpeechSynthesisUtterance(textoALeer.trim());
+        const enunciado = new SpeechSynthesisUtterance(textoModificado);
         enunciado.lang = "es-MX"; 
         enunciado.rate = 1.1;     
         window.speechSynthesis.speak(enunciado);
