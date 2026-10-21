@@ -120,14 +120,19 @@
                     <option value="Jordan">Jordan</option>
                   </select>
                 </div>
-                <div class="modal-form-group">
-                  <label for="new-prod-precio">Precio de Venta ($ MXN)</label>
-                  <input type="number" id="new-prod-precio" min="1" required placeholder="Ej. 2499">
-                </div>
-              </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <div class="modal-form-group">
+              <label for="new-prod-precio">Precio Regular ($ MXN)</label>
+              <input type="text" id="new-prod-precio" inputmode="numeric" pattern="[0-9]*" required placeholder="Ej. 2499" style="pointer-events: auto !important; opacity: 1 !important; -webkit-user-select: text !important; user-select: text !important;">
+            </div>
+            <div class="modal-form-group">
+              <label for="new-prod-descuento">Precio de Oferta (Opcional)</label>
+              <input type="text" id="new-prod-descuento" inputmode="numeric" pattern="[0-9]*" placeholder="Ej. 1899" style="pointer-events: auto !important; opacity: 1 !important; -webkit-user-select: text !important; user-select: text !important;">
+            </div>
+          </div>
               <div class="modal-form-group">
                 <label for="new-prod-stock">Stock Físico Inicial</label>
-                <input type="number" id="new-prod-stock" min="1" required placeholder="Ej. 10">
+                <input type="text" id="new-prod-stock" inputmode="numeric" pattern="[0-9]*" required placeholder="Ej. 10" style="pointer-events: auto !important; opacity: 1 !important;">
               </div>
               <button type="submit" style="background: var(--orange); color: white; border: none; padding: 14px; border-radius: 8px; font-weight: 700; cursor: pointer; margin-top: 10px;">
                 🚀 Dar de Alta Modelo en MySQL
