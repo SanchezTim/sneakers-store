@@ -640,7 +640,7 @@ body[data-acc-cursor="true"] select {
     gap: 20px !important;
     width: 100% !important;
   }
-  /* ==========================================================================
+    /* ==========================================================================
      DESEMPALME ABSOLUTO DE ELEMENTOS FLOTANTES EN CELULARES
      ========================================================================== */
   
@@ -650,40 +650,41 @@ body[data-acc-cursor="true"] select {
     right: auto !important;
     bottom: 16px !important;
     position: fixed !important;
-    z-index: 100002 !important;
+    z-index: 100005 !important;
   }
 
-  /* 2. VENTANA de accesibilidad corregida: Ahora abre desde la IZQUIERDA */
-  html body #acc-menu-window, html body .acc-window {
+  /* 2. VENTANA de accesibilidad: Abre de forma estricta desde la IZQUIERDA */
+  html body #acc-menu-window, 
+  html body .acc-window {
     left: 16px !important;
     right: auto !important;
     bottom: 85px !important;
     width: calc(100vw - 32px) !important;
     max-width: 320px !important;
     position: fixed !important;
-    z-index: 100002 !important;
+    z-index: 100006 !important;
   }
 
   /* 3. Burbuja del chatbot a la DERECHA */
   html body .chatbot-global-wrapper, 
   html body #chatbot-container, 
-  html body [class*="chatbot-trigger"] {
+  html body [class*="chatbot-trigger"],
+  html body [id*="chat"] {
     right: 16px !important;
     left: auto !important;
     bottom: 16px !important;
     position: fixed !important;
-    z-index: 100001 !important; /* Capa ligeramente abajo de accesibilidad */
+    z-index: 100003 !important;
   }
 
-  /* 4. VENTANA del chatbot corregida: Mantiene su apertura a la DERECHA */
-  html body .chatbot-window, 
-  html body [class*="chatbot-popup"],
-  html body [class*="chatbot-box"] {
+  /* 4. VENTANA del chatbot: Forzar apertura únicamente hacia la DERECHA */
+  html body [class*="chatbot"] div,
+  html body [id*="chatbot"] div,
+  html body .chatbot-window,
+  html body #chatbot-window {
     right: 16px !important;
     left: auto !important;
     bottom: 85px !important;
-    width: calc(100vw - 32px) !important;
-    max-width: 320px !important;
     position: fixed !important;
   }
 
