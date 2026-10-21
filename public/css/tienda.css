@@ -182,7 +182,6 @@
 .product-card:hover .product-image img {
   transform: scale(1.05) rotate(-2deg);
 }
-
 .product-tag {
   position: absolute;
   top: 12px;
@@ -256,7 +255,6 @@
   box-shadow: 0 4px 12px rgba(243, 107, 33, 0.2);
 }
 
-/* ESTRUCTURA EXCLUSIVA PARA ESCRITORIO (PANTALLAS GRANDES PC) */
 @media (min-width: 769px) {
   .cart-container-layout {
     max-width: 1100px !important;
@@ -402,10 +400,10 @@
   transform: translateY(-2px) !important;
   box-shadow: 0 6px 16px rgba(243, 107, 33, 0.2) !important;
 }
-/* --- BOTÓN FLOTANTE Y PANEL DE ACCESIBILIDAD --- */
+
 .acc-floating-trigger {
   position: fixed;
-  bottom: 92px; /* Ubicado arriba del chatbot para que no colisionen */
+  bottom: 92px; 
   right: 24px;
   width: 56px;
   height: 56px;
@@ -458,80 +456,31 @@
 .acc-btn { flex: 1; padding: 6px; font-size: 11px; font-weight: 700; border: 1px solid #ccc; background: #f7f6f2; border-radius: 6px; cursor: pointer; }
 .acc-btn.active { background: #0056b3; color: white; border-color: #0056b3; }
 
-/* ==========================================================================
-   REQUERIMIENTOS FUNCIONALES DE ACCESIBILIDAD (ESTADOS DEL BODY)
-   ========================================================================== */
-
-/* 1. MODO NOCTURNO */
-body[data-acc-dark="true"] {
-  background: #121212 !important;
-  color: #e0e0e0 !important;
-}
+body[data-acc-dark="true"] { background: #121212 !important; color: #e0e0e0 !important; }
 body[data-acc-dark="true"] .site-header, 
 body[data-acc-dark="true"] .product-card,
-body[data-acc-dark="true"] .kpi-card,
-body[data-acc-dark="true"] .admin-table-card,
 body[data-acc-dark="true"] .cart-main-content,
-body[data-acc-dark="true"] .cart-sidebar-summary {
-  background: #1e1e1e !important;
-  border-color: #333 !important;
-  color: #e0e0e0 !important;
-}
-body[data-acc-dark="true"] h1, 
-body[data-acc-dark="true"] h2, 
-body[data-acc-dark="true"] h3,
-body[data-acc-dark="true"] td,
-body[data-acc-dark="true"] strong { color: #ffffff !important; }
+body[data-acc-dark="true"] .cart-sidebar-summary { background: #1e1e1e !important; border-color: #333 !important; color: #e0e0e0 !important; }
+body[data-acc-dark="true"] h1, body[data-acc-dark="true"] h2, body[data-acc-dark="true"] h3, body[data-acc-dark="true"] td, body[data-acc-dark="true"] strong { color: #ffffff !important; }
 body[data-acc-dark="true"] .hero { background: #1a1a18 !important; }
 
-/* 2. TAMAÑO DE TEXTO AL 200% */
 body[data-acc-font="150"] { font-size: 22.5px !important; }
 body[data-acc-font="200"] { font-size: 30px !important; }
 body[data-acc-font="150"] h3, body[data-acc-font="150"] .price { font-size: 24px !important; }
 body[data-acc-font="200"] h3, body[data-acc-font="200"] .price { font-size: 32px !important; }
 
-/* 3. ALTO CONTRASTE */
-body[data-acc-contrast="true"] {
-  background: #000000 !important;
-  color: #ffff00 !important;
-}
-body[data-acc-contrast="true"] a, 
-body[data-acc-contrast="true"] button {
-  background: #ffff00 !important;
-  color: #000000 !important;
-  border: 2px solid #ffffff !important;
-  font-weight: 900 !important;
-}
+body[data-acc-contrast="true"] { background: #000000 !important; color: #ffff00 !important; }
+body[data-acc-contrast="true"] a, body[data-acc-contrast="true"] button { background: #ffff00 !important; color: #000000 !important; border: 2px solid #ffffff !important; font-weight: 900 !important; }
 
-/* 4. ESCALA DE MISES */
 body[data-acc-mises="protanopia"]    { filter: url('#protanopia-filter') !important; }
 body[data-acc-mises="deuteranopia"]  { filter: url('#deuteranopia-filter') !important; }
 body[data-acc-mises="tritanopia"]    { filter: url('#tritanopia-filter') !important; }
 body[data-acc-mises="achromatopsia"] { filter: grayscale(100%) !important; }
 
-/* 5. TAMAÑO DEL CURSOR */
-body[data-acc-cursor="true"] {
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='48' height='48' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' stroke='%23fff' stroke-width='2' d='M4.5 3v15.2l3.9-3.9 2.7 6.3 3.2-1.4-2.7-6.3 5.2-.1z'/%3E%3C/svg%3E"), auto !important;
-}
-body[data-acc-cursor="true"] button, 
-body[data-acc-cursor="true"] a,
-body[data-acc-cursor="true"] input,
-body[data-acc-cursor="true"] select {
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='48' height='48' viewBox='0 0 24 24'%3E%3Cpath fill='%230056b3' stroke='%23fff' stroke-width='2' d='M4.5 3v15.2l3.9-3.9 2.7 6.3 3.2-1.4-2.7-6.3 5.2-.1z'/%3E%3C/svg%3E"), pointer !important;
-}
+body[data-acc-cursor="true"] { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='48' height='48' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' stroke='%23fff' stroke-width='2' d='M4.5 3v15.2l3.9-3.9 2.7 6.3 3.2-1.4-2.7-6.3 5.2-.1z'/%3E%3C/svg%3E"), auto !important; }
+body[data-acc-cursor="true"] button, body[data-acc-cursor="true"] a, body[data-acc-cursor="true"] input, body[data-acc-cursor="true"] select { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='48' height='48' viewBox='0 0 24 24'%3E%3Cpath fill='%230056b3' stroke='%23fff' stroke-width='2' d='M4.5 3v15.2l3.9-3.9 2.7 6.3 3.2-1.4-2.7-6.3 5.2-.1z'/%3E%3C/svg%3E"), pointer !important; }
 
-/* 6. GUÍA DE LECTURA */
-.reading-guide {
-  position: fixed;
-  left: 0;
-  width: 100%;
-  height: 8px;
-  background: rgba(243, 107, 33, 0.6);
-  box-shadow: 0 0 8px rgba(243, 107, 33, 0.8);
-  pointer-events: none;
-  z-index: 999999;
-  transform: translateY(-50%);
-}
+.reading-guide { position: fixed; left: 0; width: 100%; height: 8px; background: rgba(243, 107, 33, 0.6); box-shadow: 0 0 8px rgba(243, 107, 33, 0.8); pointer-events: none; z-index: 999999; transform: translateY(-50%); }
 /* ==========================================================================
    DIRECTIVA RESPONSIVA UNIFICADA DEFINITIVA (MÓVILES Y TABLETAS)
    ========================================================================= */
@@ -550,10 +499,7 @@ body[data-acc-cursor="true"] select {
     align-items: center !important;
   }
 
-  .hero p {
-    margin-left: auto !important;
-    margin-right: auto !important;
-  }
+  .hero p { margin-left: auto !important; margin-right: auto !important; }
 
   .hero-image {
     flex: 1 1 100% !important;
@@ -595,22 +541,81 @@ body[data-acc-cursor="true"] select {
     gap: 24px !important;
   }
 
-  .payment-form-card,
-  .invoice-summary-card {
+  .payment-form-card, .invoice-summary-card {
     width: 100% !important;
     max-width: calc(100% - 8px) !important;
     margin: 0 auto !important;
     box-sizing: border-box !important;
   }
 
-  /* Forzar desglose en bloques verticales puros */
-  #resumenCarrito, .resumen-carrito, .cart-sidebar-summary {
+  .checkout-container, .cart-container-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 20px !important;
+    width: 100% !important;
+  }
+  
+  /* ==========================================================================
+     UNIFICACIÓN Y DESEMPALME ABSOLUTO EN CELULARES
+     ========================================================================== */
+  
+  /* 1. Burbuja azul de accesibilidad a la IZQUIERDA */
+  html body #acc-toggle-btn,
+  html body .acc-floating-trigger {
+    left: 16px !important;
+    right: auto !important;
+    bottom: 16px !important;
+    position: fixed !important;
+    z-index: 100005 !important;
+  }
+
+  /* 2. VENTANA de accesibilidad desde la IZQUIERDA */
+  html body #acc-menu-window, 
+  html body .acc-window {
+    left: 16px !important;
+    right: auto !important;
+    bottom: 85px !important;
+    width: calc(100vw - 32px) !important;
+    max-width: 320px !important;
+    position: fixed !important;
+    z-index: 100006 !important;
+  }
+
+  /* 3. Burbuja del chatbot a la DERECHA */
+  html body #chatbotTriggerBtn,
+  html body .chatbot-toggle-trigger {
+    right: 16px !important;
+    left: auto !important;
+    bottom: 16px !important;
+    position: fixed !important;
+    z-index: 100003 !important;
+  }
+
+  /* 4. VENTANA DEL CHATBOT: Altura fija limpia con scroll independiente para no desbordar */
+  html body #chatbotWindow,
+  html body .chatbot-window {
+    right: 16px !important;
+    left: auto !important;
+    bottom: 85px !important;
+    width: calc(100vw - 32px) !important;
+    max-width: 340px !important;
+    height: 440px !important;
+    position: fixed !important;
+    z-index: 100004 !important;
+    background: #fff !important;
+    border-radius: 12px !important;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.15) !important;
+    overflow: hidden !important;
+  }
+
+  /* Espaciado de seguridad inferior en el carrito de compras */
+  #resumenCarrito, .cart-sidebar-summary {
     display: flex !important;
     flex-direction: column !important;
     width: 100% !important;
     max-width: 100% !important;
     position: static !important;
-    margin: 20px auto !important;
+    margin: 20px auto 120px auto !important;
     padding: 16px !important;
     box-sizing: border-box !important;
     gap: 12px !important;
@@ -624,7 +629,6 @@ body[data-acc-cursor="true"] select {
     gap: 8px;
   }
 
-  /* El botón ocupa el ancho inferior y sube capas al frente */
   .btn-checkout {
     display: block !important;
     width: 100% !important;
@@ -633,65 +637,4 @@ body[data-acc-cursor="true"] select {
     position: relative !important;
     z-index: 99999 !important;
   }
-
-  .checkout-container, .cart-container-layout {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 20px !important;
-    width: 100% !important;
-  }
-    /* ==========================================================================
-     DESEMPALME ABSOLUTO DE ELEMENTOS FLOTANTES EN CELULARES
-     ========================================================================== */
-  
-  /* 1. Burbuja azul de accesibilidad a la IZQUIERDA */
-  html body .acc-floating-trigger {
-    left: 16px !important;
-    right: auto !important;
-    bottom: 16px !important;
-    position: fixed !important;
-    z-index: 100005 !important;
-  }
-
-  /* 2. VENTANA de accesibilidad: Abre de forma estricta desde la IZQUIERDA */
-  html body #acc-menu-window, 
-  html body .acc-window {
-    left: 16px !important;
-    right: auto !important;
-    bottom: 85px !important;
-    width: calc(100vw - 32px) !important;
-    max-width: 320px !important;
-    position: fixed !important;
-    z-index: 100006 !important;
-  }
-
-  /* 3. Burbuja del chatbot a la DERECHA */
-  html body .chatbot-global-wrapper, 
-  html body #chatbot-container, 
-  html body [class*="chatbot-trigger"],
-  html body [id*="chat"] {
-    right: 16px !important;
-    left: auto !important;
-    bottom: 16px !important;
-    position: fixed !important;
-    z-index: 100003 !important;
-  }
-
-  /* 4. VENTANA del chatbot: Forzar apertura únicamente hacia la DERECHA */
-html body #chatbotWindow {
-  right: 16px !important;
-  left: auto !important;
-  bottom: 85px !important;
-  position: fixed !important;
-  z-index: 100004 !important;
-  width: calc(100vw - 32px) !important;
-  max-width: 340px !important;
-  height: 420px !important;
 }
-
-  /* Espaciado extra de seguridad en el carrito de compras */
-  .cart-sidebar-summary, #resumenCarrito {
-    margin-bottom: 120px !important;
-  }
-
-  }
