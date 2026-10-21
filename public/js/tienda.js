@@ -327,31 +327,51 @@ function alternarChatbot() {
 function responderChatbot(opc) {
   const box = document.getElementById("chatRespuestasContenedor");
   if (!box) return;
-  box.innerHTML = `<div class="chat-msg user"><p>${opc}</p></div>`;
+  
+  // Cambiamos "=" por "+=" para que no borre los mensajes anteriores
+  box.innerHTML += `<div class="chat-msg user"><p>${escapar(opc)}</p></div>`;
   
   let r = "Actualmente soy un asistente automatizado. Si requieres apoyo personalizado, envíanos un mensaje formal en la sección de 'Contacto'.";
   const t = opc.toLowerCase();
   
-  if (t.includes("horario")) {
+  // Añadimos "hora" y "harario" a tu filtro de horario
+  if (t.includes("horario") || t.includes("hora") || t.includes("harario")) {
     r = "⏰ Nuestro horario de atención en línea es de Lunes a Viernes de 9:00 AM a 6:00 PM.";
-  } else if (t.includes("tiemp") || t.includes("costo") || t.includes("enví")) {
+  } else if (t.includes("tiemp") || t.includes("costo") || t.includes("enví") || t.includes("precio")) {
     r = "🚚 El envío estándar toma de 2 a 5 días hábiles. ¡Es gratis en compras mayores a \$4,500 MXN! De lo contrario, el costo es de \$250 MXN.";
   } else if (t.includes("cambio") || t.includes("devolu")) {
     r = "🔄 Cuentas con 15 días naturales a partir de que recibes tus sneakers para solicitar cualquier cambio de talla o devolución sin costo adicional.";
-  } else if (t.includes("original") || t.includes("autén")) {
+  } else if (t.includes("original") || t.includes("autén") || t.includes("falso")) {
     r = "💯 Todos nuestros productos son 100% originales, facturados y distribuidos por canales oficiales autorizados.";
-  } else if (t.includes("estado") || t.includes("pedido")) {
+  } else if (t.includes("estado") || t.includes("pedido") || t.includes("guia") || t.includes("guía")) {
     r = "📦 Para consultar el estado de tu pedido, introduce tu número de guía en el portal de la paquetería asignada o revisa tu correo.";
-  } else if (t.includes("asesor") || t.includes("humano")) {
+  } else if (t.includes("asesor") || t.includes("humano") || t.includes("ayuda")) {
     r = "👤 Te estamos transfiriendo con un asesor humano. El tiempo estimado de espera es de 3 minutos. Permanecer en el chat.";
   }
 
   setTimeout(() => {
     box.innerHTML += `<div class="chat-msg bot"><p>${r}</p></div>`;
-    const b = document.querySelector(".chatbot-body"); if (b) b.scrollTop = b.scrollHeight;
+    // Auto-scroll para que el chat baje automáticamente al recibir respuesta
+    const b = document.getElementById("chatRespuestasContenedor");
+    if (b) b.scrollTop = b.scrollHeight;
   }, 300);
 }
 
+// NUEVA FUNCIÓN: Captura lo que se escribe en la barra y limpia el campo
+function enviarMensajeManual() {
+  const inputCampo = document.getElementById("chatUsuarioInput");
+  if (!inputCampo) return;
+  
+  const texto = inputCampo.value.trim();
+  if (texto === "") return;
+
+  responderChatbot(texto);
+  inputCampo.value = ""; // Deja la barra de texto limpia
+}
+
+// Vinculamos las funciones al objeto global de la ventana
+window.responderChatbot = responderChatbot;
+window.enviarMensajeManual = enviarMensajeManual;
 window.cambiarVista = cambiarVista;
 window.buscar = buscar;
 window.ordenarProductos = ordenarProductos;
@@ -362,7 +382,6 @@ window.procesarRegistroForm = procesarRegistroForm;
 window.procesarPago = procesarPago;
 window.procesarPagoFinal = procesarPagoFinal;
 window.alternarChatbot = alternarChatbot;
-window.responderChatbot = responderChatbot;
 window.ejecutarCerrarSesionCliente = ejecutarCerrarSesionCliente;
 
 document.addEventListener("DOMContentLoaded", () => {

@@ -678,15 +678,16 @@ body[data-acc-cursor="true"] select {
   }
 
   /* 4. VENTANA del chatbot: Forzar apertura únicamente hacia la DERECHA */
-  html body [class*="chatbot"] div,
-  html body [id*="chatbot"] div,
-  html body .chatbot-window,
-  html body #chatbot-window {
-    right: 16px !important;
-    left: auto !important;
-    bottom: 85px !important;
-    position: fixed !important;
-  }
+html body #chatbotWindow {
+  right: 16px !important;
+  left: auto !important;
+  bottom: 85px !important;
+  position: fixed !important;
+  z-index: 100004 !important;
+  width: calc(100vw - 32px) !important;
+  max-width: 340px !important;
+  height: 420px !important;
+}
 
   /* Espaciado extra de seguridad en el carrito de compras */
   .cart-sidebar-summary, #resumenCarrito {
