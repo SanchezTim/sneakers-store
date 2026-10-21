@@ -640,20 +640,20 @@ body[data-acc-cursor="true"] select {
     gap: 20px !important;
     width: 100% !important;
   }
-
   /* ==========================================================================
      DESEMPALME ABSOLUTO DE ELEMENTOS FLOTANTES EN CELULARES
      ========================================================================== */
   
-  /* Forzado del botón azul de accesibilidad a la esq. INFERIOR IZQUIERDA */
+  /* 1. Burbuja azul de accesibilidad a la IZQUIERDA */
   html body .acc-floating-trigger {
     left: 16px !important;
     right: auto !important;
     bottom: 16px !important;
     position: fixed !important;
+    z-index: 100002 !important;
   }
 
-  /* Ajuste de la ventana flotante del menú de opciones a la IZQUIERDA */
+  /* 2. VENTANA de accesibilidad corregida: Ahora abre desde la IZQUIERDA */
   html body #acc-menu-window, html body .acc-window {
     left: 16px !important;
     right: auto !important;
@@ -661,15 +661,29 @@ body[data-acc-cursor="true"] select {
     width: calc(100vw - 32px) !important;
     max-width: 320px !important;
     position: fixed !important;
+    z-index: 100002 !important;
   }
 
-  /* Forzado del chatbot a permanecer únicamente en la esq. INFERIOR DERECHA */
+  /* 3. Burbuja del chatbot a la DERECHA */
   html body .chatbot-global-wrapper, 
   html body #chatbot-container, 
-  html body [class*="chatbot"] {
+  html body [class*="chatbot-trigger"] {
     right: 16px !important;
     left: auto !important;
     bottom: 16px !important;
+    position: fixed !important;
+    z-index: 100001 !important; /* Capa ligeramente abajo de accesibilidad */
+  }
+
+  /* 4. VENTANA del chatbot corregida: Mantiene su apertura a la DERECHA */
+  html body .chatbot-window, 
+  html body [class*="chatbot-popup"],
+  html body [class*="chatbot-box"] {
+    right: 16px !important;
+    left: auto !important;
+    bottom: 85px !important;
+    width: calc(100vw - 32px) !important;
+    max-width: 320px !important;
     position: fixed !important;
   }
 
@@ -677,4 +691,5 @@ body[data-acc-cursor="true"] select {
   .cart-sidebar-summary, #resumenCarrito {
     margin-bottom: 120px !important;
   }
-}
+
+  }
