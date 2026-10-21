@@ -202,6 +202,49 @@
 
       </div>
     </section>
+  <!-- ==========================================
+       NUEVA VISTA: PERFIL DE USUARIO (MI CUENTA)
+       ========================================== -->
+  <section id="mi-cuenta" class="view" hidden style="max-width: 600px; margin: 40px auto; padding: 0 20px; font-family: 'Manrope', sans-serif;">
+    <div style="background: #fff; border: 1px solid #eeece7; border-radius: 12px; padding: 32px; box-shadow: 0 4px 12px rgba(0,0,0,0.01);">
+      <h2 style="font-size: 24px; font-weight: 800; margin: 0 0 6px 0; letter-spacing: -0.02em;">Mi Cuenta</h2>
+      <p style="font-size: 13px; color: var(--muted); margin: 0 0 24px 0;">Gestiona tus datos personales y actualiza tus credenciales de acceso seguro.</p>
+      
+      <form id="form-perfil-cliente" onsubmit="procesarActualizarContrasena(event)" style="display: flex; flex-direction: column; gap: 16px;">
+        <div class="modal-form-group" style="display: flex; flex-direction: column; gap: 6px;">
+          <label style="font-size: 11px; font-weight: 700; text-transform: uppercase;">Nombre Completo</label>
+          <input type="text" id="perfil-cliente-nombre" readonly style="padding: 10px 14px; border: 1px solid #eeece7; border-radius: 8px; background: #fcfcfb; color: var(--muted); outline: none;">
+        </div>
+
+        <div class="modal-form-group" style="display: flex; flex-direction: column; gap: 6px;">
+          <label style="font-size: 11px; font-weight: 700; text-transform: uppercase;">Correo Electrónico</label>
+          <input type="email" id="perfil-cliente-email" readonly style="padding: 10px 14px; border: 1px solid #eeece7; border-radius: 8px; background: #fcfcfb; color: var(--muted); outline: none;">
+        </div>
+
+        <hr style="border: 0; border-top: 1px solid #eeece7; margin: 10px 0;">
+
+        <div class="modal-form-group" style="display: flex; flex-direction: column; gap: 6px;">
+          <label style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--ink);">Nueva Contraseña</label>
+          <input type="password" id="perfil-cliente-pass" required placeholder="Escribe tu nueva contraseña" style="padding: 10px 14px; border: 1px solid #ccc; border-radius: 8px; outline: none;">
+        </div>
+
+        <div class="modal-form-group" style="display: flex; flex-direction: column; gap: 6px;">
+          <label style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--ink);">Confirmar Nueva Contraseña</label>
+          <input type="password" id="perfil-cliente-pass-conf" required placeholder="Repite tu nueva contraseña" style="padding: 10px 14px; border: 1px solid #ccc; border-radius: 8px; outline: none;">
+        </div>
+
+        <div style="display: flex; gap: 12px; margin-top: 10px;">
+          <button type="button" onclick="ejecutarCerrarSesionCliente()" style="flex: 1; background: #fcfcfb; color: #ff6b6b; border: 1px solid rgba(255,107,107,0.2); padding: 14px; border-radius: 8px; font-weight: 700; cursor: pointer; transition: background 0.2s;">
+            Cerrar Sesión 🚪
+          </button>
+          <button type="submit" style="flex: 2; background: var(--ink); color: white; border: none; padding: 14px; border-radius: 8px; font-weight: 700; cursor: pointer; transition: background 0.2s;">
+            Guardar Cambios 🔒
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
 
     <!-- 2. VISTA DEL CATÁLOGO -->
     <section id="productos" class="view" hidden>

@@ -230,6 +230,27 @@ app.post('/api/admin/productos', (req, res) => {
     });
   });
 });
+// ==========================================================================
+// ENDPOINT: ACTUALIZAR CONTRASEÑA DEL CLIENTE DESDE "MI CUENTA" (MYSQL)
+// ==========================================================================
+app.put('/api/usuarios/password', (req, res) => {
+  const { email, nuevaPassword } = req.body;
+
+  if (!email || !nuevaPassword) {
+    return res.status(400).json({ exito: false, mensaje: "Datos insuficientes para procesar el cambio." });
+  }
+
+  const sqlUpdatePass = "UPDATE usuarios SET password = ? WHERE email = ?";
+  db.execute(sqlUpdatePass, [nuevaPassword, email], (err, result) => {
+    if (err) return res.status(500).json({ exito: false, mensaje: err.message });
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ exito: false, mensaje: "La cuenta de usuario no existe en la base de datos." });
+    }
+
+    res.json({ exito: true, mensaje: "Contraseña actualizada con éxito en la nube." });
+  });
+});
 
 // Enrutamiento comodín para servir el frontend
 app.use((req, res) => {
