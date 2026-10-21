@@ -72,7 +72,6 @@ db.getConnection((err, connection) => {
           "(8, 'Puma Caracal White', 'Puma', 2200.00, 7), " +
           "(9, 'Puma Flex Black', 'Puma', 2150.00, 11)";
 
-
         connection.query('TRUNCATE TABLE productos', (err) => {
           if (err) console.error('Error al vaciar tabla:', err.message);
           
@@ -86,9 +85,8 @@ db.getConnection((err, connection) => {
     });
   }
 });
-
 // ==========================================================================
-// ENDPOINTS DE LA API (RUTAS ACADÉMICAS)
+// ENDPOINTS DE LA API (RUTAS ACADÉMICAS - CONTROL DE ACCESO)
 // ==========================================================================
 
 app.post('/api/login', (req, res) => {
@@ -148,7 +146,6 @@ app.get('/api/admin/productos', (req, res) => {
     res.json({ exito: true, productos: results });
   });
 });
-
 app.get('/api/admin/movimientos', (req, res) => {
   const query = 'SELECT id, descripcion, fecha FROM bitacora ORDER BY id DESC LIMIT 15';
   db.execute(query, [], (err, results) => {
@@ -190,6 +187,33 @@ app.put('/api/admin/productos/stock', (req, res) => {
   });
 }); 
 
+// ==========================================================================
+// NUEVO ENDPOINT: ACTUALIZAR EL ROL DE UN USUARIO DIRECTAMENTE EN MYSQL
+// ==========================================================================
+app.put('/api/admin/usuarios/rol', (req, res) => {
+  const { id, nuevoRol } = req.body;
+
+  if (!id || !nuevoRol) {
+    return res.status(400).json({ exito: false, mensaje: 'Datos incompletos para actualizar el privilegio.' });
+  }
+
+  if (nuevoRol !== 'admin' && nuevoRol !== 'cliente') {
+    return res.status(400).json({ exito: false, mensaje: 'El rol especificado no es válido en el sistema.' });
+  }
+
+  const sqlUpdateRol = 'UPDATE usuarios SET rol = ? WHERE id = ?';
+  db.execute(sqlUpdateRol, [nuevoRol, id], (err, result) => {
+    if (err) return res.status(500).json({ exito: false, mensaje: err.message });
+    
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ exito: false, mensaje: 'Usuario no encontrado en la base de datos.' });
+    }
+
+    res.json({ exito: true, mensaje: 'Rango de cuenta actualizado correctamente.' });
+  });
+});
+
+// Enrutamiento comodín para servir el frontend
 app.use((req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
@@ -197,5 +221,3 @@ app.use((req, res) => {
 app.listen(PORT, () => {
   console.log(`🎯 Servidor corriendo en el puerto dinámico ${PORT}`);
 });
-
-
