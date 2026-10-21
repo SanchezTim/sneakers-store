@@ -1,23 +1,277 @@
 /* ==========================================================================
-   ESTILOS PREMIUM DEL PANEL DE ADMINISTRACIÓN (DASHBOARD) - COMPLETO
+   ESTILOS PREMIUM LAYOUT: DASHBOARD CON BARRA LATERAL (SIDEBAR)
    ========================================================================== */
-.admin-dashboard-container {
-  max-width: 1200px;
-  margin: 30px auto;
-  padding: 0 20px;
-  font-family: 'Manrope', sans-serif;
+:root {
+  --sidebar-width: 260px;
+  --header-height: 70px;
 }
 
-.admin-header-row {
+body, html {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: 'Manrope', sans-serif;
+  background: var(--paper);
+  overflow: hidden;
+}
+
+/* Contenedor Maestro en Pantalla Completa */
+.admin-app-layout {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+}
+
+/* BARRA LATERAL IZQUIERDA (SIDEBAR PREMIUM) */
+.dashboard-sidebar {
+  width: var(--sidebar-width);
+  height: 100%;
+  background: #1e1e1c;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  z-index: 150;
+  box-shadow: 4px 0 20px rgba(0,0,0,0.1);
+}
+
+.sidebar-brand {
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.brand-gear {
+  font-size: 28px;
+  animation: spin 6s infinite linear;
+}
+
+.sidebar-brand h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+}
+
+.sidebar-brand h2 small {
+  font-size: 10px;
+  color: var(--orange);
+  font-weight: 700;
+  letter-spacing: 0.15em;
+}
+
+/* Menú de Botones por Pestañas */
+.sidebar-menu {
+  flex: 1;
+  padding: 20px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.menu-tab-btn {
+  background: transparent;
+  color: #b3b3b1;
+  border: none;
+  padding: 12px 16px;
+  border-radius: 8px;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.menu-tab-btn:hover {
+  background: rgba(255, 255, 255, 0.04);
+  color: #ffffff;
+}
+
+.menu-tab-btn.active {
+  background: var(--orange);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(243, 107, 33, 0.25);
+}
+
+.sidebar-footer {
+  padding: 20px 16px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.admin-badge {
+  font-size: 11px;
+  font-weight: 800;
+  text-align: center;
+  background: rgba(255,255,255,0.08);
+  padding: 6px;
+  border-radius: 20px;
+  letter-spacing: 0.06em;
+  color: #dcdccb;
+}
+
+.btn-logout-sidebar {
+  background: transparent;
+  color: #ff6b6b;
+  border: 1px solid rgba(255, 107, 107, 0.2);
+  padding: 10px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-logout-sidebar:hover {
+  background: #d93838;
+  color: white;
+  border-color: #d93838;
+  box-shadow: 0 4px 12px rgba(217, 56, 56, 0.2);
+}
+/* CONTENEDOR ESCRITORIO DERECHO (SCROLLABLE E INDEPENDIENTE) */
+.dashboard-main-content {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--paper);
+}
+
+/* Encabezado Superior Fijo */
+.main-content-header {
+  height: var(--header-height);
+  background: #ffffff;
+  padding: 0 32px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 30px;
-  border-bottom: 2px solid var(--line);
-  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
 }
 
-/* Rejilla de KPIs ampliada para incluir las tarjetas financieras */
+.welcome-text h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+}
+
+.welcome-text p {
+  margin: 2px 0 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.btn-sync-database {
+  background: var(--ink);
+  color: white;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-sync-database:hover {
+  background: var(--orange);
+}
+
+/* Área de Panes / Envoltorio de Pestañas */
+.dashboard-panes-wrapper {
+  flex: 1;
+  padding: 32px;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+/* LÓGICA DE VISIBILIDAD POR PESTAÑA ELECTRÓNICA */
+.dashboard-pane {
+  display: none;
+  animation: paneFadeIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.dashboard-pane.active {
+  display: block;
+}
+
+@keyframes paneFadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Estilos de Contenedores de Tarjetas / Tablas Internas */
+.admin-table-card {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 24px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.005);
+}
+
+.pane-subheading {
+  margin: 0 0 20px 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+/* ESTRUCTURACIÓN DE TABLAS DE DATOS */
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.admin-table th {
+  padding: 12px 8px;
+  border-bottom: 2px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.admin-table td {
+  padding: 14px 8px;
+  font-size: 14px;
+}
+
+.admin-table tbody tr {
+  border-bottom: 1px solid var(--line);
+  transition: background-color 0.2s ease;
+}
+
+.admin-table tbody tr:hover {
+  background-color: #fbfbfa !important;
+}
+
+.btn-table-action {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: all 0.2s;
+}
+.btn-table-action.edit:hover { background: #fff2e9; transform: scale(1.15); }
+
+/* REJILLA DE TARJETAS KPIs FINANCIEROS */
 .admin-kpi-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -26,21 +280,17 @@
 }
 
 .kpi-card {
-  background: var(--white);
+  background: #ffffff;
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 24px;
   display: flex;
   align-items: center;
   gap: 16px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.01);
-  transition: transform 0.25s ease, box-shadow 0.25s ease !important;
+  transition: transform 0.25s ease;
 }
 
-.kpi-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.03) !important;
-}
+.kpi-card:hover { transform: translateY(-3px); }
 
 .kpi-icon {
   width: 48px;
@@ -53,95 +303,22 @@
   font-size: 22px;
 }
 
-/* Colores alternativos para diferenciar métricas de stock vs financieras */
-.kpi-card.finance-kpi .kpi-icon {
-  background: #e6f9ed;
-  color: #28a745;
-}
+.kpi-card.error .kpi-icon { background: #fce8e6; color: #d93025; }
+.kpi-card.error p { color: #d93025; }
 
-.kpi-info h4 { margin: 0; font-size: 12px; color: var(--muted); text-transform: uppercase; }
-.kpi-info p { margin: 4px 0 0 0; font-size: 20px; font-weight: 800; }
+.kpi-info h4 { margin: 0; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.kpi-info p { margin: 4px 0 0 0; font-size: 20px; font-weight: 800; color: var(--ink); }
 
-.admin-split-layout {
-  display: grid;
-  grid-template-columns: 2fr 1fr;
-  gap: 32px;
-}
+.bitacora-card, .bitacora-timeline { display: flex; flex-direction: column; gap: 12px; }
 
-.admin-table-card {
-  background: var(--white);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 24px;
-  margin-bottom: 24px;
-}
-.admin-table {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: left;
-}
-
-.admin-table th {
-  padding: 12px 8px;
-  border-bottom: 2px solid var(--line);
-  color: var(--muted);
-  font-size: 13px;
-  text-transform: uppercase;
-}
-
-.admin-table td {
-  padding: 12px 8px;
-  font-size: 14px;
-}
-
-.admin-table tbody tr {
-  transition: background-color 0.2s ease;
-}
-
-.admin-table tbody tr:hover {
-  background-color: #fcfcfb !important;
-}
-
-/* Estilos de botones de acción dentro de las tablas */
-.btn-table-action {
-  background: none;
-  border: none;
-  cursor: pointer;
-  font-size: 16px;
-  padding: 4px 8px;
-  border-radius: 4px;
-  transition: all 0.2s;
-}
-
-.btn-table-action.edit:hover { background: #e8f0fe; color: #1a73e8; }
-.btn-table-action.delete:hover { background: #fce8e6; color: #d93025; }
-
-.bitacora-card {
-  background: var(--white);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 24px;
-  max-height: 600px;
-  overflow-y: auto;
-}
-
-.bitacora-timeline {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-top: 16px;
-}
-
-/* ==========================================================================
-   ESTILOS VENTANA MODAL (FORMULARIO PROFESIONAL DE PRODUCTOS Y ROLES)
-   ========================================================================== */
+/* MODALES FLOTANTES DE ACCIÓN (ESTILO DE ENFOQUE FLUIDO) */
 .admin-modal-overlay {
   position: fixed;
   top: 0;
   left: 0;
   width: 100vw;
   height: 100vh;
-  background: rgba(0, 0, 0, 0.4);
+  background: rgba(0, 0, 0, 0.35);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
@@ -150,159 +327,29 @@
 }
 
 .admin-modal-window {
-  background: var(--white);
+  background: #ffffff;
   border-radius: 16px;
   width: 100%;
-  max-width: 500px;
+  max-width: 460px;
   padding: 28px;
-  box-shadow: 0 20px 40px rgba(0,0,0,0.15);
-  animation: modalSlideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.12);
 }
 
-.modal-form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-bottom: 16px;
-}
+.modal-form-group { display: flex; flex-direction: column; gap: 6px; }
+.modal-form-group label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--ink); letter-spacing: 0.05em; }
+.modal-form-group input, .modal-form-group select { padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; font-size: 14px; outline: none; background: #fff; }
+.modal-form-group input:focus, .modal-form-group select:focus { border-color: var(--orange); }
 
-.modal-form-group label {
-  font-size: 12px;
-  font-weight: 700;
-  text-transform: uppercase;
-  color: var(--ink);
-}
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
-.modal-form-group input, 
-.modal-form-group select, 
-.modal-form-group textarea {
-  padding: 10px 14px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  font-size: 14px;
-  font-family: inherit;
-  outline: none;
-}
-
-.modal-form-group input:focus, 
-.modal-form-group select:focus {
-  border-color: var(--orange);
-}
-
-@keyframes modalSlideUp {
-  from { transform: translateY(20px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
-}
-/* ==========================================
-   MICROINTERACCIONES PREMIUM PARA EL MENÚ
-   ========================================== */
-.site-header {
-  transition: box-shadow 0.3s ease;
-  display: flex !important;
-  justify-content: space-between !important;
-  align-items: center !important;
-  padding: 16px 24px !important;
-}
-
-.site-header:hover {
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04) !important;
-}
-
-.main-nav .nav-btn:last-child {
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
-}
-
-.main-nav .nav-btn:last-child:hover {
-  background: #d93838 !important;
-  color: #ffffff !important;
-  border-color: #d93838 !important;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(217, 56, 56, 0.15);
-}
-
-.btn-refresh-admin {
-  background: var(--ink);
-  color: white;
-  border: none;
-  padding: 10px 18px;
-  border-radius: 8px;
-  font-weight: 700;
-  font-size: 13px;
-  cursor: pointer;
-  transition: .2s;
-}
-.btn-refresh-admin:hover { background: var(--orange); }
-
-/* ==========================================================================
-   OPTIMIZACIÓN RESPONSIVA UNIFICADA PARA MÓVILES (SNEAKERSDASHBOARD)
-   ========================================================================== */
-@media (max-width: 768px) {
-  header.site-header {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 16px !important;
-    text-align: center !important;
-    padding: 16px 12px !important;
-    height: auto !important;
-  }
-
-  header.site-header .logo-container,
-  header.site-header h1,
-  header.site-header svg,
-  header.site-header div:first-child {
-    font-size: 24px !important;
-    width: auto !important;
-    height: auto !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-  }
-
-  header.site-header div:last-child,
-  header.site-header .auth-container,
-  header.site-header [style*="position: absolute"] {
-    position: relative !important;
-    right: auto !important;
-    top: auto !important;
-    transform: none !important;
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    gap: 8px !important;
-    width: 100% !important;
-    margin: 0 auto !important;
-  }
-
-  header.site-header button, 
-  header.site-header a,
-  header.site-header [onclick*="cerrarSesion"] {
-    display: inline-block !important;
-    width: 100% !important;
-    max-width: 220px !important;
-    padding: 8px 16px !important;
-    box-sizing: border-box !important;
-  }
-
-  .admin-header-row {
-    flex-direction: column !important;
-    gap: 12px !important;
-    text-align: center !important;
-    padding-bottom: 20px !important;
-  }
-
-  .admin-dashboard-container {
-    padding: 0 12px !important;
-    margin: 15px auto !important;
-  }
-
-  .admin-table-card {
-    padding: 12px !important;
-    overflow-x: auto !important;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .admin-split-layout {
-    grid-template-columns: 1fr !important;
-    gap: 24px !important;
-  }
+/* RESPONSIVO RÁPIDO PARA MINI-TABLETAS Y DISPOSITIVOS */
+@media (max-width: 850px) {
+  .admin-app-layout { flex-direction: column; }
+  .dashboard-sidebar { width: 100%; height: auto; }
+  .sidebar-brand { padding: 16px; }
+  .sidebar-menu { flex-direction: row; padding: 10px; overflow-x: auto; }
+  .menu-tab-btn { white-space: nowrap; padding: 8px 12px; }
+  .main-content-header { padding: 16px; height: auto; flex-direction: column; gap: 12px; text-align: center; }
+  .dashboard-panes-wrapper { padding: 16px; }
+  .sidebar-footer { display: none; }
 }

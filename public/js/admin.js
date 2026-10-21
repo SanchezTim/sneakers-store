@@ -14,7 +14,39 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
-// Función Principal Coordinadora del Dashboard
+// NUEVO: Controlador dinámico para cambiar de pestañas en el Sidebar sin recargar la página
+window.cambiarPestañaAdmin = function(identificadorPane) {
+  // 1. Apagamos y deseleccionamos todos los botones del menú lateral
+  document.querySelectorAll(".menu-tab-btn").forEach(btn => {
+    btn.classList.remove("active");
+  });
+
+  // 2. Apagamos todas las ventanas de visualización de contenido
+  document.querySelectorAll(".dashboard-pane").forEach(pane => {
+    pane.classList.remove("active");
+  });
+
+  // 3. Buscamos el botón específico que presionó el usuario y lo encendemos
+  const botonActivo = document.querySelector(`[onclick="cambiarPestañaAdmin('${identificadorPane}')"]`);
+  if (botonActivo) botonActivo.classList.add("active");
+
+  // 4. Encendemos únicamente la ventana que corresponde al identificador seleccionado
+  const paneActivo = document.getElementById(`pane-${identificadorPane}`);
+  if (paneActivo) paneActivo.classList.add("active");
+
+  // 5. Cambiamos de forma dinámica el título principal de la cabecera
+  const elTitulo = document.getElementById("header-pestaña-titulo");
+  if (elTitulo) {
+    const titulos = {
+      'kpis': 'Resumen General',
+      'inventario': 'Control de Inventario',
+      'nuevo-producto': 'Registrar Lanzamiento',
+      'usuarios': 'Gestión de Clientes'
+    };
+    elTitulo.textContent = titulos[identificadorPane] || 'Dashboard';
+  }
+};
+// Función Coordinadora: Descarga todos los datos de la base de datos remota
 window.cargarDashboardCompleto = function() {
   console.log("🔄 Sincronizando datos con el panel MySQL...");
 
@@ -36,7 +68,7 @@ window.cargarDashboardCompleto = function() {
     })
     .catch(err => console.error("Error al descargar KPIs:", err));
 
-  // 2. Mapear tabla física de inventario (Con los nuevos botones de acción visual)
+  // 2. Mapear tabla física de inventario
   fetch(`${URL_API_LOCAL}/admin/productos`)
     .then(res => res.json())
     .then(res => {
@@ -66,7 +98,8 @@ window.cargarDashboardCompleto = function() {
       }
     })
     .catch(err => console.error("Error al descargar inventario:", err));
-  // 3. Descargar el historial transaccional de la bitácora
+
+  // 3. Descargar el historial de la bitácora de auditoría
   fetch(`${URL_API_LOCAL}/admin/movimientos`)
     .then(res => res.json())
     .then(res => {
@@ -93,7 +126,7 @@ window.cargarDashboardCompleto = function() {
     })
     .catch(err => console.error("Error al mapear bitácora:", err));
 
-  // 4. Descargar listado de usuarios (Habilitando edición de roles mediante botones de acción)
+  // 4. Descargar listado de usuarios y clientes registrados
   fetch(`${URL_API_LOCAL}/admin/usuarios`)
     .then(res => res.json())
     .then(res => {
@@ -114,7 +147,7 @@ window.cargarDashboardCompleto = function() {
               <td style="padding:12px 8px; font-weight:500;">${String(user.email)}</td>
               <td style="padding:12px 8px;"><span style="${rolBadge}">${String(user.rol).toUpperCase()}</span></td>
               <td style="padding:12px 8px; text-align:center;">
-                <button onclick="abrirModalRol(${user.id}, '${String(user.rol)}', '${String(user.nombre).replace(/'/g, "\\'")}')" class="btn-table-action edit" title="Cambiar Rol Administrativo">👤</button>
+                <button onclick="abrirModalRol(${user.id}, '${String(user.rol)}', '${String(user.nombre).replace(/'/g, "\\'")}')" class="btn-table-action edit" title="Cambiar Privilegios de Cuenta">👤</button>
               </td>
             </tr>
           `;
@@ -124,10 +157,42 @@ window.cargarDashboardCompleto = function() {
     .catch(err => console.error("Error al descargar listado de usuarios:", err));
 };
 /* ==========================================================================
-   LÓGICA OPERACIONAL DE LOS MODALES VISUALES (REEMPLAZO DE PROMPTS)
+   LÓGICA OPERACIONAL DE LOS MODALES VISUALES Y ALTAS DE CATÁLOGO
    ========================================================================== */
 
-// Apertura de Modal para Editar las Existencias Físicas
+// NUEVO: Función para Procesar y Agregar un Producto Completo a la Base de Datos Remota
+window.procesarCrearProducto = function(event) {
+  event.preventDefault(); // Evitamos que la página parpadee o se recargue
+
+  const nombre = document.getElementById("new-prod-nombre").value.trim();
+  const marca = document.getElementById("new-prod-marca").value;
+  const precio = parseFloat(document.getElementById("new-prod-precio").value);
+  const stock = parseInt(document.getElementById("new-prod-stock").value, 10);
+
+  const sesion = JSON.parse(localStorage.getItem("usuario"));
+  const adminName = sesion ? sesion.nombre : "Administrador";
+
+  // Enviamos la petición POST para registrar el calzado de forma permanente
+  fetch(`${URL_API_LOCAL}/admin/productos`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ nombre, marca, precio, stock, usuarioAdmin: adminName })
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (data.exito) {
+      alert("✅ ¡Éxito! El nuevo par de sneakers ha sido dado de alta en MySQL.");
+      document.getElementById("form-nuevo-producto-admin").reset(); // Limpia los campos del formulario
+      window.cargarDashboardCompleto(); // Recarga los KPIs y las listas en segundo plano
+      cambiarPestañaAdmin('inventario'); // Mueve al administrador de vuelta a la tabla
+    } else {
+      alert(`Error al registrar: ${data.mensaje}`);
+    }
+  })
+  .catch(() => alert("❌ Fallo de comunicación al inyectar producto en la nube."));
+};
+
+// Controladores Visuales: Modificación de Stock
 window.abrirModalStock = function(id, stockActual, nombreProducto) {
   const overlay = document.getElementById("modalStockOverlay");
   const txtNombre = document.getElementById("modalStockProductoNombre");
@@ -147,13 +212,12 @@ window.cerrarModalStock = function() {
   if (overlay) overlay.style.display = "none";
 };
 
-// Envío seguro del nuevo stock hacia el servidor Node/MySQL
 window.procesarGuardarStock = function() {
   const id = document.getElementById("modalStockInputId").value;
   const inputCantidad = document.getElementById("modalStockInputCantidad").value;
   
   const nuevoStock = parseInt(inputCantidad.trim(), 10);
-  if (isNaN(nuevoStock) || nuevoStock < 0) return alert("❌ Por favor, ingresa una cantidad numérica válida.");
+  if (isNaN(nuevoStock) || nuevoStock < 0) return alert("❌ Cantidad incorrecta.");
 
   const sesion = JSON.parse(localStorage.getItem("usuario"));
   const adminName = sesion ? sesion.nombre : "Administrador";
@@ -168,14 +232,12 @@ window.procesarGuardarStock = function() {
     if (data.exito) {
       cerrarModalStock();
       window.cargarDashboardCompleto();
-    } else {
-      alert(`Error: ${data.mensaje}`);
-    }
+    } else { alert(`Error: ${data.mensaje}`); }
   })
   .catch(() => alert("Fallo al actualizar el inventario físico en MySQL."));
 };
 
-// Apertura de Modal para Cambiar Roles de Cuentas
+// Controladores Visuales: Cambio Seguro de Roles
 window.abrirModalRol = function(id, rolActual, nombreUsuario) {
   const overlay = document.getElementById("modalRolOverlay");
   const txtUsuario = document.getElementById("modalRolUsuarioNombre");
@@ -195,7 +257,6 @@ window.cerrarModalRol = function() {
   if (overlay) overlay.style.display = "none";
 };
 
-// Envío de actualización de roles hacia el backend
 window.procesarGuardarRol = function() {
   const id = document.getElementById("modalRolInputId").value;
   const nuevoRol = document.getElementById("modalRolSelect").value;
@@ -210,14 +271,15 @@ window.procesarGuardarRol = function() {
     if (data.exito) {
       cerrarModalRol();
       window.cargarDashboardCompleto();
-    } else {
-      alert(`Error: ${data.mensaje}`);
-    }
+    } else { alert(`Error: ${data.mensaje}`); }
   })
-  .catch(() => alert("Error de comunicación de red al cambiar el privilegio del usuario."));
+  .catch(() => alert("Error de red al cambiar privilegio."));
 };
 
 window.cerrarSesionAdmin = function() {
   localStorage.removeItem("usuario");
   window.location.href = "index.html";
 };
+
+// Exportación formal al objeto global window
+window.cambiarPestañaAdmin = cambiarPestañaAdmin;

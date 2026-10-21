@@ -3,165 +3,193 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Panel Administrativo | Sneakers Store</title>
+  <title>Panel Administrativo Premium | Sneakers Store</title>
   <link rel="stylesheet" href="css/global.css">
   <link rel="stylesheet" href="css/admin.css">
-
-  
+  <!-- Tipografía Corporativa Premium -->
   <link href="https://googleapis.com" rel="stylesheet">
 </head>
 <body>
 
-  <!-- ENCABEZADO DE CONTROL GLOBAL -->
-  <header class="site-header" style="background: #20201e; color: white; border-bottom: none;">
-    <div class="logo-container" style="display: flex; align-items: center; gap: 10px;">
-      <span style="font-size: 24px; animation: spin 4s infinite linear;">⚙️</span>
-      <h1 style="font-family: 'Manrope', sans-serif; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; margin: 0; color: white;">
-        SNEAKERS DASHBOARD
-      </h1>
-    </div>
-    <div class="auth-container" style="display: flex; align-items: center; gap: 16px;">
-      <span style="font-size: 13px; font-weight: 700; background: rgba(255,255,255,0.1); padding: 6px 12px; border-radius: 20px; letter-spacing: 0.05em;">
-        ROL: ADMINISTRADOR
-      </span>
-      <button class="nav-btn" onclick="cerrarSesionAdmin()" style="background: #f36b21; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 13px;">
-        Cerrar Sesión X
-      </button>
-    </div>
-  </header>
-
-  <main class="admin-dashboard-container">
+  <div class="admin-app-layout">
     
-    <!-- SECCIÓN: GESTIÓN DE INVENTARIO -->
-    <div class="admin-header-row">
-      <h2 style="font-size: 26px; font-weight: 800; margin: 0; letter-spacing: -0.03em;">Gestión de Inventario</h2>
-      <button class="btn-refresh-admin" onclick="cargarDashboardCompleto()">🔄 Sincronizar Base de Datos</button>
-    </div>
-
-    <!-- REJILLA DE REPORTE TOTALIZADOR (KPIs) -->
-    <section class="admin-kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-icon">👟</div>
-        <div class="kpi-info">
-          <h4>Modelos Totales</h4>
-          <p id="kpi-modelos">0</p>
-        </div>
+    <!-- BARRA LATERAL IZQUIERDA (SIDEBAR DE NAVEGACIÓN COHESIVA) -->
+    <aside class="dashboard-sidebar">
+      <div class="sidebar-brand">
+        <span class="brand-gear">⚙️</span>
+        <h2>SNEAKERS<br><small>DASHBOARD</small></h2>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-icon">📦</div>
-        <div class="kpi-info">
-          <h4>Existencia Total</h4>
-          <p id="kpi-stock">0 pares</p>
-        </div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-icon" style="background:#fce8e6; color:#d93025;">⚠</div>
-        <div class="kpi-info">
-          <h4>Alertas de Stock</h4>
-          <p id="kpi-alerta" style="color:#d93025;">0 modelos</p>
-        </div>
-      </div>
-    </section>
-    <!-- DISEÑO DIVIDIDO (CATÁLOGO VS AUDITORÍA) -->
-    <div class="admin-split-layout">
       
-      <!-- COLUMNA IZQUIERDA: Listado de Calzado -->
-      <section class="admin-table-card">
-        <h3 style="font-size: 18px; font-weight: 800; margin: 0 0 20px 0; letter-spacing: -0.02em;">Productos en Existencia</h3>
-        <table class="admin-table">
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Modelo</th>
-              <th>Marca</th>
-              <th>Precio</th>
-              <th>Cantidad</th>
-              <th style="text-align: center;">Gestionar</th>
-            </tr>
-          </thead>
-          <tbody id="tabla-admin-productos">
-            <!-- Inyección dinámica desde tienda.js/admin.js -->
-          </tbody>
-        </table>
-      </section>
+      <nav class="sidebar-menu">
+        <button class="menu-tab-btn active" onclick="cambiarPestañaAdmin('kpis')">📊 Resumen General</button>
+        <button class="menu-tab-btn" onclick="cambiarPestañaAdmin('inventario')">👟 Control de Inventario</button>
+        <button class="menu-tab-btn" onclick="cambiarPestañaAdmin('nuevo-producto')">➕ Añadir Producto</button>
+        <button class="menu-tab-btn" onclick="cambiarPestañaAdmin('usuarios')">👥 Gestión de Clientes</button>
+      </nav>
+      
+      <div class="sidebar-footer">
+        <div class="admin-badge">ROL: ADMINISTRADOR</div>
+        <button class="btn-logout-sidebar" onclick="cerrarSesionAdmin()">Cerrar Sesión 🚪</button>
+      </div>
+    </aside>
 
-      <!-- COLUMNA DERECHA: Bitácora de Auditoría en Tiempo Real -->
-      <aside class="bitacora-card">
-        <h3 style="font-size: 18px; font-weight: 800; margin: 0 0 6px 0; letter-spacing: -0.02em;">Historial de Cambios</h3>
-        <span style="font-size: 11px; color: var(--muted); font-weight: 500; display: block; margin-bottom: 15px;">
-          Registro transaccional de auditoría en el turno
-        </span>
-        <div class="bitacora-timeline" id="bitacora-movimientos-lista">
-          <!-- Transacciones inyectadas dinámicamente -->
+    <!-- CONTENEDOR CENTRAL DINÁMICO (CAMBIA SEGÚN LA PESTAÑA) -->
+    <main class="dashboard-main-content">
+      
+      <!-- ENCABEZADO DE CONTROL SUPERIOR -->
+      <header class="main-content-header">
+        <div class="welcome-text">
+          <h1 id="header-pestaña-titulo">Resumen General</h1>
+          <p>Sincronización en tiempo real con la base de datos MySQL remota.</p>
         </div>
-      </aside>
+        <button class="btn-sync-database" onclick="cargarDashboardCompleto()">🔄 Sincronizar Base de Datos</button>
+      </header>
+      <div class="dashboard-panes-wrapper">
+        
+        <!-- PESTAÑA 1: RESUMEN GENERAL (KPIs + BITÁCORA) -->
+        <div id="pane-kpis" class="dashboard-pane active">
+          <section class="admin-kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-icon">精</div>
+              <div class="kpi-info">
+                <h4>Modelos Totales</h4>
+                <p id="kpi-modelos">0</p>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon">📦</div>
+              <div class="kpi-info">
+                <h4>Existencia Total</h4>
+                <p id="kpi-stock">0 pares</p>
+              </div>
+            </div>
+            <div class="kpi-card error">
+              <div class="kpi-icon">⚠</div>
+              <div class="kpi-info">
+                <h4>Alertas de Stock</h4>
+                <p id="kpi-alerta">0 modelos</p>
+              </div>
+            </div>
+          </section>
 
-    </div>
+          <section class="admin-table-card">
+            <h3 class="pane-subheading">📝 Registro Transaccional de Auditoría</h3>
+            <div class="bitacora-timeline" id="bitacora-movimientos-lista">
+              <!-- Carga dinámica mediante fetch -->
+            </div>
+          </section>
+        </div>
 
-    <!-- SECCIÓN INFERIOR: CONTROL Y ROLES DE USUARIOS -->
-    <section class="admin-table-card" style="margin-top: 32px;">
-      <h3 style="font-size: 18px; font-weight: 800; margin: 0 0 20px 0; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px;">
-        👥 Clientes y Usuarios Registrados <small style="font-size: 11px; font-weight: 600; background: #e6f9ed; color: #28a745; padding: 4px 10px; border-radius: 12px; margin-left: auto;">Base de Datos Real</small>
-      </h3>
-      <table class="admin-table">
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Nombre Completo</th>
-            <th>Correo Electrónico</th>
-            <th>Rango / Rol</th>
-            <th style="text-align: center;">Acciones</th>
-          </tr>
-        </thead>
-        <tbody id="tabla-admin-usuarios">
-          <!-- Listado mapeado dinámicamente -->
-        </tbody>
-      </table>
-    </section>
+        <!-- PESTAÑA 2: CONTROL DE INVENTARIO (TABLA PRODUCTOS) -->
+        <div id="pane-inventario" class="dashboard-pane">
+          <section class="admin-table-card">
+            <h3 class="pane-subheading">Catálogo de Calzado en Existencia</h3>
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Modelo</th>
+                  <th>Marca</th>
+                  <th>Precio</th>
+                  <th>Cantidad</th>
+                  <th style="text-align: center;">Gestionar</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-admin-productos">
+                <!-- Se inyecta dinámicamente -->
+              </tbody>
+            </table>
+          </section>
+        </div>
+        <!-- PESTAÑA 3: NUEVO PRODUCTO (FORMULARIO ADICIONAL PRO) -->
+        <div id="pane-nuevo-producto" class="dashboard-pane">
+          <section class="admin-table-card" style="max-width: 600px; margin: 0 auto;">
+            <h3 class="pane-subheading">Registrar Nuevo Modelo al Catálogo</h3>
+            <form id="form-nuevo-producto-admin" onsubmit="procesarCrearProducto(event)" style="display: flex; flex-direction: column; gap: 16px;">
+              <div class="modal-form-group">
+                <label for="new-prod-nombre">Nombre Comercial del Calzado</label>
+                <input type="text" id="new-prod-nombre" required placeholder="Ej. Nike Air Jordan Retro">
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div class="modal-form-group">
+                  <label for="new-prod-marca">Marca / Distribuidor</label>
+                  <select id="new-prod-marca">
+                    <option value="Nike">Nike</option>
+                    <option value="Adidas">Adidas</option>
+                    <option value="Puma">Puma</option>
+                    <option value="Jordan">Jordan</option>
+                  </select>
+                </div>
+                <div class="modal-form-group">
+                  <label for="new-prod-precio">Precio de Venta ($ MXN)</label>
+                  <input type="number" id="new-prod-precio" min="1" required placeholder="Ej. 2499">
+                </div>
+              </div>
+              <div class="modal-form-group">
+                <label for="new-prod-stock">Stock Físico Inicial</label>
+                <input type="number" id="new-prod-stock" min="1" required placeholder="Ej. 10">
+              </div>
+              <button type="submit" style="background: var(--orange); color: white; border: none; padding: 14px; border-radius: 8px; font-weight: 700; cursor: pointer; margin-top: 10px;">
+                🚀 Dar de Alta Modelo en MySQL
+              </button>
+            </form>
+          </section>
+        </div>
 
-  </main>
-  <!-- ==========================================================================
-     VENTANA MODAL: FORMULARIO INTERACTIVO PARA MODIFICAR EXISTENCIAS (STOCK)
-     ========================================================================== -->
+        <!-- PESTAÑA 4: GESTIÓN DE CLIENTES -->
+        <div id="pane-usuarios" class="dashboard-pane">
+          <section class="admin-table-card">
+            <h3 class="pane-subheading">Usuarios Registrados en Base de Datos Real</h3>
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Nombre Completo</th>
+                  <th>Correo Electrónico</th>
+                  <th>Rango / Rol</th>
+                  <th style="text-align: center;">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-admin-usuarios">
+                <!-- Se inyecta dinámicamente -->
+              </tbody>
+            </table>
+          </section>
+        </div>
+
+      </div> <!-- Cierre de dashboard-panes-wrapper -->
+    </main>
+  </div> <!-- Cierre de admin-app-layout -->
+
+  <!-- MODAL EXTERNO DE EDICIÓN DE STOCK (MANTIENE LA OPERATIVIDAD RÁPIDA) -->
   <div id="modalStockOverlay" class="admin-modal-overlay" style="display: none;">
     <div class="admin-modal-window">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-        <h3 style="margin: 0; font-size: 18px; font-weight: 800;">Modificar Inventario</h3>
-        <button onclick="cerrarModalStock()" style="background: none; border: none; font-size: 20px; cursor: pointer; color: var(--muted);">✕</button>
+        <h3 style="margin:0; font-size:18px; font-weight:800;">Modificar Inventario</h3>
+        <button onclick="cerrarModalStock()" style="background:none; border:none; font-size:20px; cursor:pointer;">✕</button>
       </div>
-      <p style="font-size: 13px; color: var(--muted); margin: 0 0 20px 0;">
-        Estás editando las existencias para: <strong id="modalStockProductoNombre" style="color: var(--ink);">—</strong>
-      </p>
-      
+      <p style="font-size:13px; color:var(--muted); margin:0 0 20px 0;">Estás editando las existencias para: <strong id="modalStockProductoNombre">—</strong></p>
       <input type="hidden" id="modalStockInputId">
-      
       <div class="modal-form-group">
         <label for="modalStockInputCantidad">Nuevas unidades físicas en nube</label>
-        <input type="number" id="modalStockInputCantidad" min="0" placeholder="Ej. 15">
+        <input type="number" id="modalStockInputCantidad" min="0">
       </div>
-      
-      <div style="display: flex; gap: 12px; margin-top: 24px;">
-        <button onclick="cerrarModalStock()" style="flex: 1; background: #f0efea; color: var(--muted); border: none; padding: 12px; border-radius: 8px; font-weight: 700; cursor: pointer;">Cancelar</button>
-        <button onclick="procesarGuardarStock()" style="flex: 1; background: #f36b21; color: white; border: none; padding: 12px; border-radius: 8px; font-weight: 700; cursor: pointer;">Actualizar Stock</button>
+      <div style="display:flex; gap:12px; margin-top:24px;">
+        <button onclick="cerrarModalStock()" style="flex:1; background:#f0efea; border:none; padding:12px; border-radius:8px; font-weight:700;">Cancelar</button>
+        <button onclick="procesarGuardarStock()" style="flex:1; background:var(--orange); color:white; border:none; padding:12px; border-radius:8px; font-weight:700;">Actualizar Stock</button>
       </div>
     </div>
   </div>
 
-  <!-- ==========================================================================
-     VENTANA MODAL: CAMBIO SEGURO DE ROLES ADMINISTRATIVOS
-     ========================================================================== -->
+  <!-- MODAL EXTERNO DE CAMBIO SEGURO DE ROLES -->
   <div id="modalRolOverlay" class="admin-modal-overlay" style="display: none;">
     <div class="admin-modal-window">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-        <h3 style="margin: 0; font-size: 18px; font-weight: 800;">Privilegios de Usuario</h3>
-        <button onclick="cerrarModalRol()" style="background: none; border: none; font-size: 20px; cursor: pointer; color: var(--muted);">✕</button>
+        <h3 style="margin:0; font-size:18px; font-weight:800;">Privilegios de Usuario</h3>
+        <button onclick="cerrarModalRol()" style="background:none; border:none; font-size:20px; cursor:pointer;">✕</button>
       </div>
-      <p style="font-size: 13px; color: var(--muted); margin: 0 0 20px 0;">
-        Modificar rango de la cuenta: <strong id="modalRolUsuarioNombre" style="color: var(--ink);">—</strong>
-      </p>
-      
+      <p style="font-size:13px; color:var(--muted); margin:0 0 20px 0;">Modificar rango de la cuenta: <strong id="modalRolUsuarioNombre">—</strong></p>
       <input type="hidden" id="modalRolInputId">
-      
       <div class="modal-form-group">
         <label for="modalRolSelect">Asignar Rol Corporativo</label>
         <select id="modalRolSelect">
@@ -169,15 +197,13 @@
           <option value="admin">ADMINISTRADOR (ACCESO TOTAL)</option>
         </select>
       </div>
-      
-      <div style="display: flex; gap: 12px; margin-top: 24px;">
-        <button onclick="cerrarModalRol()" style="flex: 1; background: #f0efea; color: var(--muted); border: none; padding: 12px; border-radius: 8px; font-weight: 700; cursor: pointer;">Cancelar</button>
-        <button onclick="procesarGuardarRol()" style="flex: 1; background: #0056b3; color: white; border: none; padding: 12px; border-radius: 8px; font-weight: 700; cursor: pointer;">Guardar Rango</button>
+      <div style="display:flex; gap:12px; margin-top:24px;">
+        <button onclick="cerrarModalRol()" style="flex:1; background:#f0efea; border:none; padding:12px; border-radius:8px; font-weight:700;">Cancelar</button>
+        <button onclick="procesarGuardarRol()" style="flex:1; background:#0056b3; color:white; border:none; padding:12px; border-radius:8px; font-weight:700;">Guardar Rango</button>
       </div>
     </div>
   </div>
 
-  <!-- VÍNCULO DE LÓGICA DE CONTROL OPERATIVO -->
   <script src="js/admin.js"></script>
 </body>
 </html>

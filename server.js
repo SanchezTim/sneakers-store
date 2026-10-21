@@ -212,6 +212,37 @@ app.put('/api/admin/usuarios/rol', (req, res) => {
     res.json({ exito: true, mensaje: 'Rango de cuenta actualizado correctamente.' });
   });
 });
+    res.json({ exito: true, mensaje: 'Rango de cuenta actualizado correctamente.' });
+  });
+});
+
+// ==========================================================================
+// ENDPOINT: REGISTRAR UN NUEVO PAR DE SNEAKERS EN EL CATÁLOGO (MYSQL)
+// ==========================================================================
+app.post('/api/admin/productos', (req, res) => {
+  const { nombre, marca, precio, stock, usuarioAdmin } = req.body;
+
+  if (!nombre || !marca || precio === undefined || stock === undefined) {
+    return res.status(400).json({ exito: false, mensaje: "Campos incompletos para el alta." });
+  }
+
+  const sqlInsertProd = "INSERT INTO productos (nombre, marca, precio, stock) VALUES (?, ?, ?, ?)";
+  db.execute(sqlInsertProd, [nombre, marca, precio, stock], (err, result) => {
+    if (err) return res.status(500).json({ exito: false, mensaje: err.message });
+
+    // Inyectamos una nota descriptiva automática en la bitácora de auditoría
+    const notaAuditoria = `${usuarioAdmin} dio de alta un nuevo modelo en el catálogo: "${nombre}" de la marca ${marca} con ${stock} u. iniciales.`;
+    const sqlLog = "INSERT INTO bitacora (descripcion, fecha) VALUES (?, NOW())";
+    
+    db.execute(sqlLog, [notaAuditoria], (logErr) => {
+      if (logErr) console.error("Error al registrar bitácora de alta:", logErr.message);
+      res.json({ exito: true, mensaje: "Producto e historial registrados correctamente." });
+    });
+  });
+});
+
+// Enrutamiento comodín para servir el frontend
+app.use((req, res) => {
 
 // Enrutamiento comodín para servir el frontend
 app.use((req, res) => {
