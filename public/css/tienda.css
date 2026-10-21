@@ -141,6 +141,7 @@
   height: 100% !important;
   object-fit: contain !important;
 }
+
 .product-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -307,6 +308,7 @@
   border-radius: 12px;
   padding: 24px;
 }
+
 .summary-row {
   display: flex;
   justify-content: space-between;
@@ -400,116 +402,6 @@
   transform: translateY(-2px) !important;
   box-shadow: 0 6px 16px rgba(243, 107, 33, 0.2) !important;
 }
-
-/* ==========================================================================
-   DIRECTIVA RESPONSIVA UNIFICADA DEFINITIVA (MÓVILES Y TABLETAS)
-   ========================================================================= */
-@media (max-width: 768px) {
-  .hero {
-    flex-direction: column !important;
-    padding: 32px 20px !important;
-    text-align: center !important;
-    gap: 32px !important;
-  }
-
-  .hero-copy {
-    flex: 1 1 100% !important;
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-  }
-
-  .hero p {
-    margin-left: auto !important;
-    margin-right: auto !important;
-  }
-
-  .hero-image {
-    flex: 1 1 100% !important;
-    width: 100% !important;
-    height: 480px !important;
-    display: flex !important;
-    flex-direction: column-reverse !important;
-    justify-content: center !important;
-    align-items: center !important;
-  }
-
-  .hero-shoe-render {
-    position: relative !important;
-    right: 0 !important;
-    top: 0 !important;
-    transform: none !important;
-    width: 280px !important;
-    height: 280px !important;
-    margin-bottom: 20px !important;
-  }
-
-  .hero-featured-card {
-    position: relative !important;
-    left: 0 !important;
-    top: 0 !important;
-    transform: none !important;
-    width: 100% !important;
-    max-width: 290px !important;
-    margin: 0 auto !important;
-    box-sizing: border-box !important;
-  }
-
-  .payment-layout-wrapper {
-    display: flex !important;
-    flex-direction: column !important;
-    width: 100% !important;
-    padding: 0 20px !important;
-    box-sizing: border-box !important;
-    gap: 24px !important;
-  }
-
-  .payment-form-card,
-  .invoice-summary-card {
-    width: 100% !important;
-    max-width: calc(100% - 8px) !important;
-    margin: 0 auto !important;
-    box-sizing: border-box !important;
-  }
-
-  /* DESBLOQUEO CRÍTICO: Forzar desglose en bloques verticales puros */
-  #resumenCarrito, .resumen-carrito, .cart-sidebar-summary {
-    display: flex !important;
-    flex-direction: column !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    position: static !important;
-    margin: 20px auto !important;
-    padding: 16px !important;
-    box-sizing: border-box !important;
-    gap: 12px !important;
-  }
-
-  .summary-row {
-    display: flex !important;
-    justify-content: space-between !important;
-    width: 100% !important;
-    flex-wrap: wrap !important;
-    gap: 8px;
-  }
-
-  /* El botón se independiza ocupando todo el ancho inferior, subiendo capas al frente */
-  .btn-checkout {
-    display: block !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    margin-top: 16px !important;
-    position: relative !important;
-    z-index: 99999 !important; /* Capa por encima de la caja invisible del chat */
-  }
-
-  .checkout-container, .cart-container-layout {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 20px !important;
-    width: 100% !important;
-  }
-}
 /* --- BOTÓN FLOTANTE Y PANEL DE ACCESIBILIDAD --- */
 .acc-floating-trigger {
   position: fixed;
@@ -593,15 +485,15 @@ body[data-acc-dark="true"] strong { color: #ffffff !important; }
 body[data-acc-dark="true"] .hero { background: #1a1a18 !important; }
 
 /* 2. TAMAÑO DE TEXTO AL 200% */
-body[data-acc-font="150"] { font-size: 22.5px !important; } /* 15px * 1.5 */
-body[data-acc-font="200"] { font-size: 30px !important; }    /* 15px * 2.0 */
+body[data-acc-font="150"] { font-size: 22.5px !important; }
+body[data-acc-font="200"] { font-size: 30px !important; }
 body[data-acc-font="150"] h3, body[data-acc-font="150"] .price { font-size: 24px !important; }
 body[data-acc-font="200"] h3, body[data-acc-font="200"] .price { font-size: 32px !important; }
 
-/* 3. ALTO CONTRASTE (WCAG AAA Compliance) */
+/* 3. ALTO CONTRASTE */
 body[data-acc-contrast="true"] {
   background: #000000 !important;
-  color: #ffff00 !important; /* Texto amarillo sobre fondo negro */
+  color: #ffff00 !important;
 }
 body[data-acc-contrast="true"] a, 
 body[data-acc-contrast="true"] button {
@@ -611,7 +503,7 @@ body[data-acc-contrast="true"] button {
   font-weight: 900 !important;
 }
 
-/* 4. ESCALA DE MISES (Filtros SVG de matriz de color para Daltonismo) */
+/* 4. ESCALA DE MISES */
 body[data-acc-mises="protanopia"]    { filter: url('#protanopia-filter') !important; }
 body[data-acc-mises="deuteranopia"]  { filter: url('#deuteranopia-filter') !important; }
 body[data-acc-mises="tritanopia"]    { filter: url('#tritanopia-filter') !important; }
@@ -634,46 +526,155 @@ body[data-acc-cursor="true"] select {
   left: 0;
   width: 100%;
   height: 8px;
-  background: rgba(243, 107, 33, 0.6); /* Color naranja translúcido de tu marca */
+  background: rgba(243, 107, 33, 0.6);
   box-shadow: 0 0 8px rgba(243, 107, 33, 0.8);
-  pointer-events: none; /* No obstruye los clics de la interfaz */
+  pointer-events: none;
   z-index: 999999;
   transform: translateY(-50%);
 }
-
-/* Responsividad básica para el panel */
-@media (max-width: 768px) {
-  .acc-window { width: calc(100vw - 32px); right: 16px; bottom: 150px; }
-}
 /* ==========================================================================
-   OPTIMIZACIÓN DE INTERFAZ MÓVIL SNEAKERS STORE
-   ========================================================================== */
-@media (max-width: 768px) {
-  /* Forzamos al botón azul de accesibilidad irse a la izquierda absoluta */
-  body .acc-floating-trigger {
+   DIRECTIVA RESPONSIVA UNIFICADA DEFINITIVA (MÓVILES Y TABLETAS)
+   ========================================================================= */
+@media screen and (max-width: 768px) {
+  .hero {
+    flex-direction: column !important;
+    padding: 32px 20px !important;
+    text-align: center !important;
+    gap: 32px !important;
+  }
+
+  .hero-copy {
+    flex: 1 1 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+  }
+
+  .hero p {
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+
+  .hero-image {
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    height: 480px !important;
+    display: flex !important;
+    flex-direction: column-reverse !important;
+    justify-content: center !important;
+    align-items: center !important;
+  }
+
+  .hero-shoe-render {
+    position: relative !important;
+    right: 0 !important;
+    top: 0 !important;
+    transform: none !important;
+    width: 280px !important;
+    height: 280px !important;
+    margin-bottom: 20px !important;
+  }
+
+  .hero-featured-card {
+    position: relative !important;
+    left: 0 !important;
+    top: 0 !important;
+    transform: none !important;
+    width: 100% !important;
+    max-width: 290px !important;
+    margin: 0 auto !important;
+    box-sizing: border-box !important;
+  }
+
+  .payment-layout-wrapper {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    padding: 0 20px !important;
+    box-sizing: border-box !important;
+    gap: 24px !important;
+  }
+
+  .payment-form-card,
+  .invoice-summary-card {
+    width: 100% !important;
+    max-width: calc(100% - 8px) !important;
+    margin: 0 auto !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Forzar desglose en bloques verticales puros */
+  #resumenCarrito, .resumen-carrito, .cart-sidebar-summary {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    position: static !important;
+    margin: 20px auto !important;
+    padding: 16px !important;
+    box-sizing: border-box !important;
+    gap: 12px !important;
+  }
+
+  .summary-row {
+    display: flex !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    flex-wrap: wrap !important;
+    gap: 8px;
+  }
+
+  /* El botón ocupa el ancho inferior y sube capas al frente */
+  .btn-checkout {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-top: 16px !important;
+    position: relative !important;
+    z-index: 99999 !important;
+  }
+
+  .checkout-container, .cart-container-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 20px !important;
+    width: 100% !important;
+  }
+
+  /* ==========================================================================
+     DESEMPALME ABSOLUTO DE ELEMENTOS FLOTANTES EN CELULARES
+     ========================================================================== */
+  
+  /* Forzado del botón azul de accesibilidad a la esq. INFERIOR IZQUIERDA */
+  html body .acc-floating-trigger {
     left: 16px !important;
     right: auto !important;
     bottom: 16px !important;
+    position: fixed !important;
   }
 
-  /* Forzamos a la ventana del menú abrirse sobre la izquierda */
-  body #acc-menu-window, body .acc-window {
+  /* Ajuste de la ventana flotante del menú de opciones a la IZQUIERDA */
+  html body #acc-menu-window, html body .acc-window {
     left: 16px !important;
     right: auto !important;
     bottom: 85px !important;
     width: calc(100vw - 32px) !important;
     max-width: 320px !important;
+    position: fixed !important;
   }
 
-  /* Forzamos al chatbot a quedarse fijo únicamente en la esquina derecha */
-  body .chatbot-global-wrapper {
+  /* Forzado del chatbot a permanecer únicamente en la esq. INFERIOR DERECHA */
+  html body .chatbot-global-wrapper, 
+  html body #chatbot-container, 
+  html body [class*="chatbot"] {
     right: 16px !important;
     left: auto !important;
     bottom: 16px !important;
+    position: fixed !important;
   }
 
-  /* Separación de seguridad para el área del checkout */
+  /* Espaciado extra de seguridad en el carrito de compras */
   .cart-sidebar-summary, #resumenCarrito {
-    margin-bottom: 100px !important;
+    margin-bottom: 120px !important;
   }
 }
