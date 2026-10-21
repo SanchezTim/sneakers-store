@@ -201,20 +201,47 @@ function procesarLoginForm(event) {
 function actualizarNavbarSesion(nombreUsuario) {
   const loginBtn = document.getElementById("menuLoginBtn");
   if (loginBtn) {
-    loginBtn.textContent = "Cerrar Sesión 👤";
+    // 1. Transformamos el botón para que sea el acceso directo a su perfil seguro
+    loginBtn.textContent = `Mi Cuenta (${nombreUsuario}) 👤`;
     loginBtn.style.color = "var(--orange-dark)"; 
-    loginBtn.setAttribute("onclick", "ejecutarCerrarSesionCliente()");
+    loginBtn.setAttribute("onclick", "mostrarVistaMiCuenta()");
+
+    // 2. Buscamos el contenedor del menú para añadirle un botón exclusivo de "Salir" a su lado
+    const navContenedor = loginBtn.parentElement;
+    if (navContenedor && !document.getElementById("menuCerrarSesionBtn")) {
+      const btnSalir = document.createElement("button");
+      btnSalir.id = "menuCerrarSesionBtn";
+      btnSalir.className = "nav-btn";
+      btnSalir.textContent = "Salir 🚪";
+      btnSalir.style.marginLeft = "12px";
+      btnSalir.style.background = "none";
+      btnSalir.style.border = "none";
+      btnSalir.style.cursor = "pointer";
+      btnSalir.style.fontWeight = "700";
+      btnSalir.setAttribute("onclick", "ejecutarCerrarSesionCliente()");
+      
+      navContenedor.appendChild(btnSalir);
+    }
   }
 }
+
 
 function ejecutarCerrarSesionCliente() {
   localStorage.removeItem("usuario");
   alert("Sesión finalizada correctamente.");
+  
   const loginBtn = document.getElementById("menuLoginBtn");
   if (loginBtn) {
     loginBtn.textContent = "Iniciar Sesión 👤";
+    // Restauramos el color original quitando el naranja de Mi Cuenta
+    loginBtn.style.color = ""; 
     loginBtn.setAttribute("onclick", "cambiarVista('login')");
   }
+
+  // LIMPIEZA UX: Borramos físicamente el botón extra de la barra superior
+  const btnExtra = document.getElementById("menuCerrarSesionBtn");
+  if (btnExtra) btnExtra.remove();
+
   cambiarVista("inicio");
 }
 
