@@ -420,3 +420,88 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
+document.addEventListener("DOMContentLoaded", () => {
+  const body = document.body;
+
+  // Elementos del DOM del Panel
+  const toggleBtn = document.getElementById("acc-toggle-btn");
+  const menuWindow = document.getElementById("acc-menu-window");
+  const closeBtn = document.getElementById("acc-close-btn");
+  
+  const chkDark = document.getElementById("acc-dark-mode");
+  const chkContrast = document.getElementById("acc-contrast");
+  const chkCursor = document.getElementById("acc-cursor");
+  const chkReading = document.getElementById("acc-reading-line");
+  const selectMises = document.getElementById("acc-mises");
+  const readingGuide = document.getElementById("reading-guide-bar");
+
+  // Botones de tamaño de fuente
+  const btnFontNormal = document.getElementById("btn-font-normal");
+  const btnFontMid = document.getElementById("btn-font-mid");
+  const fontMax = document.getElementById("btn-font-max");
+
+  // --- INTERFAZ: Abrir / Cerrar Menú ---
+  toggleBtn.addEventListener("click", () => {
+    menuWindow.hidden = !menuWindow.hidden;
+  });
+  closeBtn.addEventListener("click", () => {
+    menuWindow.hidden = true;
+  });
+
+  // --- LÓGICA: Control del Estado de Configuración ---
+  const config = JSON.parse(localStorage.getItem("acc_config")) || {
+    dark: false, contrast: false, font: "100", mises: "normal", cursor: false, reading: false
+  };
+
+  function aplicarConfiguracion() {
+    // 1. Modo Nocturno
+    body.setAttribute("data-acc-dark", config.dark);
+    chkDark.checked = config.dark;
+
+    // 2. Contraste
+    body.setAttribute("data-acc-contrast", config.contrast);
+    chkContrast.checked = config.contrast;
+
+    // 3. Fuente (100, 150, 200)
+    body.setAttribute("data-acc-font", config.font);
+    [btnFontNormal, btnFontMid, fontMax].forEach(btn => btn.classList.remove("active"));
+    if (config.font === "100") btnFontNormal.classList.add("active");
+    if (config.font === "150") btnFontMid.classList.add("active");
+    if (config.font === "200") fontMax.classList.add("active");
+
+    // 4. Escala de Mises
+    body.setAttribute("data-acc-mises", config.mises);
+    selectMises.value = config.mises;
+
+    // 5. Cursor
+    body.setAttribute("data-acc-cursor", config.cursor);
+    chkCursor.checked = config.cursor;
+
+    // 6. Guía de lectura
+    readingGuide.hidden = !config.reading;
+    chkReading.checked = config.reading;
+
+    localStorage.setItem("acc_config", JSON.stringify(config));
+  }
+
+  // --- ESCUCHADORES DE EVENTOS (Listeners) ---
+  chkDark.addEventListener("change", (e) => { config.dark = e.target.checked; aplicarConfiguracion(); });
+  chkContrast.addEventListener("change", (e) => { config.contrast = e.target.checked; aplicarConfiguracion(); });
+  chkCursor.addEventListener("change", (e) => { config.cursor = e.target.checked; aplicarConfiguracion(); });
+  chkReading.addEventListener("change", (e) => { config.reading = e.target.checked; aplicarConfiguracion(); });
+  selectMises.addEventListener("change", (e) => { config.mises = e.target.value; aplicarConfiguracion(); });
+
+  btnFontNormal.addEventListener("click", () => { config.font = "100"; aplicarConfiguracion(); });
+  btnFontMid.addEventListener("click", () => { config.font = "150"; aplicarConfiguracion(); });
+  fontMax.addEventListener("click", () => { config.font = "200"; aplicarConfiguracion(); });
+
+  // --- SEGUIMIENTO DE LA GUÍA DE LECTURA ---
+  window.addEventListener("mousemove", (e) => {
+    if (config.reading) {
+      readingGuide.style.top = `${e.clientY}px`;
+    }
+  });
+
+  // Ejecución inicial al cargar la página
+  aplicarConfiguracion();
+});

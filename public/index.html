@@ -367,6 +367,82 @@
       </div>
     </div>
   </div>
+<!-- Botón disparador del menú de accesibilidad -->
+<button id="acc-toggle-btn" class="acc-floating-trigger" aria-label="Menú de Accesibilidad">♿</button>
+
+<!-- Contenedor del Panel de Accesibilidad -->
+<div id="acc-menu-window" class="acc-window" hidden>
+  <div class="acc-header">
+    <h3>⚙️ Opciones de Accesibilidad</h3>
+    <button id="acc-close-btn" class="acc-close-x">✕</button>
+  </div>
+  <div class="acc-body">
+    <!-- Modo Nocturno -->
+    <div class="acc-option">
+      <label for="acc-dark-mode">🌙 Modo Nocturno</label>
+      <input type="checkbox" id="acc-dark-mode">
+    </div>
+
+    <!-- Contraste Alto -->
+    <div class="acc-option">
+      <label for="acc-contrast">👁️ Alto Contraste</label>
+      <input type="checkbox" id="acc-contrast">
+    </div>
+
+    <!-- Tamaño del Texto -->
+    <div class="acc-option-stack">
+      <label>🔎 Tamaño de Texto (Hasta 200%)</label>
+      <div class="acc-btn-group">
+        <button id="btn-font-normal" class="acc-btn">100%</button>
+        <button id="btn-font-mid" class="acc-btn">150%</button>
+        <button id="btn-font-max" class="acc-btn">200%</button>
+      </div>
+    </div>
+
+    <!-- Escala de Mises (Daltonismo Protanopía / Deuteranopía / Tritanopía) -->
+    <div class="acc-option-stack">
+      <label for="acc-mises">🎨 Filtros de Color (Escala Mises)</label>
+      <select id="acc-mises">
+        <option value="normal">Normal (Sin filtro)</option>
+        <option value="protanopia">Protanopía (Rojo débil)</option>
+        <option value="deuteranopia">Deuteranopía (Verde débil)</option>
+        <option value="tritanopia">Tritanopía (Azul débil)</option>
+        <option value="achromatopsia">Acromatopsia (Monocromo)</option>
+      </select>
+    </div>
+
+    <!-- Tamaño del Cursor -->
+    <div class="acc-option">
+      <label for="acc-cursor">🏹 Cursor Grande</label>
+      <input type="checkbox" id="acc-cursor">
+    </div>
+
+    <!-- Guía de Lectura -->
+    <div class="acc-option">
+      <label for="acc-reading-line">📖 Guía de Lectura</label>
+      <input type="checkbox" id="acc-reading-line">
+    </div>
+  </div>
+</div>
+
+<!-- Línea física para la guía de lectura -->
+<div id="reading-guide-bar" class="reading-guide" hidden></div>
+<svg style="position: absolute; height: 0; width: 0;">
+  <defs>
+    <!-- Protanopía -->
+    <filter id="protanopia-filter">
+      <feColorMatrix type="matrix" values="0.567, 0.433, 0, 0, 0, 0.558, 0.442, 0, 0, 0, 0, 0.242, 0.758, 0, 0, 0, 0, 0, 1, 0"/>
+    </filter>
+    <!-- Deuteranopía -->
+    <filter id="deuteranopia-filter">
+      <feColorMatrix type="matrix" values="0.625, 0.375, 0, 0, 0, 0.7, 0.3, 0, 0, 0, 0, 0.3, 0.7, 0, 0, 0, 0, 0, 1, 0"/>
+    </filter>
+    <!-- Tritanopía -->
+    <filter id="tritanopia-filter">
+      <feColorMatrix type="matrix" values="0.95, 0.05, 0, 0, 0, 0, 0.433, 0.567, 0, 0, 0, 0.475, 0.525, 0, 0, 0, 0, 0, 1, 0"/>
+    </filter>
+  </defs>
+</svg>
 
   <script src="js/tienda.js"></script>
 </body>
