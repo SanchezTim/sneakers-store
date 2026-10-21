@@ -646,33 +646,34 @@ body[data-acc-cursor="true"] select {
   .acc-window { width: calc(100vw - 32px); right: 16px; bottom: 150px; }
 }
 /* ==========================================================================
-   OPTIMIZACIÓN DE ACCESIBILIDAD PARA EVITAR COLISIONES EN MÓVILES
+   OPTIMIZACIÓN DE INTERFAZ MÓVIL SNEAKERS STORE
    ========================================================================== */
 @media (max-width: 768px) {
-  /* 1. Movemos el botón azul de accesibilidad a la esquina inferior izquierda */
-  .acc-floating-trigger {
+  /* Forzamos al botón azul de accesibilidad irse a la izquierda absoluta */
+  body .acc-floating-trigger {
     left: 16px !important;
     right: auto !important;
     bottom: 16px !important;
   }
 
-  /* 2. Ajustamos la ventana para que abra adecuadamente desde la izquierda */
-  .acc-menu-window, #acc-menu-window, .acc-window {
+  /* Forzamos a la ventana del menú abrirse sobre la izquierda */
+  body #acc-menu-window, body .acc-window {
     left: 16px !important;
     right: auto !important;
-    bottom: 80px !important;
+    bottom: 85px !important;
     width: calc(100vw - 32px) !important;
     max-width: 320px !important;
   }
 
-  /* 3. Aseguramos que el chatbot se mantenga abajo a la derecha */
-  .chatbot-global-wrapper {
+  /* Forzamos al chatbot a quedarse fijo únicamente en la esquina derecha */
+  body .chatbot-global-wrapper {
     right: 16px !important;
+    left: auto !important;
     bottom: 16px !important;
   }
 
-  /* 4. Separación de seguridad para que el texto de la compra no quede oculto */
+  /* Separación de seguridad para el área del checkout */
   .cart-sidebar-summary, #resumenCarrito {
-    margin-bottom: 90px !important;
+    margin-bottom: 100px !important;
   }
 }

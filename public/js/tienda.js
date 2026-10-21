@@ -434,6 +434,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const chkReading = document.getElementById("acc-reading-line");
   const selectMises = document.getElementById("acc-mises");
   const readingGuide = document.getElementById("reading-guide-bar");
+  const chkVoice = document.getElementById("acc-voice-reader");
 
   // Botones de tamaño de fuente
   const btnFontNormal = document.getElementById("btn-font-normal");
@@ -448,9 +449,9 @@ document.addEventListener("DOMContentLoaded", () => {
     menuWindow.hidden = true;
   });
 
-  // --- LÓGICA: Control del Estado de Configuración ---
+    // --- LÓGICA: Control del Estado de Configuración ---
   const config = JSON.parse(localStorage.getItem("acc_config")) || {
-    dark: false, contrast: false, font: "100", mises: "normal", cursor: false, reading: false
+    dark: false, contrast: false, font: "100", mises: "normal", cursor: false, reading: false, voice: false
   };
 
   function aplicarConfiguracion() {
@@ -481,6 +482,10 @@ document.addEventListener("DOMContentLoaded", () => {
     readingGuide.hidden = !config.reading;
     chkReading.checked = config.reading;
 
+    // 7. Lectura Guiada por Voz
+    chkVoice.checked = config.voice;
+    body.setAttribute("data-acc-voice", config.voice);
+
     localStorage.setItem("acc_config", JSON.stringify(config));
   }
 
@@ -494,6 +499,31 @@ document.addEventListener("DOMContentLoaded", () => {
   btnFontNormal.addEventListener("click", () => { config.font = "100"; aplicarConfiguracion(); });
   btnFontMid.addEventListener("click", () => { config.font = "150"; aplicarConfiguracion(); });
   fontMax.addEventListener("click", () => { config.font = "200"; aplicarConfiguracion(); });
+
+  // --- ESCUCHADOR Y LÓGICA DE LECTURA POR VOZ ---
+  chkVoice.addEventListener("change", (e) => { 
+    config.voice = e.target.checked; 
+    aplicarConfiguracion(); 
+    if(!config.voice) window.speechSynthesis.cancel(); 
+  });
+
+  document.addEventListener("mouseover", (e) => {
+    if (!config.voice) return;
+
+    const tagsSoportados = ["H1", "H2", "H3", "H4", "P", "SPAN", "BUTTON", "A", "TD", "STRONG"];
+    if (tagsSoportados.includes(e.target.tagName)) {
+      const textoALeer = e.target.innerText || e.target.textContent;
+      
+      if (textoALeer && textoALeer.trim() !== "") {
+        window.speechSynthesis.cancel(); // Evita que se amontonen las voces
+        
+        const enunciado = new SpeechSynthesisUtterance(textoALeer.trim());
+        enunciado.lang = "es-MX"; 
+        enunciado.rate = 1.1;     
+        window.speechSynthesis.speak(enunciado);
+      }
+    }
+  });
 
   // --- SEGUIMIENTO DE LA GUÍA DE LECTURA ---
   window.addEventListener("mousemove", (e) => {
