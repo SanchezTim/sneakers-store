@@ -178,6 +178,7 @@ function procesarLoginForm(event) {
   .then(data => {
     if (data.exito) {
       escribirJSON("usuario", { nombre: data.nombre, email: email, rol: data.rol });
+      
       alert(`¡Bienvenido de vuelta, ${data.nombre}!`);
       if (typeof actualizarNavbarSesion === "function") {
         actualizarNavbarSesion(data.nombre);
