@@ -78,7 +78,6 @@ function mostrarProductos() {
   if (cuenta) cuenta.textContent = `${items.length} modelos`;
 }
 
-// Controladores de filtros directos
 function buscar(texto) { terminoBusqueda = texto.trim(); mostrarProductos(); }
 function ordenarProductos(valor) { ordenarPor = valor; mostrarProductos(); }
 
@@ -164,7 +163,6 @@ function procesarLoginForm(event) {
 
   if (email === "admin" && password === "123") {
     escribirJSON("usuario", { nombre: "Tim Admin", rol: "admin" });
-    alert("¡Bienvenido de vuelta, Tim Admin!");
     window.location.href = "admin.html";
     return;
   }
@@ -179,15 +177,20 @@ function procesarLoginForm(event) {
     if (data.exito) {
       escribirJSON("usuario", { nombre: data.nombre, email: email, rol: data.rol });
       
-      alert(`¡Bienvenido de vuelta, ${data.nombre}!`);
+      // REEMPLAZO DE ALERT POR TOAST FLOTANTE PREMIUM
+      window.mostrarToastNotificacion(`¡Bienvenido de vuelta, ${data.nombre}!`);
+      
       if (typeof actualizarNavbarSesion === "function") {
         actualizarNavbarSesion(data.nombre);
       }
-      if (data.rol === "admin") {
-        window.location.href = "admin.html";
-      } else {
-        window.location.href = "index.html";
-      }
+      
+      setTimeout(() => {
+        if (data.rol === "admin") {
+          window.location.href = "admin.html";
+        } else {
+          window.location.href = "index.html";
+        }
+      }, 1000);
     } else {
       alert(`❌ Error: ${data.mensaje}`);
     }
@@ -198,7 +201,22 @@ function procesarLoginForm(event) {
   });
 }
 
-// CORREGIDO: Activación directa por asignador de evento onclick nativo en cabecera
+// NUEVO: Función de animación para las alertas Toast que inyectamos en index.html
+window.mostrarToastNotificacion = function(mensaje) {
+  const toast = document.getElementById("toast-notificacion-global");
+  const texto = document.getElementById("toast-notificacion-texto");
+  if (!toast || !texto) return;
+
+  texto.textContent = mensaje;
+  toast.style.transform = "translateY(0)";
+  toast.style.opacity = "1";
+
+  setTimeout(() => {
+    toast.style.transform = "translateY(-50px)";
+    toast.style.opacity = "0";
+  }, 3000);
+};
+
 function actualizarNavbarSesion(nombreUsuario) {
   const loginBtn = document.getElementById("menuLoginBtn");
   if (loginBtn) {
@@ -226,7 +244,6 @@ function actualizarNavbarSesion(nombreUsuario) {
 
 function ejecutarCerrarSesionCliente() {
   localStorage.removeItem("usuario");
-  alert("Sesión finalizada correctamente.");
   
   const loginBtn = document.getElementById("menuLoginBtn");
   if (loginBtn) {
@@ -241,7 +258,6 @@ function ejecutarCerrarSesionCliente() {
   cambiarVista("inicio");
 }
 
-// NUEVO: Pestaña interactiva que extrae datos de sesión y rellena el formulario
 function mostrarVistaMiCuenta() {
   const sesion = JSON.parse(localStorage.getItem("usuario"));
   if (!sesion) return cambiarVista("login");
@@ -255,10 +271,8 @@ function mostrarVistaMiCuenta() {
   cambiarVista("mi-cuenta");
 }
 
-// NUEVO: Controlador que conecta tu formulario de contraseñas directo con MySQL
 function procesarActualizarContrasena(event) {
   event.preventDefault();
-
   const pass = document.getElementById("perfil-cliente-pass").value;
   const passConf = document.getElementById("perfil-cliente-pass-conf").value;
   const sesion = JSON.parse(localStorage.getItem("usuario"));
