@@ -41,7 +41,6 @@ function cambiarVista(vista) {
   if (vista === "carrito") verCarrito();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
-
 function crearTarjeta(p) {
   return `
     <article class="product-card">
@@ -79,6 +78,7 @@ function mostrarProductos() {
   if (cuenta) cuenta.textContent = `${items.length} modelos`;
 }
 
+// Controladores de filtros directos
 function buscar(texto) { terminoBusqueda = texto.trim(); mostrarProductos(); }
 function ordenarProductos(valor) { ordenarPor = valor; mostrarProductos(); }
 
@@ -130,9 +130,8 @@ function verCarrito() {
     const envio = subtotal >= 4500 ? 0 : 250;
     const total = subtotal + envio;
 
-        const destinoResumen = document.getElementById("resumenCarrito");
+    const destinoResumen = document.getElementById("resumenCarrito");
     if (destinoResumen) {
-      // Forzamos el diseño vertical y cajas estiradas anti-caché
       destinoResumen.style.display = "flex";
       destinoResumen.style.flexDirection = "column";
       destinoResumen.style.gap = "15px";
@@ -141,14 +140,15 @@ function verCarrito() {
       destinoResumen.style.padding = "20px";
 
       destinoResumen.innerHTML = "<h3>Resumen de compra</h3>" +
-        "<div class='summary-row' style='display:flex; justify-content:space-between; width:100%;'><span>Subtotal</span><span>$" + precioMXN(subtotal) + " MXN</span></div>" +
-        "<div class='summary-row' style='display:flex; justify-content:space-between; width:100%;'><span>Envío</span><span>" + (envio === 0 ? "Gratis" : "$" + precioMXN(envio) + " MXN") + "</span></div>" +
+        "<div class='summary-row' style='display:flex; justify-content:space-between; width:100%;'><span>Subtotal</span><span>\$" + precioMXN(subtotal) + " MXN</span></div>" +
+        "<div class='summary-row' style='display:flex; justify-content:space-between; width:100%;'><span>Envío</span><span>" + (envio === 0 ? "Gratis" : "\$" + precioMXN(envio) + " MXN") + "</span></div>" +
         "<hr style='width:100%; margin: 5px 0;'>" +
-        "<div class='summary-row total-row' style='display:flex; justify-content:space-between; width:100%; font-weight:800; font-size:18px;'><span>Total</span><span>$" + precioMXN(total) + " MXN</span></div>" +
+        "<div class='summary-row total-row' style='display:flex; justify-content:space-between; width:100%; font-weight:800; font-size:18px;'><span>Total</span><span>\$" + precioMXN(total) + " MXN</span></div>" +
         "<button class='btn-checkout' onclick='procesarPago()' style='width:100% !important; display:block !important; background:#f36b21; color:white; border:none; padding:14px; border-radius:8px; font-weight:700; font-size:14px; margin-top:10px; position:relative; z-index:999999;'>Proceder al pago</button>";
     }
   }
 }
+
 function eliminarDelCarrito(id) {
   const idx = carrito.findIndex(item => Number(item.id) === Number(id));
   if (idx > -1) {
@@ -157,7 +157,6 @@ function eliminarDelCarrito(id) {
     escribirJSON("carrito", carrito); verCarrito(); actualizarContadorCarrito();
   }
 }
-
 function procesarLoginForm(event) {
   event.preventDefault();
   const email = document.getElementById("loginUsername")?.value.trim();
@@ -178,7 +177,7 @@ function procesarLoginForm(event) {
   .then(res => res.json())
   .then(data => {
     if (data.exito) {
-      escribirJSON("usuario", { nombre: data.nombre, rol: data.rol });
+      escribirJSON("usuario", { nombre: data.nombre, email: email, rol: data.rol });
       alert(`¡Bienvenido de vuelta, ${data.nombre}!`);
       if (typeof actualizarNavbarSesion === "function") {
         actualizarNavbarSesion(data.nombre);
@@ -198,15 +197,14 @@ function procesarLoginForm(event) {
   });
 }
 
+// CORREGIDO: Activación directa por asignador de evento onclick nativo en cabecera
 function actualizarNavbarSesion(nombreUsuario) {
   const loginBtn = document.getElementById("menuLoginBtn");
   if (loginBtn) {
-    // 1. Transformamos el botón para que sea el acceso directo a su perfil seguro
     loginBtn.textContent = `Mi Cuenta (${nombreUsuario}) 👤`;
     loginBtn.style.color = "var(--orange-dark)"; 
-    loginBtn.setAttribute("onclick", "mostrarVistaMiCuenta()");
+    loginBtn.onclick = () => window.mostrarVistaMiCuenta();
 
-    // 2. Buscamos el contenedor del menú para añadirle un botón exclusivo de "Salir" a su lado
     const navContenedor = loginBtn.parentElement;
     if (navContenedor && !document.getElementById("menuCerrarSesionBtn")) {
       const btnSalir = document.createElement("button");
@@ -225,7 +223,6 @@ function actualizarNavbarSesion(nombreUsuario) {
   }
 }
 
-
 function ejecutarCerrarSesionCliente() {
   localStorage.removeItem("usuario");
   alert("Sesión finalizada correctamente.");
@@ -233,18 +230,58 @@ function ejecutarCerrarSesionCliente() {
   const loginBtn = document.getElementById("menuLoginBtn");
   if (loginBtn) {
     loginBtn.textContent = "Iniciar Sesión 👤";
-    // Restauramos el color original quitando el naranja de Mi Cuenta
     loginBtn.style.color = ""; 
     loginBtn.setAttribute("onclick", "cambiarVista('login')");
   }
 
-  // LIMPIEZA UX: Borramos físicamente el botón extra de la barra superior
   const btnExtra = document.getElementById("menuCerrarSesionBtn");
   if (btnExtra) btnExtra.remove();
 
   cambiarVista("inicio");
 }
 
+// NUEVO: Pestaña interactiva que extrae datos de sesión y rellena el formulario
+function mostrarVistaMiCuenta() {
+  const sesion = JSON.parse(localStorage.getItem("usuario"));
+  if (!sesion) return cambiarVista("login");
+
+  const elNombre = document.getElementById("perfil-cliente-nombre");
+  const elEmail = document.getElementById("perfil-cliente-email");
+
+  if (elNombre) elNombre.value = sesion.nombre || "Cliente Regular";
+  if (elEmail) elEmail.value = sesion.email || "";
+
+  cambiarVista("mi-cuenta");
+}
+
+// NUEVO: Controlador que conecta tu formulario de contraseñas directo con MySQL
+function procesarActualizarContrasena(event) {
+  event.preventDefault();
+
+  const pass = document.getElementById("perfil-cliente-pass").value;
+  const passConf = document.getElementById("perfil-cliente-pass-conf").value;
+  const sesion = JSON.parse(localStorage.getItem("usuario"));
+
+  if (!sesion || !sesion.email) return alert("❌ No dispones de una sesión de cliente activa.");
+  if (pass !== passConf) return alert("❌ Las contraseñas digitadas no coinciden.");
+
+  fetch("/api/usuarios/password", {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: sesion.email, nuevaPassword: pass })
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (data.exito) {
+      alert("🔒 ¡Seguridad Actualizada! Tu contraseña se guardó en MySQL.");
+      document.getElementById("form-perfil-cliente").reset();
+      cambiarVista("productos");
+    } else {
+      alert(`Error: ${data.mensaje}`);
+    }
+  })
+  .catch(() => alert("❌ Fallo de comunicación de red con el servidor."));
+}
 function procesarRegistroForm(event) {
   event.preventDefault();
   const nombre = document.getElementById("registroNombre")?.value.trim();
@@ -284,10 +321,8 @@ function procesarPago() {
 function procesarPagoFinal(event) {
   event.preventDefault();
   alert("Procesando pago seguro con Mercado Pago...");
-
   const productosComprados = [...carrito];
 
-  // 1. Enviamos PRIMERO las actualizaciones de stock a tu backend en MySQL
   let peticiones = productosComprados.map(item => {
     const idBuscar = Number(item.id || item.ID);
     if (!idBuscar) return Promise.resolve();
@@ -297,51 +332,23 @@ function procesarPagoFinal(event) {
     const cantidadComprada = Number(item.cantidad || 1);
     const nuevoStock = Math.max(0, stockActual - cantidadComprada);
 
-    if (prodCatalogo) {
-      prodCatalogo.stock = nuevoStock;
-    }
+    if (prodCatalogo) prodCatalogo.stock = nuevoStock;
 
     return fetch(`${API_URL}/admin/productos/stock`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        id: idBuscar,
-        nuevoStock: nuevoStock,
-        usuarioAdmin: (usuario && usuario.nombre) ? `Cliente: ${usuario.nombre}` : "Venta Online (Anónima)"
-      })
-    })
-    .then(res => res.json())
-    .then(data => console.log("Inventario sincronizado:", data))
-    .catch(err => console.error("Error stock PUT:", err));
+      body: JSON.stringify({ id: idBuscar, nuevoStock: nuevoStock, usuarioAdmin: (usuario && usuario.nombre) ? `Cliente: ${usuario.nombre}` : "Venta Online (Anónima)" })
+    }).then(res => res.json());
   });
 
-  // 2. Cuando TODOS los descuentos en MySQL terminen con éxito, pasamos al PDF y pantalla final
   Promise.all(peticiones).then(() => {
-    // Sincronizamos el almacenamiento local del navegador
     escribirJSON("productos", productos);
-
-    // Vaciar carrito
-    carrito = []; 
-    escribirJSON("carrito", []); 
-    actualizarContadorCarrito();
-    
-    // Cambiar a pantalla de éxito
+    carrito = []; escribirJSON("carrito", []); actualizarContadorCarrito();
     cambiarVista("compraExitosa");
 
-    // 3. Generar y descargar el comprobante PDF de forma segura al final
     const element = document.getElementById("ticketImprimible");
     if (element && typeof html2pdf !== "undefined") {
-      const opt = { 
-        margin: 12, 
-        filename: 'Ticket_SneakersStore.pdf', 
-        image: { type: 'jpeg', quality: 0.98 }, 
-        html2canvas: { scale: 2, useCORS: true, logging: false }, 
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } 
-      };
-      
-      html2pdf().set(opt).from(element).save()
-        .then(() => console.log("Factura descargada con éxito."))
-        .catch((err) => console.error("Error al generar PDF:", err));
+      html2pdf().set({ margin: 12, filename: 'Ticket_SneakersStore.pdf', jsPDF: { format: 'a4' } }).from(element).save();
     }
   });
 }
@@ -354,14 +361,11 @@ function alternarChatbot() {
 function responderChatbot(opc) {
   const box = document.getElementById("chatRespuestasContenedor");
   if (!box) return;
-  
-  // Cambiamos "=" por "+=" para que no borre los mensajes anteriores
   box.innerHTML += `<div class="chat-msg user"><p>${escapar(opc)}</p></div>`;
   
   let r = "Actualmente soy un asistente automatizado. Si requieres apoyo personalizado, envíanos un mensaje formal en la sección de 'Contacto'.";
   const t = opc.toLowerCase();
   
-  // Añadimos "hora" y "harario" a tu filtro de horario
   if (t.includes("horario") || t.includes("hora") || t.includes("harario")) {
     r = "⏰ Nuestro horario de atención en línea es de Lunes a Viernes de 9:00 AM a 6:00 PM.";
   } else if (t.includes("tiemp") || t.includes("costo") || t.includes("enví") || t.includes("precio")) {
@@ -378,25 +382,20 @@ function responderChatbot(opc) {
 
   setTimeout(() => {
     box.innerHTML += `<div class="chat-msg bot"><p>${r}</p></div>`;
-    // Auto-scroll para que el chat baje automáticamente al recibir respuesta
-    const b = document.getElementById("chatRespuestasContenedor");
-    if (b) b.scrollTop = b.scrollHeight;
+    const b = document.getElementById("chatRespuestasContenedor"); if (b) b.scrollTop = b.scrollHeight;
   }, 300);
 }
 
-// NUEVA FUNCIÓN: Captura lo que se escribe en la barra y limpia el campo
 function enviarMensajeManual() {
   const inputCampo = document.getElementById("chatUsuarioInput");
   if (!inputCampo) return;
-  
   const texto = inputCampo.value.trim();
   if (texto === "") return;
-
   responderChatbot(texto);
-  inputCampo.value = ""; // Deja la barra de texto limpia
+  inputCampo.value = "";
 }
 
-// Vinculamos las funciones al objeto global de la ventana
+// Vinculaciones explícitas de Window
 window.responderChatbot = responderChatbot;
 window.enviarMensajeManual = enviarMensajeManual;
 window.cambiarVista = cambiarVista;
@@ -410,14 +409,14 @@ window.procesarPago = procesarPago;
 window.procesarPagoFinal = procesarPagoFinal;
 window.alternarChatbot = alternarChatbot;
 window.ejecutarCerrarSesionCliente = ejecutarCerrarSesionCliente;
+window.mostrarVistaMiCuenta = mostrarVistaMiCuenta;
+window.procesarActualizarContrasena = procesarActualizarContrasena;
 
 document.addEventListener("DOMContentLoaded", () => {
   actualizarContadorCarrito();
   cambiarVista("inicio");
   const userSesion = leerJSON("usuario", null);
-  if (userSesion && userSesion.rol !== "admin") {
-    actualizarNavbarSesion(userSesion.nombre);
-  }
+  if (userSesion && userSesion.rol !== "admin") actualizarNavbarSesion(userSesion.nombre);
 });
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -441,39 +440,10 @@ function cerrarMenuMovil(vista) {
 window.cerrarMenuMovil = cerrarMenuMovil;
 
 document.addEventListener("DOMContentLoaded", () => {
-  const campoFecha = document.querySelector('input[placeholder="MM/AA"]');
-  if (campoFecha) {
-    campoFecha.setAttribute("maxlength", "5");
-    campoFecha.addEventListener("input", (e) => {
-      let valor = e.target.value.replace(/\D/g, "");
-      if (valor.length > 2) {
-        e.target.value = valor.substring(0, 2) + "/" + valor.substring(2, 4);
-      } else { e.target.value = valor; }
-    });
-  }
-});
-
-document.addEventListener("DOMContentLoaded", () => {
-  const campoTarjeta = document.querySelector('input[placeholder="Número de Tarjeta"]');
-  if (campoTarjeta) {
-    campoTarjeta.setAttribute("maxlength", "19");
-    campoTarjeta.addEventListener("input", (e) => {
-      let valor = e.target.value.replace(/\D/g, "");
-      let bloques = valor.match(/.{1,4}/g);
-      if (bloques) { e.target.value = bloques.join(" "); }
-      else { e.target.value = valor; }
-    });
-  }
-});
-
-document.addEventListener("DOMContentLoaded", () => {
   const body = document.body;
-
-  // Elementos del DOM del Panel
   const toggleBtn = document.getElementById("acc-toggle-btn");
   const menuWindow = document.getElementById("acc-menu-window");
   const closeBtn = document.getElementById("acc-close-btn");
-  
   const chkDark = document.getElementById("acc-dark-mode");
   const chkContrast = document.getElementById("acc-contrast");
   const chkCursor = document.getElementById("acc-cursor");
@@ -482,106 +452,29 @@ document.addEventListener("DOMContentLoaded", () => {
   const readingGuide = document.getElementById("reading-guide-bar");
   const chkVoice = document.getElementById("acc-voice-reader");
 
-  // Botones de tamaño de fuente
-  const btnFontNormal = document.getElementById("btn-font-normal");
-  const btnFontMid = document.getElementById("btn-font-mid");
-  const fontMax = document.getElementById("btn-font-max");
-
-  // --- INTERFAZ: Abrir / Cerrar Menú ---
-  toggleBtn.addEventListener("click", () => {
-    menuWindow.hidden = !menuWindow.hidden;
-  });
-  closeBtn.addEventListener("click", () => {
-    menuWindow.hidden = true;
-  });
-
+  toggleBtn.addEventListener("click", () => { menuWindow.hidden = !menuWindow.hidden; });
+  closeBtn.addEventListener("click", () => { menuWindow.hidden = true; });
   
-    // --- LÓGICA: Control del Estado de Configuración ---
-  const config = JSON.parse(localStorage.getItem("acc_config")) || {
-    dark: false, contrast: false, font: "100", mises: "normal", cursor: false, reading: false, voice: false
-  };
+  const config = JSON.parse(localStorage.getItem("acc_config")) || { dark: false, contrast: false, font: "100", mises: "normal", cursor: false, reading: false, voice: false };
 
   function aplicarConfiguracion() {
-    // 1. Modo Nocturno
-    body.setAttribute("data-acc-dark", config.dark);
-    chkDark.checked = config.dark;
-
-    // 2. Contraste
-    body.setAttribute("data-acc-contrast", config.contrast);
-    chkContrast.checked = config.contrast;
-
-    // 3. Fuente (100, 150, 200)
+    body.setAttribute("data-acc-dark", config.dark); chkDark.checked = config.dark;
+    body.setAttribute("data-acc-contrast", config.contrast); chkContrast.checked = config.contrast;
     body.setAttribute("data-acc-font", config.font);
-    [btnFontNormal, btnFontMid, fontMax].forEach(btn => btn.classList.remove("active"));
-    if (config.font === "100") btnFontNormal.classList.add("active");
-    if (config.font === "150") btnFontMid.classList.add("active");
-    if (config.font === "200") fontMax.classList.add("active");
-
-    // 4. Escala de Mises
-    body.setAttribute("data-acc-mises", config.mises);
-    selectMises.value = config.mises;
-
-    // 5. Cursor
-    body.setAttribute("data-acc-cursor", config.cursor);
-    chkCursor.checked = config.cursor;
-
-    // 6. Guía de lectura
-    readingGuide.hidden = !config.reading;
-    chkReading.checked = config.reading;
-
-    // 7. Lectura Guiada por Voz
-    chkVoice.checked = config.voice;
-    body.setAttribute("data-acc-voice", config.voice);
-
+    body.setAttribute("data-acc-mises", config.mises); selectMises.value = config.mises;
+    body.setAttribute("data-acc-cursor", config.cursor); chkCursor.checked = config.cursor;
+    readingGuide.hidden = !config.reading; chkReading.checked = config.reading;
+    chkVoice.checked = config.voice; body.setAttribute("data-acc-voice", config.voice);
     localStorage.setItem("acc_config", JSON.stringify(config));
   }
 
-  // --- ESCUCHADORES DE EVENTOS (Listeners) ---
   chkDark.addEventListener("change", (e) => { config.dark = e.target.checked; aplicarConfiguracion(); });
   chkContrast.addEventListener("change", (e) => { config.contrast = e.target.checked; aplicarConfiguracion(); });
   chkCursor.addEventListener("change", (e) => { config.cursor = e.target.checked; aplicarConfiguracion(); });
   chkReading.addEventListener("change", (e) => { config.reading = e.target.checked; aplicarConfiguracion(); });
   selectMises.addEventListener("change", (e) => { config.mises = e.target.value; aplicarConfiguracion(); });
 
-  btnFontNormal.addEventListener("click", () => { config.font = "100"; aplicarConfiguracion(); });
-  btnFontMid.addEventListener("click", () => { config.font = "150"; aplicarConfiguracion(); });
-  fontMax.addEventListener("click", () => { config.font = "200"; aplicarConfiguracion(); });
-
-  // --- ESCUCHADOR Y LÓGICA DE LECTURA POR VOZ ---
-  chkVoice.addEventListener("change", (e) => { 
-    config.voice = e.target.checked; 
-    aplicarConfiguracion(); 
-    if(!config.voice) window.speechSynthesis.cancel(); 
-  });
-
-  document.addEventListener("mouseover", (e) => {
-    if (!config.voice) return;
-
-    const tagsSoportados = ["H1", "H2", "H3", "H4", "P", "SPAN", "BUTTON", "A", "TD", "STRONG"];
-    if (tagsSoportados.includes(e.target.tagName)) {
-      const textoALeer = e.target.innerText || e.target.textContent;
-      let textoModificado = textoALeer ? textoALeer.trim() : "";
-      textoModificado = textoModificado.replace(/Nike/gi, "Naiki");
-      textoModificado = textoModificado.replace(/Adidas/gi, "Adídas");
- 
-            if (textoModificado !== "") {
-        window.speechSynthesis.cancel(); // Evita que se amontonen las voces
-        
-       const enunciado = new SpeechSynthesisUtterance(textoModificado);
-        enunciado.lang = "es-MX"; 
-        enunciado.rate = 1.1;     
-        window.speechSynthesis.speak(enunciado);
-      }
-    }
-  });
-
-  // --- SEGUIMIENTO DE LA GUÍA DE LECTURA ---
-  window.addEventListener("mousemove", (e) => {
-    if (config.reading) {
-      readingGuide.style.top = `${e.clientY}px`;
-    }
-  });
-
-  // Ejecución inicial al cargar la página
+  chkVoice.addEventListener("change", (e) => { config.voice = e.target.checked; aplicarConfiguracion(); if(!config.voice) window.speechSynthesis.cancel(); });
+  window.addEventListener("mousemove", (e) => { if (config.reading) readingGuide.style.top = `${e.clientY}px`; });
   aplicarConfiguracion();
 });
