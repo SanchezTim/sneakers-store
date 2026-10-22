@@ -169,22 +169,35 @@
     </main>
   </div> <!-- Cierre de admin-app-layout -->
 
-  <!-- MODAL EXTERNO DE EDICIÓN DE STOCK: BLINDADO CONTRA LETRAS -->
+    <!-- MODAL EXTERNO DE EDICIÓN DE PRODUCTO: TRATAMIENTO DE PRECIOS, OFERTAS Y EXISTENCIAS -->
   <div id="modalStockOverlay" class="admin-modal-overlay" style="display: none;">
     <div class="admin-modal-window">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-        <h3 style="margin:0; font-size:18px; font-weight:800;">Modificar Inventario</h3>
+        <h3 style="margin:0; font-size:18px; font-weight:800;">Modificar Producto</h3>
         <button onclick="cerrarModalStock()" style="background:none; border:none; font-size:20px; cursor:pointer;">✕</button>
       </div>
-      <p style="font-size:13px; color:var(--muted); margin:0 0 20px 0;">Estás editando las existencias para: <strong id="modalStockProductoNombre">—</strong></p>
+      <p style="font-size:13px; color:var(--muted); margin:0 0 20px 0;">Estás editando las existencias para: <strong id="modalStockModelTitle">...</strong></p>
       <input type="hidden" id="modalStockInputId">
-      <div class="modal-form-group">
-        <label for="modalStockInputCantidad">Nuevas unidades físicas en nube</label>
-        <input type="text" id="modalStockInputCantidad" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')" placeholder="Ej. 12" style="pointer-events: auto !important; opacity: 1 !important; user-select: text !important;">
+      
+      <div class="modal-form-group" style="margin-bottom: 12px;">
+        <label for="modalStockInputCantidad" style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">Nuevas unidades físicas</label>
+        <input type="text" id="modalStockInputCantidad" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')" style="width:100%; padding:8px; border:1px solid #ccc; border-radius:6px; box-sizing:border-box;">
       </div>
+
+      <div style="display: flex; gap: 12px; margin-bottom: 12px;">
+        <div class="modal-form-group" style="flex: 1;">
+          <label for="modalStockInputPrecio" style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">Precio Regular ($)</label>
+          <input type="text" id="modalStockInputPrecio" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')" style="width:100%; padding:8px; border:1px solid #ccc; border-radius:6px; box-sizing:border-box;">
+        </div>
+        <div class="modal-form-group" style="flex: 1;">
+          <label for="modalStockInputOferta" style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">Precio Oferta ($)</label>
+          <input type="text" id="modalStockInputOferta" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')" placeholder="Opcional" style="width:100%; padding:8px; border:1px solid #ccc; border-radius:6px; box-sizing:border-box;">
+        </div>
+      </div>
+
       <div style="display:flex; gap:12px; margin-top:24px;">
-        <button onclick="cerrarModalStock()" style="flex:1; background:#f0efea; border:none; padding:12px; border-radius:8px; font-weight:700;">Cancelar</button>
-        <button onclick="procesarGuardarStock()" style="flex:1; background:var(--orange); color:white; border:none; padding:12px; border-radius:8px; font-weight:700;">Actualizar Stock</button>
+        <button onclick="cerrarModalStock()" style="flex:1; background:#f0efea; border:none; padding:12px; border-radius:8px; font-weight:700; cursor:pointer;">Cancelar</button>
+        <button onclick="procesarGuardarStock()" style="flex:1; background:var(--orange); color:white; border:none; padding:12px; border-radius:8px; font-weight:700; cursor:pointer;">Guardar Cambios</button>
       </div>
     </div>
   </div>
@@ -196,18 +209,20 @@
         <h3 style="margin:0; font-size:18px; font-weight:800;">Privilegios de Usuario</h3>
         <button onclick="cerrarModalRol()" style="background:none; border:none; font-size:20px; cursor:pointer;">✕</button>
       </div>
-      <p style="font-size:13px; color:var(--muted); margin:0 0 20px 0;">Modificar rango de la cuenta: <strong id="modalRolUsuarioNombre">—</strong></p>
+      <p style="font-size:13px; color:var(--muted); margin:0 0 20px 0;">Modificar rango de la cuenta: <strong id="modalRolInputTitle">...</strong></p>
       <input type="hidden" id="modalRolInputId">
+      
       <div class="modal-form-group">
-        <label for="modalRolSelect">Asignar Rol Corporativo</label>
-        <select id="modalRolSelect">
-          <option value="cliente">CLIENTE (COMPRADOR REGULAR)</option>
-          <option value="admin">ADMINISTRADOR (ACCESO TOTAL)</option>
+        <label for="modalRolSelect" style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">Asignar Rol</label>
+        <select id="modalRolSelect" style="width:100%; padding:8px; border:1px solid #ccc; border-radius:6px; background:white;">
+          <option value="cliente">Cliente (Comprador)</option>
+          <option value="admin">Administrador</option>
         </select>
       </div>
+
       <div style="display:flex; gap:12px; margin-top:24px;">
-        <button onclick="cerrarModalRol()" style="flex:1; background:#f0efea; border:none; padding:12px; border-radius:8px; font-weight:700;">Cancelar</button>
-        <button onclick="procesarGuardarRol()" style="flex:1; background:#0056b3; color:white; border:none; padding:12px; border-radius:8px; font-weight:700;">Guardar Rango</button>
+        <button onclick="cerrarModalRol()" style="flex:1; background:#f0efea; border:none; padding:12px; border-radius:8px; font-weight:700; cursor:pointer;">Cancelar</button>
+        <button onclick="procesarGuardarRol()" style="flex:1; background:#0056b3; color:white; border:none; padding:12px; border-radius:8px; font-weight:700; cursor:pointer;">Guardar Rol</button>
       </div>
     </div>
   </div>
