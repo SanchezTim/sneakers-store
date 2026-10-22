@@ -5,16 +5,13 @@ const path = require('path');
 
 const app = express();
 
-// Puerto dinámico asignado por Clever Cloud en producción o 3000 local
 const PORT = process.env.PORT || 3000;
 
 app.use(cors());
 app.use(express.json());
 
-// Servir archivos del frontend desde la carpeta 'public'
 app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
 
-// Pool de conexión optimizado hacia MySQL (Clever Cloud en nube o XAMPP local)
 const db = mysql.createPool({
   multipleStatements: true,
   host: process.env.MYSQL_ADDON_HOST || 'localhost',
@@ -85,20 +82,13 @@ db.getConnection((err, connection) => {
     });
   }
 });
-// ==========================================================================
-// ENDPOINTS DE LA API (RUTAS ACADÉMICAS - CONTROL DE ACCESO)
-// ==========================================================================
-
 app.post('/api/login', (req, res) => {
   const { email, password } = req.body;
-  if (!email || !password) {
-    return res.status(400).json({ exito: false, mensaje: 'Campos incompletos' });
-  }
+  if (!email || !password) return res.status(400).json({ exito: false, mensaje: 'Campos incompletos' });
 
   const query = 'SELECT nombre, rol FROM usuarios WHERE email = ? AND password = ?';
   db.execute(query, [email, password], (err, results) => {
     if (err) return res.status(500).json({ exito: false, mensaje: err.message });
-    
     if (results.length > 0) {
       res.json({ exito: true, nombre: results[0].nombre, rol: results[0].rol });
     } else {
@@ -109,16 +99,12 @@ app.post('/api/login', (req, res) => {
 
 app.post('/api/register', (req, res) => {
   const { nombre, email, password } = req.body;
-  if (!nombre || !email || !password) {
-    return res.status(400).json({ exito: false, mensaje: 'Por favor, llena todos los campos.' });
-  }
+  if (!nombre || !email || !password) return res.status(400).json({ exito: false, mensaje: 'Por favor, llena todos los campos.' });
 
   const queryInsert = 'INSERT INTO usuarios (nombre, email, password, rol) VALUES (?, ?, ?, "cliente")';
   db.execute(queryInsert, [nombre, email, password], (err) => {
     if (err) {
-      if (err.code === 'ER_DUP_ENTRY') {
-        return res.status(400).json({ exito: false, mensaje: 'El correo electrónico ya está registrado.' });
-      }
+      if (err.code === 'ER_DUP_ENTRY') return res.status(400).json({ exito: false, mensaje: 'El correo electrónico ya está registrado.' });
       return res.status(500).json({ exito: false, mensaje: err.message });
     }
     res.json({ exito: true, nombre, rol: 'cliente' });
@@ -126,13 +112,7 @@ app.post('/api/register', (req, res) => {
 });
 
 app.get('/api/admin/stats', (req, res) => {
-  const query = `
-    SELECT 
-      COUNT(*) as total_modelos, 
-      SUM(stock) as stock_total, 
-      SUM(CASE WHEN stock <= 3 THEN 1 ELSE 0 END) as stock_bajo 
-    FROM productos`;
-    
+  const query = `SELECT COUNT(*) as total_modelos, SUM(stock) as stock_total, SUM(CASE WHEN stock <= 3 THEN 1 ELSE 0 END) as stock_bajo FROM productos`;
   db.execute(query, [], (err, results) => {
     if (err) return res.status(500).json({ exito: false, mensaje: err.message });
     res.json({ exito: true, data: results[0] });
@@ -146,6 +126,7 @@ app.get('/api/admin/productos', (req, res) => {
     res.json({ exito: true, productos: results });
   });
 });
+
 app.get('/api/admin/movimientos', (req, res) => {
   const query = 'SELECT id, descripcion, fecha FROM bitacora ORDER BY id DESC LIMIT 15';
   db.execute(query, [], (err, results) => {
@@ -161,7 +142,6 @@ app.get('/api/admin/usuarios', (req, res) => {
     res.json({ exito: true, usuarios: results });
   });
 });
-
 app.put('/api/admin/productos/stock', (req, res) => {
   const { id, nuevoStock, usuarioAdmin } = req.body;
   if (id === undefined || nuevoStock === undefined) return res.status(400).json({ exito: false, mensaje: 'Datos incompletos.' });
@@ -189,33 +169,20 @@ app.put('/api/admin/productos/stock', (req, res) => {
 
 app.put('/api/admin/usuarios/rol', (req, res) => {
   const { id, nuevoRol } = req.body;
-
-  if (!id || !nuevoRol) {
-    return res.status(400).json({ exito: false, mensaje: 'Datos incompletos para actualizar el privilegio.' });
-  }
-
-  if (nuevoRol !== 'admin' && nuevoRol !== 'cliente') {
-    return res.status(400).json({ exito: false, mensaje: 'El rol especificado no es válido en el sistema.' });
-  }
+  if (!id || !nuevoRol) return res.status(400).json({ exito: false, mensaje: 'Datos incompletos.' });
+  if (nuevoRol !== 'admin' && nuevoRol !== 'cliente') return res.status(400).json({ exito: false, mensaje: 'Rol no válido.' });
 
   const sqlUpdateRol = 'UPDATE usuarios SET rol = ? WHERE id = ?';
   db.execute(sqlUpdateRol, [nuevoRol, id], (err, result) => {
     if (err) return res.status(500).json({ exito: false, mensaje: err.message });
-    
-    if (result.affectedRows === 0) {
-      return res.status(404).json({ exito: false, mensaje: 'Usuario no encontrado en la base de datos.' });
-    }
-
+    if (result.affectedRows === 0) return res.status(404).json({ exito: false, mensaje: 'Usuario no encontrado.' });
     res.json({ exito: true, mensaje: 'Rango de cuenta actualizado correctamente.' });
   });
 });
 
 app.post('/api/admin/productos', (req, res) => {
   const { nombre, marca, precio, stock, usuarioAdmin } = req.body;
-
-  if (!nombre || !marca || precio === undefined || stock === undefined) {
-    return res.status(400).json({ exito: false, mensaje: "Campos incompletos para el alta." });
-  }
+  if (!nombre || !marca || precio === undefined || stock === undefined) return res.status(400).json({ exito: false, mensaje: "Campos incompletos." });
 
   const sqlInsertProd = "INSERT INTO productos (nombre, marca, precio, stock) VALUES (?, ?, ?, ?)";
   db.execute(sqlInsertProd, [nombre, marca, precio, stock], (err, result) => {
@@ -225,34 +192,38 @@ app.post('/api/admin/productos', (req, res) => {
     const sqlLog = "INSERT INTO bitacora (descripcion, fecha) VALUES (?, NOW())";
     
     db.execute(sqlLog, [notaAuditoria], (logErr) => {
-      if (logErr) console.error("Error al registrar bitácora de alta:", logErr.message);
+      if (logErr) console.error("Error al registrar bitácora:", logErr.message);
       res.json({ exito: true, mensaje: "Producto e historial registrados correctamente." });
     });
   });
 });
-// ==========================================================================
-// ENDPOINT: ACTUALIZAR CONTRASEÑA DEL CLIENTE DESDE "MI CUENTA" (MYSQL)
-// ==========================================================================
+
 app.put('/api/usuarios/password', (req, res) => {
   const { email, nuevaPassword } = req.body;
-
-  if (!email || !nuevaPassword) {
-    return res.status(400).json({ exito: false, mensaje: "Datos insuficientes para procesar el cambio." });
-  }
+  if (!email || !nuevaPassword) return res.status(400).json({ exito: false, mensaje: "Datos insuficientes." });
 
   const sqlUpdatePass = "UPDATE usuarios SET password = ? WHERE email = ?";
   db.execute(sqlUpdatePass, [nuevaPassword, email], (err, result) => {
     if (err) return res.status(500).json({ exito: false, mensaje: err.message });
-
-    if (result.affectedRows === 0) {
-      return res.status(404).json({ exito: false, mensaje: "La cuenta de usuario no existe en la base de datos." });
-    }
-
-    res.json({ exito: true, mensaje: "Contraseña actualizada con éxito en la nube." });
+    if (result.affectedRows === 0) return res.status(404).json({ exito: false, mensaje: "La cuenta no existe." });
+    res.json({ exito: true, mensaje: "Contraseña actualizada con éxito." });
   });
 });
 
-// Enrutamiento comodín para servir el frontend
+// ==========================================================================
+// NUEVO ENDPOINT: REMOVER USUARIOS PERMANENTEMENTE DE LA TABLA MYSQL
+// ==========================================================================
+app.delete('/api/admin/usuarios/:id', (req, res) => {
+  const { id } = req.params;
+
+  const sqlDeleteUser = "DELETE FROM usuarios WHERE id = ?";
+  db.execute(sqlDeleteUser, [id], (err, result) => {
+    if (err) return res.status(500).json({ exito: false, mensaje: err.message });
+    if (result.affectedRows === 0) return res.status(404).json({ exito: false, mensaje: "El registro no existe." });
+    res.json({ exito: true, mensaje: "Cuenta de cliente removida con éxito de la nube." });
+  });
+});
+
 app.use((req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
