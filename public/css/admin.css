@@ -137,7 +137,8 @@ body, html {
   border-color: #d93838;
   box-shadow: 0 4px 12px rgba(217, 56, 56, 0.2);
 }
-/* CONTENEDOR ESCRITORIO DERECHO (SCROLLABLE E INDEPENDIENTE) */
+
+/* CONTENEDOR ESCRITORIO DERECHO */
 .dashboard-main-content {
   flex: 1;
   height: 100%;
@@ -173,6 +174,7 @@ body, html {
   color: var(--muted);
 }
 
+/* Botón de Envíos en Formularios y Guardado */
 .btn-sync-database {
   background: var(--ink);
   color: white;
@@ -182,11 +184,12 @@ body, html {
   font-weight: 700;
   font-size: 13px;
   cursor: pointer;
-  transition: background 0.2s;
+  transition: background 0.2s, box-shadow 0.2s;
 }
 
 .btn-sync-database:hover {
   background: var(--orange);
+  box-shadow: 0 4px 12px rgba(243, 107, 33, 0.2);
 }
 
 /* Área de Panes / Envoltorio de Pestañas */
@@ -197,7 +200,7 @@ body, html {
   box-sizing: border-box;
 }
 
-/* LÓGICA DE VISIBILIDAD POR PESTAÑA ELECTRÓNICA */
+/* LÓGICA DE VISIBILIDAD POR PESTAÑA */
 .dashboard-pane {
   display: none;
   animation: paneFadeIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -229,6 +232,7 @@ body, html {
   color: var(--ink);
   letter-spacing: -0.01em;
 }
+
 /* ESTRUCTURACIÓN DE TABLAS DE DATOS */
 .admin-table {
   width: 100%;
@@ -342,7 +346,7 @@ body, html {
 
 @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
-/* RESPONSIVO RÁPIDO PARA MINI-TABLETAS Y DISPOSITIVOS */
+/* RESPONSIVO RÁPIDO PARA DISPOSITIVOS MÓVILES */
 @media (max-width: 850px) {
   .admin-app-layout { flex-direction: column; }
   .dashboard-sidebar { width: 100%; height: auto; }
