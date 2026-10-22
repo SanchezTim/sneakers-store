@@ -382,11 +382,28 @@ if (chkReading) chkReading.addEventListener("change", (e) => { config.reading = 
 if (selectMises) selectMises.addEventListener("change", (e) => { config.mises = e.target.value; aplicarConfiguracion(); });
 if (chkVoice) chkVoice.addEventListener("change", (e) => { config.voice = e.target.checked; aplicarConfiguracion(); if(!config.voice) window.speechSynthesis.cancel(); });
 
-  if (!config.voice) return;
-  const el = e.target.closest("h1, h2, h3, p, a, button, span, label, strong"); if (!el) return;
-  const txt = el.innerText || el.textContent;
-  if (txt && txt.trim().length > 0) { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt.trim()); u.lang = "es-MX"; window.speechSynthesis.speak(u); }
+  document.addEventListener("mousemove", (e) => {
+    if (!config.voice) return;
+    const el = e.target.closest("h1, h2, h3, p, a, button, span, label, strong"); 
+    if (!el) return;
+    
+    if (window.lastSpokenElement === el) return;
+    window.lastSpokenElement = el;
 
-aplicarConfiguracion();
+    let txt = el.innerText || el.textContent;
+    if (txt && txt.trim().length > 0) { 
+      window.speechSynthesis.cancel(); 
+      
+      let textoFiltrado = txt.trim()
+        .replace(/nike/gi, "Naiki")
+        .replace(/adidas/gi, "Adídas");
+
+      const u = new SpeechSynthesisUtterance(textoFiltrado); 
+      u.lang = "es-MX"; 
+      window.speechSynthesis.speak(u); 
+    }
+  });
+
+  aplicarConfiguracion();
 });
 

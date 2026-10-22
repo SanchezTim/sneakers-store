@@ -493,9 +493,19 @@ body[data-acc-mises="deuteranopia"]  { filter: url('#deuteranopia-filter') !impo
 body[data-acc-mises="tritanopia"]    { filter: url('#tritanopia-filter') !important; }
 body[data-acc-mises="achromatopsia"] { filter: grayscale(100%) !important; }
 
-body[data-acc-cursor="true"] { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='48' height='48' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' stroke='%23fff' stroke-width='2' d='M4.5 3v15.2l3.9-3.9 2.7 6.3 3.2-1.4-2.7-6.3 5.2-.1z'/%3E%3C/svg%3E"), auto !important; }
-body[data-acc-cursor="true"] button, body[data-acc-cursor="true"] a, body[data-acc-cursor="true"] input, body[data-acc-cursor="true"] select { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='48' height='48' viewBox='0 0 24 24'%3E%3Cpath fill='%230056b3' stroke='%23fff' stroke-width='2' d='M4.5 3v15.2l3.9-3.9 2.7 6.3 3.2-1.4-2.7-6.3 5.2-.1z'/%3E%3C/svg%3E"), pointer !important; }
+body[data-acc-cursor="true"], 
+body[data-acc-cursor="true"] * { 
+  cursor: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc0OCcgaGVpZ2h0PSc0OCcgdmlld0JveD0nMCAwIDI0IDI0Jz48cGF0aCBmaWxsPScjMDAwJyBzdHJva2U9JyNmZmYnIHN0cm9rZS13aWR0aD0nMicgZD0nTTQuNSAzdjE1LjJsMy45LTMuOSAyLjcgNi4zIDMuMi0xLjQtMi43LTYuMyA1LjItLjF6Jy8+PC9zdmc+"), auto !important; 
+}
 
+body[data-acc-cursor="true"] button, 
+body[data-acc-cursor="true"] a, 
+body[data-acc-cursor="true"] input, 
+body[data-acc-cursor="true"] select,
+body[data-acc-cursor="true"] button *,
+body[data-acc-cursor="true"] a * {
+  cursor: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc0OCcgaGVpZ2h0PSc0OCcgdmlld0JveD0nMCAwIDI0IDI0Jz48cGF0aCBmaWxsPScjMDA1NmIzJyBzdHJva2U9JyNmZmYnIHN0cm9rZS13aWR0aD0nMicgZD0nTTQuNSAzdjE1LjJsMy45LTMuOSAyLjcgNi4zIDMuMi0xLjQtMi43LTYuMyA1LjItLjF6Jy8+PC9zdmc+"), pointer !important; 
+}
 .reading-guide { position: fixed; left: 0; width: 100%; height: 8px; background: rgba(243, 107, 33, 0.6); box-shadow: 0 0 8px rgba(243, 107, 33, 0.8); pointer-events: none; z-index: 999999; transform: translateY(-50%); }
 
 /* ==========================================================================
