@@ -1,238 +1,286 @@
-const express = require('express');
-const mysql = require('mysql2');
-const cors = require('cors');
-const path = require('path');
+"use strict";
 
-const app = express();
-const PORT = process.env.PORT || 3000;
+const URL_API_LOCAL = "/api";
 
-app.use(cors());
-app.use(express.json());
-app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
-
-const db = mysql.createPool({
-  multipleStatements: true,
-  host: process.env.MYSQL_ADDON_HOST || 'localhost',
-  user: process.env.MYSQL_ADDON_USER || 'root',
-  password: process.env.MYSQL_ADDON_PASSWORD || '',
-  database: process.env.MYSQL_ADDON_DB || 'sneakers_store', 
-  port: process.env.MYSQL_ADDON_PORT || 3306,
-  waitForConnections: true,
-  connectionLimit: 10,
-  queueLimit: 0
+// Guardián Escolar de Seguridad: Evita accesos fraudulentos por URL
+document.addEventListener("DOMContentLoaded", () => {
+  const sesion = JSON.parse(localStorage.getItem("usuario"));
+  if (!sesion || sesion.rol !== "admin") {
+    alert("❌ ¡Acceso denegado! Área restringida para administradores.");
+    window.location.href = "index.html";
+  } else {
+    window.cargarDashboardCompleto();
+  }
 });
 
-db.getConnection((err, connection) => {
-  if (err) {
-    console.error('❌ Error crítico al conectar con el servidor de base de datos:', err.message);
-  } else {
-    console.log('🚀 Conexión exitosa. Sincronizando catálogo en el servidor...');
+// Controlador dinámico para cambiar de pestañas en el Sidebar sin recargar la página
+window.cambiarPestañaAdmin = function(identificadorPane) {
+  document.querySelectorAll(".menu-tab-btn").forEach(btn => {
+    btn.classList.remove("active");
+  });
 
-    // SE AGREGA LA COLUMNA precio_oferta EN LA ESTRUCTURA INICIAL AUTOMATIZADA
-    const scriptTablas = `
-      CREATE TABLE IF NOT EXISTS usuarios (
-        id INT AUTO_INCREMENT PRIMARY KEY,
-        nombre VARCHAR(100) NOT NULL,
-        email VARCHAR(100) UNIQUE NOT NULL,
-        password VARCHAR(255) NOT NULL,
-        rol VARCHAR(50) DEFAULT 'cliente'
-      );
-      CREATE TABLE IF NOT EXISTS productos (
-        id INT AUTO_INCREMENT PRIMARY KEY,
-        nombre VARCHAR(100) NOT NULL,
-        marca VARCHAR(50) NOT NULL,
-        precio DECIMAL(10,2) NOT NULL,
-        precio_oferta DECIMAL(10,2) DEFAULT NULL,
-        stock INT NOT NULL
-      );
-      CREATE TABLE IF NOT EXISTS bitacora (
-        id INT AUTO_INCREMENT PRIMARY KEY,
-        descripcion TEXT NOT NULL,
-        fecha DATETIME NOT NULL
-      );
-    `;
+  document.querySelectorAll(".dashboard-pane").forEach(pane => {
+    pane.classList.remove("active");
+  });
 
-    connection.query(scriptTablas, (error) => {
-      if (error) {
-        console.error('⚠️ Error al estructurar almacenamiento base:', error.message);
-      } else {
-        console.log('✅ Estructuras de datos validadas.');
-        
-        const sqlInsert = "INSERT INTO productos (id, nombre, marca, precio, precio_oferta, stock) VALUES " +
-          "(3, 'Nike Air Max Pulse', 'Nike', 2500.00, NULL, 10), " +
-          "(1, 'Adidas Street Flex', 'Adidas', 2100.00, NULL, 15), " +
-          "(2, 'Jordan Street One', 'Jordan', 3200.00, NULL, 8), " +
-          "(4, 'Nike Pulse Red', 'Nike', 2400.00, NULL, 12), " +
-          "(5, 'Nike Revolution Volt', 'Nike', 1900.00, NULL, 20), " +
-          "(6, 'Nike Revolution Runner', 'Nike', 1900.00, NULL, 5), " +
-          "(7, 'Nike Court Classic', 'Nike', 1800.00, NULL, 14), " +
-          "(8, 'Puma Caracal White', 'Puma', 2200.00, NULL, 7), " +
-          "(9, 'Puma Flex Black', 'Puma', 2150.00, NULL, 11)";
+  const botonActivo = document.querySelector(`[onclick="cambiarPestañaAdmin('${identificadorPane}')"]`);
+  if (botonActivo) botonActivo.classList.add("active");
 
-        connection.query('TRUNCATE TABLE productos', (err) => {
-          if (err) console.error('Error al actualizar registros antiguos:', err.message);
+  const paneActivo = document.getElementById(`pane-${identificadorPane}`);
+  if (paneActivo) paneActivo.classList.add("active");
+
+  const elTitulo = document.getElementById("header-pestaña-titulo");
+  if (elTitulo) {
+    const titulos = {
+      'kpis': 'Resumen General',
+      'inventario': 'Control de Inventario',
+      'nuevo-producto': 'Registrar Lanzamiento',
+      'usuarios': 'Gestión de Clientes'
+    };
+    elTitulo.textContent = titulos[identificadorPane] || 'Dashboard';
+  }
+};
+// Función Coordinadora: Descarga todos los datos de los servicios backend
+window.cargarDashboardCompleto = function() {
+  console.log("🔄 Sincronizando datos con el panel de administración...");
+
+  // 1. Cargar KPIs superiores (Modelos, Existencias y Alertas)
+  fetch(`${URL_API_LOCAL}/admin/stats`)
+    .then(res => res.json())
+    .then(res => {
+      if (res.exito && res.data) {
+        const stats = Array.isArray(res.data) ? res.data[0] : res.data;
+        const elModelos = document.getElementById("kpi-modelos");
+        const elStock = document.getElementById("kpi-stock");
+        const elAlerta = document.getElementById("kpi-alerta");
+
+        if (elModelos) elModelos.textContent = stats.total_modelos || 0;
+        if (elStock) elStock.textContent = `${stats.stock_total || 0} pares`;
+        if (elAlerta) elAlerta.textContent = `${stats.stock_bajo || 0} modelos`;
+      }
+    })
+    .catch(err => console.error("Error al descargar KPIs:", err));
+
+  // 2. Mapear tabla física de inventario (Sincroniza precios normales y de oferta)
+  fetch(`${URL_API_LOCAL}/admin/productos`)
+    .then(res => res.json())
+    .then(res => {
+      const tbody = document.getElementById("tabla-admin-productos");
+      if (!tbody) return;
+      tbody.innerHTML = "";
+
+      if (res.exito && res.productos) {
+        res.productos.forEach(tenis => {
+          const alertaStyle = tenis.stock <= 3 
+            ? 'color:#d93838; font-weight:800; background:#fff0f0; padding:2px 6px; border-radius:4px;' 
+            : 'font-weight:700;';
           
-          connection.query(sqlInsert, (error) => {
-            if (error) console.error('Error al inyectar catálogo extenso:', error.message);
-            else console.log('📦 Colección completa de 9 productos sincronizada con éxito.');
-          });
+          const nombreEscapado = String(tenis.nombre).replace(/'/g, "\\'");
+          const precioBase = Number(tenis.precio || 0);
+          const precioPromo = tenis.precio_oferta ? Number(tenis.precio_oferta) : 0;
+
+          tbody.innerHTML += `
+            <tr style="border-bottom: 1px solid var(--line);">
+              <td style="padding:12px 8px;">#${tenis.id}</td>
+              <td style="padding:12px 8px; font-weight:600;">${String(tenis.nombre)}</td>
+              <td style="padding:12px 8px;">${String(tenis.marca || 'Sneakers')}</td>
+              <td style="padding:12px 8px;">$${precioBase.toLocaleString('es-MX')}</td>
+              <td style="padding:12px 8px;"><span style="${alertaStyle}">${tenis.stock} u.</span></td>
+              <td style="padding:12px 8px; text-align:center;">
+                <button onclick="abrirModalStock(${tenis.id}, ${tenis.stock}, '${nombreEscapado}', ${precioBase}, ${precioPromo})" class="btn-table-action edit" title="Modificar datos del producto">⚙️</button>
+              </td>
+            </tr>
+          `;
         });
       }
-      connection.release();
-    });
+    })
+    .catch(err => console.error("Error al descargar inventario:", err));
+  // 3. Descargar el historial de la bitácora de auditoría
+  fetch(`${URL_API_LOCAL}/admin/movimientos`)
+    .then(res => res.json())
+    .then(res => {
+      const logBox = document.getElementById("bitacora-movimientos-lista");
+      if (!logBox) return;
+      logBox.innerHTML = "";
+
+      if (res.exito && res.movimientos && res.movimientos.length > 0) {
+        res.movimientos.forEach(log => {
+          const hora = new Date(log.fecha).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+          logBox.innerHTML += `
+            <div style="background:#fbfbfa; border:1px solid var(--line); border-radius:8px; padding:10px 12px; font-size:12px; line-height:1.4;">
+              <div style="display:flex; justify-content:space-between; font-weight:700; color:var(--muted); margin-bottom:4px;">
+                <span>📝 Transacción</span>
+                <span style="font-weight:500; font-size:11px; margin-left:auto;">⏱️ ${hora}</span>
+              </div>
+              <p style="margin:0; color:var(--ink); font-weight:500;">${String(log.descripcion)}</p>
+            </div>
+          `;
+        });
+      } else {
+        logBox.innerHTML = `<div style="text-align:center; color:var(--muted); font-size:12px; padding:20px 0;">Sin registros históricos.</div>`;
+      }
+    })
+    .catch(err => console.error("Error al mapear bitácora:", err));
+
+  // 4. Descargar listado de usuarios
+  fetch(`${URL_API_LOCAL}/admin/usuarios`)
+    .then(res => res.json())
+    .then(res => {
+      const tbodyUsuarios = document.getElementById("tabla-admin-usuarios");
+      if (!tbodyUsuarios) return;
+      tbodyUsuarios.innerHTML = "";
+
+      if (res.exito && res.usuarios) {
+        res.usuarios.forEach(user => {
+          const rolBadge = user.rol === 'admin' 
+            ? 'background:#fff2e9; color:var(--orange); font-weight:800; padding:2px 8px; border-radius:12px; font-size:11px;' 
+            : 'background:#f0efea; color:var(--muted); font-weight:600; padding:2px 8px; border-radius:12px; font-size:11px;';
+          
+          tbodyUsuarios.innerHTML += `
+            <tr style="border-bottom: 1px solid var(--line);">
+              <td style="padding:12px 8px; color:var(--muted);">#${user.id}</td>
+              <td style="padding:12px 8px; font-weight:700; color:var(--ink);">${String(user.nombre)}</td>
+              <td style="padding:12px 8px; font-weight:500;">${String(user.email)}</td>
+              <td style="padding:12px 8px;"><span style="${rolBadge}">${String(user.rol).toUpperCase()}</span></td>
+              <td style="padding:12px 8px; text-align:center; display:flex; justify-content:center; gap:8px;">
+                <button onclick="abrirModalRol(${user.id}, '${String(user.rol)}', '${String(user.nombre).replace(/'/g, "\\'")}')" class="btn-table-action edit" title="Cambiar Privilegios de Cuenta">👤</button>
+                <button onclick="eliminarUsuarioSistema(${user.id}, '${String(user.nombre).replace(/'/g, "\\'")}')" class="btn-table-action delete" title="Eliminar permanentemente de los registros" style="color:#d93838; background:none; border:none; cursor:pointer; font-size:16px;">🗑️</button>
+              </td>
+            </tr>
+          `;
+        });
+      }
+    })
+    .catch(err => console.error("Error al descargar listado de usuarios:", err));
+};
+
+window.eliminarUsuarioSistema = function(id, nombre) {
+  if (confirm(`⚠️ ¿Seguro que deseas eliminar la cuenta de "${nombre}" (ID: #${id}) de los registros del sistema?`)) {
+    fetch(`${URL_API_LOCAL}/admin/usuarios/${id}`, { method: 'DELETE' })
+    .then(res => res.json())
+    .then(data => {
+      if (data.exito) window.cargarDashboardCompleto();
+      else alert(`Error: ${data.mensaje}`);
+    })
+    .catch(() => alert("❌ Error de comunicación con el servidor al procesar la baja."));
   }
-});
+};
 
-app.post('/api/login', (req, res) => {
-  const { email, password } = req.body;
-  if (!email || !password) return res.status(400).json({ exito: false, mensaje: 'Campos incompletos' });
+window.procesarCrearProducto = function(event) {
+  event.preventDefault();
+  const nombre = document.getElementById("new-prod-nombre").value.trim();
+  const marca = document.getElementById("new-prod-marca").value;
+  const precio = parseFloat(document.getElementById("new-prod-precio").value);
+  const stock = parseInt(document.getElementById("new-prod-stock").value, 10);
+  const sesion = JSON.parse(localStorage.getItem("usuario"));
+  const adminName = sesion ? sesion.nombre : "Administrador";
 
-  const query = 'SELECT nombre, rol FROM usuarios WHERE email = ? AND password = ?';
-  db.execute(query, [email, password], (err, results) => {
-    if (err) return res.status(500).json({ exito: false, mensaje: err.message });
-    if (results.length > 0) {
-      res.json({ exito: true, nombre: results[0].nombre, rol: results[0].rol });
-    } else {
-      res.status(401).json({ exito: false, mensaje: 'Usuario o contraseña incorrectos.' });
-    }
-  });
-});
+  fetch(`${URL_API_LOCAL}/admin/productos`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ nombre, marca, precio, stock, usuarioAdmin: adminName })
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (data.exito) {
+      alert("✅ ¡Éxito! El nuevo modelo ha sido registrado en el catálogo.");
+      document.getElementById("form-nuevo-producto-admin").reset();
+      window.cargarDashboardCompleto();
+      window.cambiarPestañaAdmin('inventario');
+    } else { alert(`Error al registrar: ${data.mensaje}`); }
+  })
+  .catch(() => alert("❌ Fallo de comunicación al guardar el producto en el catálogo."));
+};
 
-app.post('/api/register', (req, res) => {
-  const { nombre, email, password } = req.body;
-  if (!nombre || !email || !password) return res.status(400).json({ exito: false, mensaje: 'Por favor, llena todos los campos.' });
+window.abrirModalStock = function(id, stockActual, nombreProducto, precioActual, ofertaActual) {
+  const overlay = document.getElementById("modalStockOverlay");
+  const txtNombre = document.getElementById("modalStockModelTitle");
+  const inputStock = document.getElementById("modalStockInputCantidad");
+  const inputId = document.getElementById("modalStockInputId");
+  
+  const inputPrecio = document.getElementById("modalStockInputPrecio");
+  const inputOferta = document.getElementById("modalStockInputOferta");
 
-  const queryInsert = 'INSERT INTO usuarios (nombre, email, password, rol) VALUES (?, ?, ?, "cliente")';
-  db.execute(queryInsert, [nombre, email, password], (err) => {
-    if (err) {
-      if (err.code === 'ER_DUP_ENTRY') return res.status(400).json({ exito: false, mensaje: 'El correo electrónico ya está registrado.' });
-      return res.status(500).json({ exito: false, mensaje: err.message });
-    }
-    res.json({ exito: true, nombre, rol: 'cliente' });
-  });
-});
+  if (!overlay || !txtNombre || !inputStock || !inputId || !inputPrecio || !inputOferta) return;
 
-app.get('/api/admin/stats', (req, res) => {
-  const query = `SELECT COUNT(*) as total_modelos, SUM(stock) as stock_total, SUM(CASE WHEN stock <= 3 THEN 1 ELSE 0 END) as stock_bajo FROM productos`;
-  db.execute(query, [], (err, results) => {
-    if (err) return res.status(500).json({ exito: false, mensaje: err.message });
-    res.json({ exito: true, data: results[0] });
-  });
-});
-app.get('/api/admin/productos', (req, res) => {
-  // Sincroniza e incluye el precio_oferta en la respuesta de la lista
-  const query = 'SELECT id, nombre, marca, precio, precio_oferta, stock FROM productos ORDER BY id DESC';
-  db.execute(query, [], (err, results) => {
-    if (err) return res.status(500).json({ exito: false, mensaje: err.message });
-    res.json({ exito: true, productos: results });
-  });
-});
+  txtNombre.textContent = nombreProducto; 
+  inputStock.value = stockActual; 
+  inputId.value = id;
+  
+  inputPrecio.value = precioActual || "";
+  inputOferta.value = ofertaActual && ofertaActual > 0 ? ofertaActual : "";
 
-app.get('/api/admin/movimientos', (req, res) => {
-  const query = 'SELECT id, descripcion, fecha FROM bitacora ORDER BY id DESC LIMIT 15';
-  db.execute(query, [], (err, results) => {
-    if (err) return res.status(500).json({ exito: false, mensaje: err.message });
-    res.json({ exito: true, movimientos: results });
-  });
-});
+  overlay.style.display = "flex";
+};
 
-app.get('/api/admin/usuarios', (req, res) => {
-  const query = 'SELECT id, nombre, email, rol FROM usuarios ORDER BY id DESC';
-  db.execute(query, [], (err, results) => {
-    if (err) return res.status(500).json({ exito: false, mensaje: err.message });
-    res.json({ exito: true, usuarios: results });
-  });
-});
+window.cerrarModalStock = function() { 
+  const overlay = document.getElementById("modalStockOverlay");
+  if (overlay) overlay.style.display = "none"; 
+};
 
-// COMPLETAMENTE ACTUALIZADO: GUARDA SIMULTÁNEAMENTE STOCK, PRECIO REGULAR Y PRECIOS DE OFERTA EN BITÁCORA LIMPIA
-app.put('/api/admin/productos/stock', (req, res) => {
-  const { id, nuevoStock, nuevoPrecio, nuevaOferta, usuarioAdmin } = req.body;
-  if (id === undefined || nuevoStock === undefined || nuevoPrecio === undefined) {
-    return res.status(400).json({ exito: false, mensaje: 'Datos insuficientes.' });
+window.procesarGuardarStock = function() {
+  const id = document.getElementById("modalStockInputId").value;
+  const inputCantidad = document.getElementById("modalStockInputCantidad").value;
+  const inputPrecio = document.getElementById("modalStockInputPrecio").value;
+  const inputOferta = document.getElementById("modalStockInputOferta").value;
+
+  const nuevoStock = parseInt(inputCantidad.trim(), 10);
+  const nuevoPrecio = parseFloat(inputPrecio.trim());
+  const nuevaOferta = inputOferta.trim() !== "" ? parseFloat(inputOferta.trim()) : null;
+
+  if (isNaN(nuevoStock) || nuevoStock < 0 || isNaN(nuevoPrecio) || nuevoPrecio <= 0) {
+    return alert("❌ Por favor, ingresa cantidades y precios válidos.");
   }
 
-  const sqlGet = 'SELECT nombre, stock, precio, precio_oferta FROM productos WHERE id = ?';
-  db.execute(sqlGet, [id], (err, results) => {
-    if (err) return res.status(500).json({ exito: false, mensaje: err.message });
-    if (results.length === 0) return res.status(404).json({ exito: false, mensaje: 'Producto no encontrado.' });
+  const sesion = JSON.parse(localStorage.getItem("usuario"));
+  const adminName = sesion ? sesion.nombre : "Administrador";
 
-    const producto = results[0];
-    const notaOfertaAnterior = producto.precio_oferta ? `$${producto.precio_oferta}` : 'Ninguna';
-    const notaOfertaNueva = nuevaOferta ? `$${nuevaOferta}` : 'Ninguna';
+  fetch(`${URL_API_LOCAL}/admin/productos/stock`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ 
+      id: id, 
+      nuevoStock: nuevoStock, 
+      nuevoPrecio: nuevoPrecio,
+      nuevaOferta: nuevaOferta,
+      usuarioAdmin: adminName 
+    })
+  })
+  .then(res => res.json())
+  .then(data => { 
+    if (data.exito) { 
+      window.cerrarModalStock(); 
+      window.cargarDashboardCompleto(); 
+    } else { 
+      alert(`Error: ${data.mensaje}`); 
+    } 
+  })
+  .catch(() => alert("❌ Fallo al actualizar los datos de inventario del producto."));
+};
 
-    // Texto descriptivo premium libre de tecnicismos para el reporte histórico
-    const descripcionBitacora = `${usuarioAdmin} actualizó el producto "${producto.nombre}" (ID: #${id}). Existencias: de ${producto.stock} a ${nuevoStock} u. Precio: de $${producto.precio} a $${nuevoPrecio}. Oferta: de ${notaOfertaAnterior} a ${notaOfertaNueva}.`;
+window.abrirModalRol = function(id, rolActual, nombreUsuario) {
+  const overlay = document.getElementById("modalRolOverlay");
+  const txtUsuario = document.getElementById("modalRolInputTitle");
+  const selectRol = document.getElementById("modalRolSelect");
+  const inputId = document.getElementById("modalRolInputId");
+  if (!overlay || !txtUsuario || !selectRol || !inputId) return;
+  txtUsuario.textContent = nombreUsuario; selectRol.value = rolActual; inputId.value = id; overlay.style.display = "flex";
+};
 
-    const sqlUpdate = 'UPDATE productos SET stock = ?, precio = ?, precio_oferta = ? WHERE id = ?';
-    db.execute(sqlUpdate, [nuevoStock, nuevoPrecio, nuevaOferta, id], (err) => {
-      if (err) return res.status(500).json({ exito: false, mensaje: err.message });
+window.cerrarModalRol = function() { document.getElementById("modalRolOverlay").style.display = "none"; };
 
-      const sqlBitacora = 'INSERT INTO bitacora (descripcion, fecha) VALUES (?, NOW())';
-      db.execute(sqlBitacora, [descripcionBitacora], (err) => {
-        if (err) return res.status(500).json({ exito: false, mensaje: err.message });
-        res.json({ exito: true, mensaje: 'Cambios registrados e historial actualizado.' });
-      });
-    });
-  });
-}); 
+window.procesarGuardarRol = function() {
+  const id = document.getElementById("modalRolInputId").value;
+  const nuevoRol = document.getElementById("modalRolSelect").value;
 
-app.put('/api/admin/usuarios/rol', (req, res) => {
-  const { id, nuevoRol } = req.body;
-  if (!id || !nuevoRol) return res.status(400).json({ exito: false, mensaje: 'Datos incompletos.' });
-  if (nuevoRol !== 'admin' && nuevoRol !== 'cliente') return res.status(400).json({ exito: false, mensaje: 'Rol no válido.' });
+  fetch(`${URL_API_LOCAL}/admin/usuarios/rol`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: id, nuevoRol: nuevoRol })
+  })
+  .then(res => res.json())
+  .then(data => { if (data.exito) { window.cerrarModalRol(); window.cargarDashboardCompleto(); } else { alert(`Error: ${data.mensaje}`); } })
+  .catch(() => alert("❌ Error de red al cambiar los privilegios de la cuenta."));
+};
 
-  const sqlUpdateRol = 'UPDATE usuarios SET rol = ? WHERE id = ?';
-  db.execute(sqlUpdateRol, [nuevoRol, id], (err, result) => {
-    if (err) return res.status(500).json({ exito: false, mensaje: err.message });
-    if (result.affectedRows === 0) return res.status(404).json({ exito: false, mensaje: 'Usuario no encontrado.' });
-    res.json({ exito: true, mensaje: 'Rango de cuenta actualizado correctamente.' });
-  });
-});
-
-app.post('/api/admin/productos', (req, res) => {
-  const { nombre, marca, precio, stock, usuarioAdmin } = req.body;
-  if (!nombre || !marca || precio === undefined || stock === undefined) return res.status(400).json({ exito: false, mensaje: "Campos incompletos." });
-
-  const sqlInsertProd = "INSERT INTO productos (nombre, marca, precio, stock) VALUES (?, ?, ?, ?)";
-  db.execute(sqlInsertProd, [nombre, marca, precio, stock], (err, result) => {
-    if (err) return res.status(500).json({ exito: false, mensaje: err.message });
-
-    const notaAuditoria = `${usuarioAdmin} registró un nuevo modelo en el catálogo: "${nombre}" de la marca ${marca} con ${stock} u. iniciales.`;
-    const sqlLog = "INSERT INTO bitacora (descripcion, fecha) VALUES (?, NOW())";
-    
-    db.execute(sqlLog, [notaAuditoria], (logErr) => {
-      if (logErr) console.error("Error al registrar bitácora:", logErr.message);
-      res.json({ exito: true, mensaje: "Producto e historial registrados correctamente." });
-    });
-  });
-});
-
-app.put('/api/usuarios/password', (req, res) => {
-  const { email, nuevaPassword } = req.body;
-  if (!email || !nuevaPassword) return res.status(400).json({ exito: false, mensaje: "Datos insuficientes." });
-
-  const sqlUpdatePass = "UPDATE usuarios SET password = ? WHERE email = ?";
-  db.execute(sqlUpdatePass, [nuevaPassword, email], (err, result) => {
-    if (err) return res.status(500).json({ exito: false, mensaje: err.message });
-    if (result.affectedRows === 0) return res.status(404).json({ exito: false, mensaje: "La cuenta no existe." });
-    res.json({ exito: true, mensaje: "Contraseña actualizada con éxito." });
-  });
-});
-
-app.delete('/api/admin/usuarios/:id', (req, res) => {
-  const { id } = req.params;
-  const sqlDeleteUser = "DELETE FROM usuarios WHERE id = ?";
-  db.execute(sqlDeleteUser, [id], (err, result) => {
-    if (err) return res.status(500).json({ exito: false, mensaje: err.message });
-    if (result.affectedRows === 0) return res.status(404).json({ exito: false, mensaje: "El registro no existe." });
-    res.json({ exito: true, mensaje: "Cuenta de cliente removida con éxito del sistema." });
-  });
-});
-
-app.use((req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
-});
-
-app.listen(PORT, () => {
-  console.log(`🎯 Servidor activo operando en el puerto ${PORT}`);
-});
+window.cerrarSesionAdmin = function() { localStorage.removeItem("usuario"); window.location.href = "index.html"; };
