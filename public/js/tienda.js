@@ -359,7 +359,7 @@ document.addEventListener("DOMContentLoaded", () => {
     escribirJSON("acc_config", config);
   }
 
-  if (b100) b100.addEventListener("click", () => { config.font = "100"; aplicarConfiguracion(); });
+if (b100) b100.addEventListener("click", () => { config.font = "100"; aplicarConfiguracion(); });
 if (b150) b150.addEventListener("click", () => { config.font = "150"; aplicarConfiguracion(); });
 if (b200) b200.addEventListener("click", () => { config.font = "200"; aplicarConfiguracion(); });
 if (chkDark) chkDark.addEventListener("change", (e) => { config.dark = e.target.checked; aplicarConfiguracion(); });
@@ -368,9 +368,9 @@ if (chkCursor) chkCursor.addEventListener("change", (e) => { config.cursor = e.t
 if (chkReading) chkReading.addEventListener("change", (e) => { config.reading = e.target.checked; aplicarConfiguracion(); });
 if (selectMises) selectMises.addEventListener("change", (e) => { config.mises = e.target.value; aplicarConfiguracion(); });
 if (chkVoice) chkVoice.addEventListener("change", (e) => { config.voice = e.target.checked; aplicarConfiguracion(); if(!config.voice) window.speechSynthesis.cancel(); });
-window.addEventListener("mousemove", (e) => { if (config.reading && readingGuide) readingGuide.style.top = ${e.clientY}px; });
-window.addEventListener("mouseover", (e) => {
-if (!config.voice) return;
+  window.addEventListener("mousemove", (e) => { if (config.reading && readingGuide) readingGuide.style.top = `${e.clientY}px`; });
+  window.addEventListener("mouseover", (e) => {
+    if (!config.voice) return;
 const el = e.target.closest("h1, h2, h3, p, a, button, span, label, strong"); if (!el) return;
 const txt = el.innerText || el.textContent;
 if (txt && txt.trim().length > 0) { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt.trim()); u.lang = "es-MX"; window.speechSynthesis.speak(u); }
