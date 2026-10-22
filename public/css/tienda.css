@@ -647,3 +647,9 @@ body[data-acc-cursor="true"] button, body[data-acc-cursor="true"] a, body[data-a
     z-index: 99999 !important;
   }
 }
+/* AJUSTE OPCIONAL DE ESPACIADO EN MODOS DE ACCESIBILIDAD MÁXIMA */
+body[data-acc-font="150"] .hero-image, 
+body[data-acc-font="200"] .hero-image {
+    height: auto !important;          /* Permite que el contenedor crezca con el texto */
+    min-height: 480px !important;    /* Le da un margen extra para que no choque */
+}
