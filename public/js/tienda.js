@@ -302,11 +302,15 @@ window.cerrarMenuMovil = (vista) => {
   if (nav) nav.classList.remove("open"); if (toggle) toggle.textContent = "☰"; cambiarVista(vista);
 };
 
-// ACCESIBILIDAD CORREGIDA AL 100%
+// ACCESIBILIDAD CORREGIDA AL 100% CON IDS REALES DEL INDEX.HTML
 document.addEventListener("DOMContentLoaded", () => {
   const body = document.body, toggleBtn = document.getElementById("acc-toggle-btn"), menuWindow = document.getElementById("acc-menu-window"), closeBtn = document.getElementById("acc-close-btn");
   const chkDark = document.getElementById("acc-dark-mode"), chkContrast = document.getElementById("acc-contrast"), chkCursor = document.getElementById("acc-cursor"), chkReading = document.getElementById("acc-reading-line"), selectMises = document.getElementById("acc-mises"), readingGuide = document.getElementById("reading-guide-bar"), chkVoice = document.getElementById("acc-voice-reader");
-  const b100 = document.getElementById("btn-font-100"), b150 = document.getElementById("btn-font-150"), b200 = document.getElementById("btn-font-200");
+  
+  // SOLUCIÓN DEFINITIVA: Sincronizados con tus IDs reales del HTML (btn-font-normal, mid, max)
+  const b100 = document.getElementById("btn-font-normal");
+  const b150 = document.getElementById("btn-font-mid");
+  const b200 = document.getElementById("btn-font-max");
 
   if(toggleBtn && menuWindow) toggleBtn.addEventListener("click", () => { menuWindow.hidden = !menuWindow.hidden; });
   if(closeBtn && menuWindow) closeBtn.addEventListener("click", () => { menuWindow.hidden = true; });
