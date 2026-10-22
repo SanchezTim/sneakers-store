@@ -477,13 +477,13 @@ body[data-acc-dark="true"] .cart-sidebar-summary { background: #1e1e1e !importan
 body[data-acc-dark="true"] h1, body[data-acc-dark="true"] h2, body[data-acc-dark="true"] h3, body[data-acc-dark="true"] td, body[data-acc-dark="true"] strong { color: #ffffff !important; }
 body[data-acc-dark="true"] .hero { background: #1a1a18 !important; }
 
-/* CORRECCIÓN: Escalado tipográfico base y proporcional en pantallas de escritorio */
+/* CORRECCIÓN GLOBAL: Forzar escalado tipográfico proporcional de elementos hijos en Laptop y Computadoras */
 body[data-acc-font="100"] { font-size: 15px !important; }
 body[data-acc-font="150"] { font-size: 21px !important; }
 body[data-acc-font="200"] { font-size: 27px !important; }
 
-body[data-acc-font="150"] h3, body[data-acc-font="150"] .price { font-size: 24px !important; }
-body[data-acc-font="200"] h3, body[data-acc-font="200"] .price { font-size: 32px !important; }
+body[data-acc-font="150"] h1, body[data-acc-font="150"] h2, body[data-acc-font="150"] h3, body[data-acc-font="150"] p, body[data-acc-font="150"] span, body[data-acc-font="150"] button, body[data-acc-font="150"] a, body[data-acc-font="150"] label { font-size: 135% !important; }
+body[data-acc-font="200"] h1, body[data-acc-font="200"] h2, body[data-acc-font="200"] h3, body[data-acc-font="200"] p, body[data-acc-font="200"] span, body[data-acc-font="200"] button, body[data-acc-font="200"] a, body[data-acc-font="200"] label { font-size: 165% !important; }
 
 body[data-acc-contrast="true"] { background: #000000 !important; color: #ffff00 !important; }
 body[data-acc-contrast="true"] a, body[data-acc-contrast="true"] button { background: #ffff00 !important; color: #000000 !important; border: 2px solid #ffffff !important; font-weight: 900 !important; }
