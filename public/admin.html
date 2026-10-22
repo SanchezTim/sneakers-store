@@ -101,7 +101,7 @@
             </table>
           </section>
         </div>
-        <!-- PESTAÑA 3: NUEVO PRODUCTO (FORMULARIO ADICIONAL PRO SIN DUPLICADOS) -->
+        <!-- PESTAÑA 3: NUEVO PRODUCTO (FORMULARIO ADICIONAL TOTALMENTE LIMPIO Y BLINDADO) -->
         <div id="pane-nuevo-producto" class="dashboard-pane">
           <section class="admin-table-card" style="max-width: 600px; margin: 0 auto;">
             <h3 class="pane-subheading">Registrar Nuevo Modelo al Catálogo</h3>
@@ -121,21 +121,21 @@
                 </select>
               </div>
 
-              <!-- CUADRÍCULA DE DINERO OPTIMIZADA Y ALINEADA AL 100% -->
+              <!-- CUADRÍCULA DE DINERO CON MÁSCARA INTELIGENTE ONINPUT CONECTADA -->
               <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; width: 100%; box-sizing: border-box;">
                 <div class="modal-form-group">
                   <label for="new-prod-precio">Precio Regular ($ MXN)</label>
-                  <input type="text" id="new-prod-precio" inputmode="numeric" pattern="[0-9]*" required placeholder="Ej. 2499" style="pointer-events: auto !important; opacity: 1 !important; user-select: text !important;">
+                  <input type="text" id="new-prod-precio" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')" required placeholder="Ej. 2499" style="pointer-events: auto !important; opacity: 1 !important; user-select: text !important;">
                 </div>
                 <div class="modal-form-group">
                   <label for="new-prod-descuento">Precio de Oferta</label>
-                  <input type="text" id="new-prod-descuento" inputmode="numeric" pattern="[0-9]*" placeholder="Ej. 1899" style="pointer-events: auto !important; opacity: 1 !important; user-select: text !important;">
+                  <input type="text" id="new-prod-descuento" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')" placeholder="Ej. 1899" style="pointer-events: auto !important; opacity: 1 !important; user-select: text !important;">
                 </div>
               </div>
 
               <div class="modal-form-group">
                 <label for="new-prod-stock">Stock Físico Inicial</label>
-                <input type="text" id="new-prod-stock" inputmode="numeric" pattern="[0-9]*" required placeholder="Ej. 10" style="pointer-events: auto !important; opacity: 1 !important; user-select: text !important;">
+                <input type="text" id="new-prod-stock" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')" required placeholder="Ej. 10" style="pointer-events: auto !important; opacity: 1 !important; user-select: text !important;">
               </div>
               <button type="submit" style="background: var(--orange); color: white; border: none; padding: 14px; border-radius: 8px; font-weight: 700; cursor: pointer; margin-top: 10px;">
                 🚀 Dar de Alta Modelo en MySQL
@@ -169,7 +169,7 @@
     </main>
   </div> <!-- Cierre de admin-app-layout -->
 
-  <!-- MODAL EXTERNO DE EDICIÓN DE STOCK: TOTALMENTE DESBLOQUEADO PARA ESCRIBIR DIRECTO -->
+  <!-- MODAL EXTERNO DE EDICIÓN DE STOCK: BLINDADO CONTRA LETRAS -->
   <div id="modalStockOverlay" class="admin-modal-overlay" style="display: none;">
     <div class="admin-modal-window">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
@@ -180,7 +180,7 @@
       <input type="hidden" id="modalStockInputId">
       <div class="modal-form-group">
         <label for="modalStockInputCantidad">Nuevas unidades físicas en nube</label>
-        <input type="text" id="modalStockInputCantidad" inputmode="numeric" pattern="[0-9]*" placeholder="Ej. 12" style="pointer-events: auto !important; opacity: 1 !important; user-select: text !important;">
+        <input type="text" id="modalStockInputCantidad" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')" placeholder="Ej. 12" style="pointer-events: auto !important; opacity: 1 !important; user-select: text !important;">
       </div>
       <div style="display:flex; gap:12px; margin-top:24px;">
         <button onclick="cerrarModalStock()" style="flex:1; background:#f0efea; border:none; padding:12px; border-radius:8px; font-weight:700;">Cancelar</button>
