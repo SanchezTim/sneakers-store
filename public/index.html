@@ -7,7 +7,7 @@
   <link href="https://googleapis.com" rel="stylesheet">
   <link rel="stylesheet" href="css/global.css">
   <link rel="stylesheet" href="css/tienda.css">
-  <script src="https://cdnjs.cloudflare.com/api/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <!-- <script src="https://cdnjs.cloudflare.com/api/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script> -->
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
   <style>
@@ -283,25 +283,24 @@
         </form>
       </div>
     </section>
-    <!-- 4. VISTA DE INICIO DE SESIÓN -->
+       <!-- 4. VISTA DE INICIO DE SESIÓN -->
     <section id="login" class="view" hidden>
-      <div style="max-width:400px; margin:60px auto; background:white; padding:36px; border-radius:16px; border:1px solid var(--line); box-shadow:var(--shadow);">
+      <div style="max-width:400px; margin:60px auto; padding:36px; background:white; border-radius:16px; border:1px solid var(--line); box-sizing:border-box;">
         <h2 style="margin-top:0; text-align:center;">Iniciar Sesión</h2>
         <form onsubmit="procesarLoginForm(event)">
           <div style="margin-bottom:14px;">
-            <label style="display:block; font-size:11px; font-weight:700; margin-bottom:6px; color:var(--muted);">USUARIO / CORREO</label>
-            <input type="text" id="loginUsername" placeholder="Usuario o correo@ejemplo.com" required style="width:100%; padding:12px; border:1px solid var(--line); border-radius:8px;">
+            <label style="display:block; font-size:11px; font-weight:700; margin-bottom:6px; color:var(--muted);">USUARIO O CORREO</label>
+            <input type="text" id="loginUsername" placeholder="Usuario o correo@ejemplo.com" required style="width:100%; padding:12px; border:1px solid #ddd; border-radius:4px; box-sizing:border-box;">
           </div>
           <div style="margin-bottom:20px;">
             <label style="display:block; font-size:11px; font-weight:700; margin-bottom:6px; color:var(--muted);">CONTRASEÑA</label>
-            <input type="password" id="loginPassword" placeholder="Ingresa tu contraseña" required style="width:100%; padding:12px; border:1px solid var(--line); border-radius:8px;">
+            <input type="password" id="loginPassword" placeholder="Ingresa tu contraseña" required style="width:100%; padding:12px; border:1px solid #ddd; border-radius:4px; box-sizing:border-box;">
           </div>
-          <button type="submit" class="btn-add-to-cart" style="margin-bottom:16px;">Ingresar a la tienda 👟</button>
+          <button type="submit" class="btn-add-to-cart" style="width:100%; margin-bottom:16px; padding:12px; background:#009ee3; color:white; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">Ingresar a la tienda 👟</button>
         </form>
-        <p style="text-align:center; font-size:13px; margin:0;">¿No tienes una cuenta? <a href="#" onclick="cambiarVista('registro')" style="color:var(--orange); font-weight:700; text-decoration:none;">Regístrate aquí</a></p>
+        <p style="text-align:center; font-size:13px; margin:0;">¿No tienes una cuenta? <a href="#" onclick="cambiarVista('registro')">Regístrate aquí</a></p>
       </div>
     </section>
-
     <!-- 5. VISTA DE REGISTRO -->
     <section id="registro" class="view" hidden>
       <div style="max-width:400px; margin:60px auto; background:white; padding:36px; border-radius:16px; border:1px solid var(--line); box-shadow:var(--shadow);">

@@ -291,13 +291,24 @@ function procesarPagoFinal(event) {
     return fetch(`${API_URL}/admin/productos/stock`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: idBuscar, nuevoStock, usuarioAdmin: usuario ? `Cliente: ${usuario.nombre}` : "Anónima" }) }).then(res => res.json());
   });
 
-  Promise.all(peticiones).then(() => {
-    escribirJSON("productos", productos); carrito = []; escribirJSON("carrito", []); actualizarContadorCarrito();
+      Promise.all(peticiones).then(() => {
+    escribirJSON("productos", productos);
+    carrito = [];
+    escribirJSON("carrito", []);
+    actualizarContadorCarrito();
     Swal.close();
-    cambiarVista("compraExitosa");
-    const element = document.getElementById("ticketImprintable");
+
+    const element = document.getElementById("ticketImprimible");
     if (element && typeof html2pdf !== "undefined") {
-      html2pdf().set({ margin: 12, filename: 'Ticket_SneakersStore.pdf', jsPDF: { format: 'a4' } }).from(element).save();
+        html2pdf()
+          .set({ margin: 12, filename: 'Ticket_SneakersStore.pdf', jsPDF: { format: 'a4' } })
+          .from(element)
+          .save()
+          .then(() => {
+              cambiarVista("compraExitosa");
+          });
+    } else {
+        cambiarVista("compraExitosa");
     }
   });
 }
