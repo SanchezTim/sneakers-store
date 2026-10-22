@@ -94,6 +94,14 @@ function actualizarContadorCarrito() {
   const badge = document.getElementById("cartCount"); if (badge) badge.textContent = total;
 }
 
+function eliminarDelCarrito(id) {
+  const idx = carrito.findIndex(item => Number(item.id) === Number(id));
+  if (idx > -1) {
+    if (carrito[idx].cantidad > 1) carrito[idx].cantidad -= 1;
+    else carrito.splice(idx, 1);
+    escribirJSON("carrito", carrito); verCarrito(); actualizarContadorCarrito();
+  }
+}
 function verCarrito() {
   const lista = document.getElementById("listaCarrito"); 
   if (!lista) return;
@@ -143,14 +151,6 @@ function verCarrito() {
   }
 }
 
-function eliminarDelCarrito(id) {
-  const idx = carrito.findIndex(item => Number(item.id) === Number(id));
-  if (idx > -1) {
-    if (carrito[idx].cantidad > 1) carrito[idx].cantidad -= 1;
-    else carrito.splice(idx, 1);
-    escribirJSON("carrito", carrito); verCarrito(); actualizarContadorCarrito();
-  }
-}
 function procesarLoginForm(event) {
   event.preventDefault();
   const email = document.getElementById("loginUsername")?.value.trim();
@@ -166,8 +166,12 @@ function procesarLoginForm(event) {
       window.mostrarToastNotificacion(`¡Bienvenido de vuelta, ${data.nombre}!`);
       if (typeof actualizarNavbarSesion === "function") actualizarNavbarSesion(data.nombre);
       setTimeout(() => { window.location.href = data.rol === "admin" ? "admin.html" : "index.html"; }, 1000);
-    } else { alert(`❌ Error: ${data.mensaje}`); }
-  }).catch(() => alert("❌ Error al enlazar con el servidor Node.js."));
+    } else {
+      Swal.fire({ title: 'Acceso Denegado', text: data.mensaje || 'Credenciales incorrectas.', icon: 'error', confirmButtonColor: '#20201e' });
+    }
+  }).catch(() => {
+    Swal.fire({ title: 'Error de Servidor', text: 'No se logró establecer enlace con el servidor.', icon: 'error', confirmButtonColor: '#20201e' });
+  });
 }
 
 window.mostrarToastNotificacion = function(mensaje) {
@@ -210,19 +214,29 @@ function mostrarVistaMiCuenta() {
   if (elEmail) elEmail.value = sesion.email || "";
   cambiarVista("mi-cuenta");
 }
-
 function procesarActualizarContrasena(event) {
   event.preventDefault();
   const pass = document.getElementById("perfil-cliente-pass").value;
   const passConf = document.getElementById("perfil-cliente-pass-conf").value;
   const sesion = leerJSON("usuario", null);
-  if (!sesion || !sesion.email) return alert("❌ No dispones de una sesión de cliente activa.");
-  if (pass !== passConf) return alert("❌ Las contraseñas no coinciden.");
+  
+  if (!sesion || !sesion.email) {
+    return Swal.fire({ title: 'Sesión Inactiva', text: 'No dispones de una sesión de cliente activa.', icon: 'warning', confirmButtonColor: '#20201e' });
+  }
+  if (pass !== passConf) {
+    return Swal.fire({ title: 'Validación Fallida', text: 'Las contraseñas ingresadas no coinciden.', icon: 'warning', confirmButtonColor: '#20201e' });
+  }
+  
   fetch("/api/usuarios/password", { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: sesion.email, nuevaPassword: pass }) })
   .then(res => res.json()).then(data => {
-    if (data.exito) { alert("🔒 Contraseña guardada en MySQL."); document.getElementById("form-perfil-cliente").reset(); cambiarVista("productos"); }
-    else { alert(`Error: ${data.mensaje}`); }
-  }).catch(() => alert("❌ Fallo de comunicación de red."));
+    if (data.exito) {
+      Swal.fire({ title: '🔒 Resguardada', text: 'Tu nueva contraseña ha sido actualizada con éxito.', icon: 'success', confirmButtonColor: '#e05320' });
+      document.getElementById("form-perfil-cliente").reset();
+      cambiarVista("productos");
+    } else {
+      Swal.fire({ title: 'Error', text: data.mensaje || 'No se pudo actualizar.', icon: 'error', confirmButtonColor: '#20201e' });
+    }
+  }).catch(() => Swal.fire({ title: 'Fallo de Red', text: 'Fallo de comunicación con la infraestructura.', icon: 'error', confirmButtonColor: '#20201e' }));
 }
 
 function procesarRegistroForm(event) {
@@ -230,13 +244,21 @@ function procesarRegistroForm(event) {
   const nombre = document.getElementById("registroNombre")?.value.trim();
   const email = document.getElementById("registroEmail")?.value.trim();
   const password = document.getElementById("registroPassword")?.value;
+  
   fetch(`${API_URL}/register`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nombre, email, password }) })
-  .then(res => res.json()).then(data => { if (data.exito) { alert("Cuenta creada con éxito."); cambiarVista("login"); } else { alert(data.mensaje); } })
-  .catch(() => alert("Fallo de red en el servidor."));
+  .then(res => res.json()).then(data => {
+    if (data.exito) {
+      Swal.fire({ title: '¡Cuenta Creada!', text: 'Tu usuario ha sido registrado con éxito.', icon: 'success', confirmButtonColor: '#e05320' }).then(() => { cambiarVista("login"); });
+    } else {
+      Swal.fire({ title: 'Aviso', text: data.mensaje || 'Ocurrió un error en el registro.', icon: 'warning', confirmButtonColor: '#20201e' });
+    }
+  }).catch(() => Swal.fire({ title: 'Error de Red', text: 'Fallo de comunicación con el servidor.', icon: 'error', confirmButtonColor: '#20201e' }));
 }
 
 function procesarPago() {
-  if (!carrito.length) return alert("Carrito vacío");
+  if (!carrito.length) {
+    return Swal.fire({ title: 'Carrito Vacío', text: 'Agrega algunos modelos antes de proceder al pago.', icon: 'info', confirmButtonColor: '#20201e' });
+  }
   cambiarVista("checkout");
   const f = new Date(); const txtFecha = document.getElementById("ticketFecha");
   if (txtFecha) txtFecha.textContent = `Fecha: ${f.toLocaleDateString()} | Hora: ${f.toLocaleTimeString()}`;
@@ -250,8 +272,16 @@ function procesarPago() {
   const list = document.getElementById("ticketProductosListado"); if (list) list.innerHTML = htmlStr;
   const tot = document.getElementById("ticketTotalMonto"); if (tot) tot.textContent = `$${(sub + env).toLocaleString()} MXN`;
 }
+
 function procesarPagoFinal(event) {
-  event.preventDefault(); alert("Procesando pago seguro...");
+  event.preventDefault();
+  Swal.fire({
+    title: 'Procesando pago seguro...',
+    text: 'Por favor espera un momento mientras validamos tu transacción.',
+    allowOutsideClick: false,
+    didOpen: () => { Swal.showLoading(); }
+  });
+
   let peticiones = carrito.map(item => {
     const idBuscar = Number(item.id); if (!idBuscar) return Promise.resolve();
     const prod = productos.find(p => Number(p.id) === idBuscar);
@@ -260,9 +290,12 @@ function procesarPagoFinal(event) {
     if (prod) prod.stock = nuevoStock;
     return fetch(`${API_URL}/admin/productos/stock`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: idBuscar, nuevoStock, usuarioAdmin: usuario ? `Cliente: ${usuario.nombre}` : "Anónima" }) }).then(res => res.json());
   });
+
   Promise.all(peticiones).then(() => {
-    escribirJSON("productos", productos); carrito = []; escribirJSON("carrito", []); actualizarContadorCarrito(); cambiarVista("compraExitosa");
-    const element = document.getElementById("ticketImprimible");
+    escribirJSON("productos", productos); carrito = []; escribirJSON("carrito", []); actualizarContadorCarrito();
+    Swal.close();
+    cambiarVista("compraExitosa");
+    const element = document.getElementById("ticketImprintable");
     if (element && typeof html2pdf !== "undefined") html2pdf().set({ margin: 12, filename: 'Ticket_SneakersStore.pdf', jsPDF: { format: 'a4' } }).from(element).save();
   });
 }
@@ -287,7 +320,6 @@ function enviarMensajeManual() {
   const texto = campo.value.trim(); if (texto === "") return; responderChatbot(texto); campo.value = "";
 }
 
-// Globales Window
 Object.assign(window, { responderChatbot, enviarMensajeManual, cambiarVista, buscar, ordenarProductos, agregar, eliminarDelCarrito, procesarLoginForm, procesarRegistroForm, procesarPago, procesarPagoFinal, alternarChatbot, ejecutarCerrarSesionCliente, mostrarVistaMiCuenta, procesarActualizarContrasena });
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -302,12 +334,10 @@ window.cerrarMenuMovil = (vista) => {
   if (nav) nav.classList.remove("open"); if (toggle) toggle.textContent = "☰"; cambiarVista(vista);
 };
 
-// ACCESIBILIDAD CORREGIDA AL 100% CON IDS REALES DEL INDEX.HTML
 document.addEventListener("DOMContentLoaded", () => {
   const body = document.body, toggleBtn = document.getElementById("acc-toggle-btn"), menuWindow = document.getElementById("acc-menu-window"), closeBtn = document.getElementById("acc-close-btn");
   const chkDark = document.getElementById("acc-dark-mode"), chkContrast = document.getElementById("acc-contrast"), chkCursor = document.getElementById("acc-cursor"), chkReading = document.getElementById("acc-reading-line"), selectMises = document.getElementById("acc-mises"), readingGuide = document.getElementById("reading-guide-bar"), chkVoice = document.getElementById("acc-voice-reader");
   
-  // SOLUCIÓN DEFINITIVA: Sincronizados con tus IDs reales del HTML (btn-font-normal, mid, max)
   const b100 = document.getElementById("btn-font-normal");
   const b150 = document.getElementById("btn-font-mid");
   const b200 = document.getElementById("btn-font-max");
@@ -330,21 +360,20 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   if (b100) b100.addEventListener("click", () => { config.font = "100"; aplicarConfiguracion(); });
-  if (b150) b150.addEventListener("click", () => { config.font = "150"; aplicarConfiguracion(); });
-  if (b200) b200.addEventListener("click", () => { config.font = "200"; aplicarConfiguracion(); });
-  if (chkDark) chkDark.addEventListener("change", (e) => { config.dark = e.target.checked; aplicarConfiguracion(); });
-  if (chkContrast) chkContrast.addEventListener("change", (e) => { config.contrast = e.target.checked; aplicarConfiguracion(); });
-  if (chkCursor) chkCursor.addEventListener("change", (e) => { config.cursor = e.target.checked; aplicarConfiguracion(); });
-  if (chkReading) chkReading.addEventListener("change", (e) => { config.reading = e.target.checked; aplicarConfiguracion(); });
-  if (selectMises) selectMises.addEventListener("change", (e) => { config.mises = e.target.value; aplicarConfiguracion(); });
-  if (chkVoice) chkVoice.addEventListener("change", (e) => { config.voice = e.target.checked; aplicarConfiguracion(); if(!config.voice) window.speechSynthesis.cancel(); });
-
-  window.addEventListener("mousemove", (e) => { if (config.reading && readingGuide) readingGuide.style.top = `${e.clientY}px`; });
-  window.addEventListener("mouseover", (e) => {
-    if (!config.voice) return;
-    const el = e.target.closest("h1, h2, h3, p, a, button, span, label, strong"); if (!el) return;
-    const txt = el.innerText || el.textContent;
-    if (txt && txt.trim().length > 0) { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt.trim()); u.lang = "es-MX"; window.speechSynthesis.speak(u); }
-  });
-  aplicarConfiguracion();
+if (b150) b150.addEventListener("click", () => { config.font = "150"; aplicarConfiguracion(); });
+if (b200) b200.addEventListener("click", () => { config.font = "200"; aplicarConfiguracion(); });
+if (chkDark) chkDark.addEventListener("change", (e) => { config.dark = e.target.checked; aplicarConfiguracion(); });
+if (chkContrast) chkContrast.addEventListener("change", (e) => { config.contrast = e.target.checked; aplicarConfiguracion(); });
+if (chkCursor) chkCursor.addEventListener("change", (e) => { config.cursor = e.target.checked; aplicarConfiguracion(); });
+if (chkReading) chkReading.addEventListener("change", (e) => { config.reading = e.target.checked; aplicarConfiguracion(); });
+if (selectMises) selectMises.addEventListener("change", (e) => { config.mises = e.target.value; aplicarConfiguracion(); });
+if (chkVoice) chkVoice.addEventListener("change", (e) => { config.voice = e.target.checked; aplicarConfiguracion(); if(!config.voice) window.speechSynthesis.cancel(); });
+window.addEventListener("mousemove", (e) => { if (config.reading && readingGuide) readingGuide.style.top = ${e.clientY}px; });
+window.addEventListener("mouseover", (e) => {
+if (!config.voice) return;
+const el = e.target.closest("h1, h2, h3, p, a, button, span, label, strong"); if (!el) return;
+const txt = el.innerText || el.textContent;
+if (txt && txt.trim().length > 0) { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt.trim()); u.lang = "es-MX"; window.speechSynthesis.speak(u); }
+});
+aplicarConfiguracion();
 });
