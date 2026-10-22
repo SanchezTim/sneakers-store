@@ -12,7 +12,6 @@ document.addEventListener("DOMContentLoaded", () => {
     window.cargarDashboardCompleto();
   }
 });
-
 // Controlador dinámico para cambiar de pestañas en el Sidebar sin recargar la página
 window.cambiarPestañaAdmin = function(identificadorPane) {
   document.querySelectorAll(".menu-tab-btn").forEach(btn => {
@@ -30,16 +29,35 @@ window.cambiarPestañaAdmin = function(identificadorPane) {
   if (paneActivo) paneActivo.classList.add("active");
 
   const elTitulo = document.getElementById("header-pestaña-titulo");
-  if (elTitulo) {
-    const titulos = {
-      'kpis': 'Resumen General',
-      'inventario': 'Control de Inventario',
-      'nuevo-producto': 'Registrar Lanzamiento',
-      'usuarios': 'Gestión de Clientes'
+  const elSubtitulo = document.querySelector(".welcome-text p"); // Detecta el subtítulo dinámicamente
+
+  if (elTitulo && elSubtitulo) {
+    const contenidos = {
+      'kpis': {
+        titulo: 'Resumen General',
+        subtitulo: 'Monitoreo de actividad y rendimiento comercial en tiempo real.'
+      },
+      'inventario': {
+        titulo: 'Control de Inventario',
+        subtitulo: 'Visualiza, edita existencias y gestiona los precios del catálogo base.'
+      },
+      'nuevo-producto': {
+        titulo: 'Registrar Lanzamiento',
+        subtitulo: 'Inserta un nuevo par de tenis al catálogo general del negocio.'
+      },
+      'usuarios': {
+        titulo: 'Gestión de Clientes',
+        subtitulo: 'Controla las credenciales del sistema, asigna privilegios o da de baja cuentas.'
+      }
     };
-    elTitulo.textContent = titulos[identificadorPane] || 'Dashboard';
+
+    if (contenidos[identificadorPane]) {
+      elTitulo.textContent = contenidos[identificadorPane].titulo;
+      elSubtitulo.textContent = contenidos[identificadorPane].subtitulo;
+    }
   }
 };
+
 // Función Coordinadora: Descarga todos los datos de los servicios backend
 window.cargarDashboardCompleto = function() {
   console.log("🔄 Sincronizando datos con el panel de administración...");
