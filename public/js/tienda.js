@@ -296,7 +296,9 @@ function procesarPagoFinal(event) {
     Swal.close();
     cambiarVista("compraExitosa");
     const element = document.getElementById("ticketImprintable");
-    if (element && typeof html2pdf !== "undefined") html2pdf().set({ margin: 12, filename: 'Ticket_SneakersStore.pdf', jsPDF: { format: 'a4' } }).from(element).save();
+    if (element && typeof html2pdf !== "undefined") {
+      html2pdf().set({ margin: 12, filename: 'Ticket_SneakersStore.pdf', jsPDF: { format: 'a4' } }).from(element).save();
+    }
   });
 }
 
@@ -368,12 +370,12 @@ if (chkCursor) chkCursor.addEventListener("change", (e) => { config.cursor = e.t
 if (chkReading) chkReading.addEventListener("change", (e) => { config.reading = e.target.checked; aplicarConfiguracion(); });
 if (selectMises) selectMises.addEventListener("change", (e) => { config.mises = e.target.value; aplicarConfiguracion(); });
 if (chkVoice) chkVoice.addEventListener("change", (e) => { config.voice = e.target.checked; aplicarConfiguracion(); if(!config.voice) window.speechSynthesis.cancel(); });
-  window.addEventListener("mousemove", (e) => { if (config.reading && readingGuide) readingGuide.style.top = `${e.clientY}px`; });
-  window.addEventListener("mouseover", (e) => {
-    if (!config.voice) return;
-const el = e.target.closest("h1, h2, h3, p, a, button, span, label, strong"); if (!el) return;
-const txt = el.innerText || el.textContent;
-if (txt && txt.trim().length > 0) { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt.trim()); u.lang = "es-MX"; window.speechSynthesis.speak(u); }
-});
+
+  if (!config.voice) return;
+  const el = e.target.closest("h1, h2, h3, p, a, button, span, label, strong"); if (!el) return;
+  const txt = el.innerText || el.textContent;
+  if (txt && txt.trim().length > 0) { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt.trim()); u.lang = "es-MX"; window.speechSynthesis.speak(u); }
+
 aplicarConfiguracion();
 });
+
