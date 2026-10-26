@@ -1,4 +1,6 @@
-/*ESTILOS DASHBOARD CON BARRA LATERAL */
+/* ==========================================================================
+   ESTILOS DASHBOARD CON BARRA LATERAL
+   ========================================================================== */
 :root {
   --sidebar-width: 260px;
   --header-height: 70px;
@@ -86,6 +88,7 @@ body, html {
   gap: 12px;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
+
 .btn-icon {
   display: inline-flex;
   align-items: center;
@@ -179,7 +182,6 @@ body, html {
   color: var(--muted);
 }
 
-/* Botón de Envíos en Formularios y Guardado */
 .btn-sync-database {
   background: var(--ink);
   color: white;
@@ -269,17 +271,6 @@ body, html {
   background-color: #fbfbfa !important;
 }
 
-.btn-table-action {
-  background: none;
-  border: none;
-  cursor: pointer;
-  font-size: 16px;
-  padding: 4px 8px;
-  border-radius: 4px;
-  transition: all 0.2s;
-}
-.btn-table-action.edit:hover { background: #fff2e9; transform: scale(1.15); }
-
 /* REJILLA DE TARJETAS KPIs FINANCIEROS */
 .admin-kpi-grid {
   display: grid;
@@ -320,14 +311,14 @@ body, html {
 
 .bitacora-card, .bitacora-timeline { display: flex; flex-direction: column; gap: 12px; }
 
-/* MODALES FLOTANTES DE ACCIÓN  */
+/* MODALES FLOTANTES DE ACCIÓN REDISEÑADOS */
 .admin-modal-overlay {
   position: fixed;
   top: 0;
   left: 0;
   width: 100vw;
   height: 100vh;
-  background: rgba(0, 0, 0, 0.35);
+  background: rgba(0, 0, 0, 0.4);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
@@ -338,16 +329,102 @@ body, html {
 .admin-modal-window {
   background: #ffffff;
   border-radius: 16px;
-  width: 100%;
-  max-width: 460px;
+  width: 90%;
+  max-width: 500px;
   padding: 28px;
-  box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+  box-sizing: border-box;
 }
 
-.modal-form-group { display: flex; flex-direction: column; gap: 6px; }
-.modal-form-group label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--ink); letter-spacing: 0.05em; }
-.modal-form-group input, .modal-form-group select { padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; font-size: 14px; outline: none; background: #fff; }
-.modal-form-group input:focus, .modal-form-group select:focus { border-color: var(--orange); }
+.admin-modal-window h3 {
+  margin: 0 0 20px 0;
+  font-size: 20px;
+  font-weight: 800;
+  color: #1e1e1c;
+  border-bottom: 2px solid var(--orange);
+  padding-bottom: 8px;
+}
+
+/* Distribución Inteligente Grid */
+.modal-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.full-width-field {
+  grid-column: span 2;
+}
+
+.modal-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.modal-form-group label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #555553;
+  letter-spacing: 0.05em;
+}
+
+.modal-form-group input, 
+.modal-form-group select {
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 14px;
+  outline: none;
+  background: #ffffff;
+  box-sizing: border-box;
+  width: 100%;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.modal-form-group input:focus, 
+.modal-form-group select:focus {
+  border-color: var(--orange);
+  box-shadow: 0 0 0 4px rgba(243, 107, 33, 0.12);
+}
+
+.modal-actions-wrapper {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.btn-modal-cancel {
+  background: #f0efea;
+  color: #555553;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-modal-cancel:hover {
+  background: #e4e3dd;
+}
+
+.btn-modal-save {
+  background: var(--orange);
+  color: #ffffff;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-modal-save:hover {
+  background: #db5912;
+}
 
 @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
@@ -361,4 +438,25 @@ body, html {
   .main-content-header { padding: 16px; height: auto; flex-direction: column; gap: 12px; text-align: center; }
   .dashboard-panes-wrapper { padding: 16px; }
   .sidebar-footer { display: none; }
+  .modal-form-grid { grid-template-columns: 1fr; }
+  .full-width-field { grid-column: span 1; }
+}
+
+/* REGLAS COMPLEMENTARIAS PARA EL NUEVO MODAL GRID */
+.modal-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.full-width-field {
+  grid-column: span 2;
+}
+
+.modal-actions-wrapper {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 8px;
 }

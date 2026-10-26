@@ -29,7 +29,6 @@ db.getConnection((err, connection) => {
   } else {
     console.log('🚀 Conexión exitosa. Sincronizando tablas en Clever Cloud...');
 
-    // 🌟 INTEGRACIÓN: Agregamos la columna 'imagen' a la estructura de la tabla productos
     const scriptTablas = `
       CREATE TABLE IF NOT EXISTS usuarios (
         id INT AUTO_INCREMENT PRIMARY KEY,
@@ -57,27 +56,41 @@ db.getConnection((err, connection) => {
       if (error) {
         console.error('⚠️ Error al integrar tablas:', error.message);
       } else {
-        console.log('✅ Tablas y columnas verificadas en MySQL remota.');
+        console.log('✅ Tablas base verificadas en MySQL remota.');
         
-        // 🌟 INTEGRACIÓN: Agregamos la columna 'imagen' en la inyección por defecto
-        const sqlInsert = "INSERT INTO productos (id, nombre, marca, precio, stock, imagen) VALUES " +
-          "(3, 'Nike Air Max Pulse', 'Nike', 2500.00, 10, 'images/nike_pulse.jpg'), " +
-          "(1, 'Adidas Street Flex', 'Adidas', 2100.00, 15, 'images/adidas1.jpg'), " +
-          "(2, 'Jordan Street One', 'Jordan', 3200.00, 8, 'images/jordan_one.jpg'), " +
-          "(4, 'Nike Pulse Red', 'Nike', 2400.00, 12, 'images/nike1.jpg'), " +
-          "(5, 'Nike Revolution Volt', 'Nike', 1900.00, 20, 'images/Nike air max.jpg'), " +
-          "(6, 'Nike Revolution Runner', 'Nike', 1900.00, 5, 'images/nike_revolution.jpg'), " +
-          "(7, 'Nike Court Classic', 'Nike', 1800.00, 14, 'images/nike2.jpg'), " +
-          "(8, 'Puma Caracal White', 'Puma', 2200.00, 7, 'images/puma.jpg'), " +
-          "(9, 'Puma Flex Black', 'Puma', 2150.00, 11, 'images/puma_flex.jpg')";
+        // Ejecución ordenada: Primero garantizamos que la columna existe en la nube
+        const sqlAlterarTabla = "ALTER TABLE productos ADD COLUMN IF NOT EXISTS imagen VARCHAR(500) DEFAULT 'images/nike1.jpg'";
+        
+        connection.query(sqlAlterarTabla, (alterError) => {
+          if (alterError) {
+            console.error('⚠️ Aviso en alteración de tabla:', alterError.message);
+          } else {
+            console.log('🚀 Columna "imagen" asegurada de forma física en Clever Cloud.');
+            
+            // Verificamos si la tabla está vacía antes de meter los 9 productos bases
+            // Esto evita que se borren tus productos nuevos al reiniciar el servidor
+            connection.query('SELECT COUNT(*) as total FROM productos', (countErr, countRes) => {
+              if (!countErr && countRes[0].total === 0) {
+                const sqlInsert = "INSERT INTO productos (id, nombre, marca, precio, stock, imagen) VALUES " +
+                  "(3, 'Nike Air Max Pulse', 'Nike', 2500.00, 10, 'images/nike_pulse.jpg'), " +
+                  "(1, 'Adidas Street Flex', 'Adidas', 2100.00, 15, 'images/adidas1.jpg'), " +
+                  "(2, 'Jordan Street One', 'Jordan', 3200.00, 8, 'images/jordan_one.jpg'), " +
+                  "(4, 'Nike Pulse Red', 'Nike', 2400.00, 12, 'images/nike1.jpg'), " +
+                  "(5, 'Nike Revolution Volt', 'Nike', 1900.00, 20, 'images/Nike air max.jpg'), " +
+                  "(6, 'Nike Revolution Runner', 'Nike', 1900.00, 5, 'images/nike_revolution.jpg'), " +
+                  "(7, 'Nike Court Classic', 'Nike', 1800.00, 14, 'images/nike2.jpg'), " +
+                  "(8, 'Puma Caracal White', 'Puma', 2200.00, 7, 'images/puma.jpg'), " +
+                  "(9, 'Puma Flex Black', 'Puma', 2150.00, 11, 'images/puma_flex.jpg')";
 
-        connection.query('TRUNCATE TABLE productos', (err) => {
-          if (err) console.error('Error al vaciar tabla:', err.message);
-          
-          connection.query(sqlInsert, (error) => {
-            if (error) console.error('Error al inyectar catálogo extenso:', error.message);
-            else console.log('📦 Colección completa de 9 productos dinámicos inyectada con éxito.');
-          });
+                connection.query(sqlInsert, (insErr) => {
+                  if (insErr) console.error('Error al inyectar catálogo inicial:', insErr.message);
+                  else console.log('📦 Colección base de 9 productos inicializada con éxito.');
+                });
+              } else {
+                console.log('ℹ️ El catálogo ya contiene registros. Saltando inyección inicial.');
+              }
+            });
+          }
         });
       }
       connection.release();
@@ -126,8 +139,8 @@ app.get('/api/productos', (req, res) => {
       let marcaLimpia = p.marca ? String(p.marca).toLowerCase().trim() : "";
       let rutaImagen = p.imagen || "images/nike1.jpg";
 
-      // Filtro inteligente: Si no empieza con http, aplica tus asignaciones locales
-      if (!rutaImagen.startsWith("http")) {
+      // Filtro inteligente estricto para rutas locales y externas (http/https)
+      if (!rutaImagen.startsWith("http://") && !rutaImagen.startsWith("https://")) {
         if (nombreLimpio === "puma") {
           rutaImagen = "images/puma.jpg";
         } else if (nombreLimpio.includes("flex black")) {
@@ -144,7 +157,7 @@ app.get('/api/productos', (req, res) => {
           rutaImagen = "images/nike_revolution.jpg";
         } else if (nombreLimpio.includes("revolution volt")) {
           rutaImagen = "images/Nike air max.jpg";
-        } else if (nombreLinter === "street flex" || marcaLimpia.includes("adidas")) {
+        } else if (nombreLimpio.includes("street flex") || marcaLimpia.includes("adidas")) {
           rutaImagen = "images/adidas1.jpg";
         } else if (nombreLimpio.includes("street one") || marcaLimpia.includes("jordan")) {
           rutaImagen = "images/jordan_one.jpg";
@@ -188,24 +201,19 @@ app.get('/api/admin/stats', (req, res) => {
 });
 
 app.get('/api/admin/productos', (req, res) => {
-  // 1. Usamos SELECT * para traer todas las columnas (incluyendo NOMBRE, precio, stock, etc.)
-  // Esto evita que falle si la columna 'imagen' no está lista en la nube.
   const query = 'SELECT * FROM productos ORDER BY id DESC';
-  
   db.execute(query, [], (err, results) => {
     if (err) return res.status(500).json({ exito: false, mensaje: err.message });
     
-    // 2. Mapeamos de forma estricta asegurando que todas las propiedades que necesita tu admin.js existan
     const productosNormalizados = results.map(p => ({
       id: p.id,
-      nombre: p.nombre, // <-- Aquí viene el nombre comercial del calzado
+      nombre: p.nombre, 
       marca: p.marca || 'Sneakers',
       precio: p.precio ? parseFloat(p.precio) : 0.00,
       stock: p.stock !== undefined ? p.stock : 0,
-      imagen: p.imagen || 'images/nike1.jpg' // <-- Si la columna no existe en MySQL, le pone este respaldo para que no truene el frontend
+      imagen: p.imagen || 'images/nike1.jpg'
     }));
 
-    // 3. Enviamos la respuesta estructurada tal como la espera tu admin.js en el frontend
     res.json({ exito: true, productos: productosNormalizados });
   });
 });
@@ -238,7 +246,6 @@ app.put('/api/admin/usuarios/rol', (req, res) => {
     res.json({ exito: true, mensaje: 'Rango de cuenta actualizado correctamente.' });
   });
 });
-
 // 🌟 RUTA UNIFICADA (PUT): MODIFICA UN CALZADO COMPLETO EN MYSQL
 app.put('/api/admin/productos/:id', (req, res) => {
   const { id } = req.params;

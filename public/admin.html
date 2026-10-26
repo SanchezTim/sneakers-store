@@ -169,58 +169,71 @@
     </main>
   </div>
   
-  <!-- 1. Stock e Inventarios -->
-  <div id="modalStockOverlay" class="admin-modal-overlay" style="display: none;">
-          <span onclick="cerrarModalStock()" style="float:right; cursor:pointer; font-weight:700; font-size: 1.2rem; color: #666;">✕</span>
-        <h3 id="modalProductoTitulo" style="margin: 0 0 6px 0;">Modificar Producto</h3>
-        <p style="font-size:13px; color:var(--muted); margin: 0 0 20px 0;">Administración integral del catálogo en Clever Cloud.</p>
+  <!-- ==========================================================================
+     MODAL UNIFICADO REDISEÑADO: CREACIÓN Y EDICIÓN DE PRODUCTOS
+     ========================================================================== -->
+<div id="modalStockOverlay" class="admin-modal-overlay" style="display: none;">
+  <div class="admin-modal-window">
+    
+    <!-- Botón de cierre en la esquina superior derecha -->
+    <span onclick="window.cerrarModalStock()" style="float: right; cursor: pointer; font-weight: 700; font-size: 1.2rem; color: #555553;">✕</span>
+    
+    <h3 id="modalProductoTitulo" style="margin: 0 0 6px 0;">Administrar Calzado</h3>
+    <p style="font-size: 13px; color: var(--muted); margin: 0 0 20px 0;">Administración integral del catálogo en Clever Cloud.</p>
+
+    <!-- Formulario estructurado con rejilla CSS Grid -->
+    <form id="formProductoCRUD" onsubmit="event.preventDefault(); window.procesarGuardarProducto();">
+      <!-- Input oculto obligatorio para el control de IDs -->
+      <input type="hidden" id="modProductoId">
+
+      <div class="modal-form-grid">
         
-          <form id="formProductoCRUD" onsubmit="event.preventDefault(); window.procesarGuardarProducto();" style="display: flex; flex-direction: column; width: 100%; box-sizing: border-box;">
-          <input type="hidden" id="modProductoId">
+        <!-- Campo: Nombre (Ancho Completo) -->
+        <div class="modal-form-group full-width-field">
+          <label for="modNombre">Nombre del Calzado</label>
+          <input type="text" id="modNombre" required placeholder="Ej. Nike Air Force 1">
+        </div>
 
-          <div class="modal-form-group" style="margin-bottom: 12px;">
-            <label style="display:block; margin-bottom:4px; font-weight:600;">Nombre del Calzado</label>
-            <input type="text" id="modNombre" required style="width:100%; padding:6px; border:1px solid #ccc; border-radius:4px; box-sizing:border-box;">
-          </div>
+        <!-- Campo: Marca (Columna Izquierda) -->
+        <div class="modal-form-group">
+          <label for="modMarca">Marca / Distribuidor</label>
+          <select id="modMarca" required>
+            <option value="Nike">Nike</option>
+            <option value="Adidas">Adidas</option>
+            <option value="Puma">Puma</option>
+            <option value="Jordan">Jordan</option>
+          </select>
+        </div>
 
-          <div class="modal-form-group" style="margin-bottom: 12px;">
-            <label style="display:block; margin-bottom:4px; font-weight:600;">Marca / Distribuidor</label>
-            <select id="modMarca" required style="width:100%; padding:6px; border:1px solid #ccc; border-radius:4px; box-sizing:border-box; background:white;">
-              <option value="Nike">Nike</option>
-              <option value="Adidas">Adidas</option>
-              <option value="Puma">Puma</option>
-              <option value="Jordan">Jordan</option>
-            </select>
-          </div>
+        <!-- Campo: Precio (Columna Derecha) -->
+        <div class="modal-form-group">
+          <label for="modPrecio">Precio de Venta ($)</label>
+          <input type="number" id="modPrecio" required step="0.01" placeholder="0.00">
+        </div>
 
-          <div class="modal-form-group" style="margin-bottom: 12px;">
-            <label style="display:block; margin-bottom:4px; font-weight:600;">Precio de Venta ($)</label>
-            <input type="number" id="modPrecio" required step="0.01" style="width:100%; padding:6px; border:1px solid #ccc; border-radius:4px; box-sizing:border-box;">
-          </div>
+        <!-- Campo: Stock (Ancho Completo) -->
+        <div class="modal-form-group full-width-field">
+          <label for="modStock">Unidades en Existencia (Stock)</label>
+          <input type="number" id="modStock" required placeholder="0">
+        </div>
 
-          <div class="modal-form-group" style="margin-bottom: 12px;">
-            <label style="display:block; margin-bottom:4px; font-weight:600;">Unidades en Existencia (Stock)</label>
-            <input type="number" id="modStock" required style="width:100%; padding:6px; border:1px solid #ccc; border-radius:4px; box-sizing:border-box;">
-          </div>
+        <!-- Campo: Imagen URL (Ancho Completo) -->
+        <div class="modal-form-group full-width-field">
+          <label for="modImagen">Enlace o Ruta de la Imagen (.jpg, .png)</label>
+          <input type="text" id="modImagen" placeholder="Ej. https://imagenes.com">
+        </div>
 
-          <div class="modal-form-group" style="margin-bottom: 20px;">
-            <label style="display:block; margin-bottom:4px; font-weight:600;">Enlace o Ruta de la Imagen (.jpg)</label>
-            <input type="text" id="modImagen" placeholder="Ej: images/nike_pulse.jpg o link de internet" style="width:100%; padding:6px; border:1px solid #ccc; border-radius:4px; box-sizing:border-box;">
-          </div>
-
-          <div style="display: flex; justify-content: flex-end; gap: 8px;">
-            <button type="button" onclick="cerrarModalStock()" style="background:#e0e0e0; color:#333; border:none; padding:6px 12px; border-radius:4px; cursor:pointer;">Cancelar</button>
-            <button type="submit" style="background:#ff5722; color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer; font-weight:bold;">Guardar Cambios</button>
-          </div>
-        </form>
       </div>
-      
-      <div style="display:flex; justify-content:flex-end; gap:12px;">
-        <button onclick="cerrarModalStock()" style="background:none; border:none; color:var(--muted); cursor:pointer; font-weight:700;">Cancelar</button>
-        <button onclick="procesarGuardarStock()" class="btn-sync-database" style="padding: 8px 16px;">Guardar Cambios</button>
+
+      <!-- Única botonera de acción legítima vinculada al formulario -->
+      <div class="modal-actions-wrapper">
+        <button type="button" class="btn-modal-cancel" onclick="window.cerrarModalStock()">Cancelar</button>
+        <button type="submit" class="btn-modal-save">Guardar Cambios</button>
       </div>
-    </div>
+    </form>
+
   </div>
+</div>
 
   <!-- 2. Permisos y Roles -->
   <div id="modalRolOverlay" class="admin-modal-overlay" style="display: none;">
