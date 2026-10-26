@@ -258,40 +258,54 @@ app.put('/api/admin/usuarios/rol', (req, res) => {
     res.json({ exito: true, mensaje: 'Rango de cuenta actualizado correctamente.' });
   });
 });
-// 🌟 RUTA UNIFICADA (PUT): MODIFICA UN CALZADO COMPLETO EN MYSQL
+// 🌟 RUTA UNIFICADA (PUT): MODIFICA UN CALZADO COMPLETO EN MYSQL FORZANDO LA COLUMNA
 app.put('/api/admin/productos/:id', (req, res) => {
   const { id } = req.params;
   const { nombre, marca, precio, stock, imagen, usuarioAdmin } = req.body;
 
-  const queryUpdate = 'UPDATE productos SET nombre = ?, marca = ?, precio = ?, stock = ?, imagen = ? WHERE id = ?';
-  db.execute(queryUpdate, [nombre, marca, precio, stock, imagen, id], (err, result) => {
-    if (err) return res.status(500).json({ exito: false, mensaje: err.message });
+  // Forzamos la inyección de la columna en el milisegundo exacto antes del UPDATE
+  const sqlForzarColumna = "ALTER TABLE productos ADD COLUMN IF NOT EXISTS imagen VARCHAR(500) DEFAULT 'images/nike1.jpg'";
 
-    const descripcionBitacora = `${usuarioAdmin || 'Admin'} modificó el calzado #${id}: "${nombre}" (Stock: ${stock} u., Precio: $${precio}).`;
-    const sqlBitacora = 'INSERT INTO bitacora (descripcion, fecha) VALUES (?, NOW())';
-    
-    db.execute(sqlBitacora, [descripcionBitacora], (logErr) => {
-      if (logErr) console.error('Error en bitácora:', logErr.message);
-      res.json({ exito: true, mensaje: 'Producto e historial actualizados con éxito.' });
+  db.query(sqlForzarColumna, (alterErr) => {
+    if (alterErr) console.error("Aviso al validar columna en PUT:", alterErr.message);
+
+    const queryUpdate = 'UPDATE productos SET nombre = ?, marca = ?, precio = ?, stock = ?, imagen = ? WHERE id = ?';
+    db.execute(queryUpdate, [nombre, marca, precio, stock, imagen, id], (err, result) => {
+      if (err) return res.status(500).json({ exito: false, mensaje: err.message });
+
+      const descripcionBitacora = `${usuarioAdmin || 'Admin'} modificó el calzado #${id}: "${nombre}" (Stock: ${stock} u., Precio: $${precio}).`;
+      const sqlBitacora = 'INSERT INTO bitacora (descripcion, fecha) VALUES (?, NOW())';
+      
+      db.execute(sqlBitacora, [descripcionBitacora], (logErr) => {
+        if (logErr) console.error('Error en bitácora:', logErr.message);
+        res.json({ exito: true, mensaje: 'Producto e historial actualizados con éxito.' });
+      });
     });
   });
 });
 
-// 🌟 RUTA UNIFICADA (POST): CREA UN CALZADO DESDE CERO CON IMAGEN EN MYSQL
+// 🌟 RUTA UNIFICADA (POST): CREA UN CALZADO DESDE CERO CON IMAGEN EN MYSQL FORZANDO LA COLUMNA
 app.post('/api/admin/productos', (req, res) => {
   const { nombre, marca, precio, stock, imagen, usuarioAdmin } = req.body;
   if (!nombre || !marca || precio === undefined || stock === undefined) return res.status(400).json({ exito: false, mensaje: "Campos incompletos." });
 
-  const sqlInsertProd = "INSERT INTO productos (nombre, marca, precio, stock, imagen) VALUES (?, ?, ?, ?, ?)";
-  db.execute(sqlInsertProd, [nombre, marca, precio, stock, imagen || 'images/nike1.jpg'], (err, result) => {
-    if (err) return res.status(500).json({ exito: false, mensaje: err.message });
+  // Forzamos la inyección de la columna en el milisegundo exacto antes del INSERT
+  const sqlForzarColumna = "ALTER TABLE productos ADD COLUMN IF NOT EXISTS imagen VARCHAR(500) DEFAULT 'images/nike1.jpg'";
 
-    const notaAuditoria = `${usuarioAdmin || 'Admin'} dio de alta un nuevo modelo en el catálogo: "${nombre}" de la marca ${marca} con ${stock} u.`;
-    const sqlLog = "INSERT INTO bitacora (descripcion, fecha) VALUES (?, NOW())";
-    
-    db.execute(sqlLog, [notaAuditoria], (logErr) => {
-      if (logErr) console.error("Error al registrar bitácora:", logErr.message);
-      res.json({ exito: true, mensaje: "Producto registrado correctamente." });
+  db.query(sqlForzarColumna, (alterErr) => {
+    if (alterErr) console.error("Aviso al validar columna en POST:", alterErr.message);
+
+    const sqlInsertProd = "INSERT INTO productos (nombre, marca, precio, stock, imagen) VALUES (?, ?, ?, ?, ?)";
+    db.execute(sqlInsertProd, [nombre, marca, precio, stock, imagen || 'images/nike1.jpg'], (err, result) => {
+      if (err) return res.status(500).json({ exito: false, mensaje: err.message });
+
+      const notaAuditoria = `${usuarioAdmin || 'Admin'} dio de alta un nuevo modelo en el catálogo: "${nombre}" de la marca ${marca} con ${stock} u.`;
+      const sqlLog = "INSERT INTO bitacora (descripcion, fecha) VALUES (?, NOW())";
+      
+      db.execute(sqlLog, [notaAuditoria], (logErr) => {
+        if (logErr) console.error("Error al registrar bitácora:", logErr.message);
+        res.json({ exito: true, mensaje: "Producto registrado correctamente." });
+      });
     });
   });
 });
