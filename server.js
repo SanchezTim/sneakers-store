@@ -111,7 +111,7 @@ app.post('/api/register', (req, res) => {
   });
 });
 // ==========================================================================
-// RUTA PÚBLICA: ASIGNACIÓN EXACTA DE LOS 9 MODELOS DISTINTOS
+// RUTA PÚBLICA COMPLETAMENTE CORREGIDA Y PROVEDA DE ERRORES DE SINTAXIS
 // ==========================================================================
 app.get('/api/productos', (req, res) => {
   const query = 'SELECT id, nombre, marca, precio, stock FROM productos ORDER BY id DESC';
@@ -125,27 +125,27 @@ app.get('/api/productos', (req, res) => {
       // Imagen base por defecto
       let rutaImagen = "images/nike1.jpg"; 
 
-      // ASIGNACIÓN QUIRÚRGICA PARA LAS 9 IMÁGENES DE TU CARPETA
+      // ASIGNACIÓN ESPECÍFICA CORREGIDA PARA TUS 9 IMÁGENES
       if (nombreLimpio === "puma") {
-        rutaImagen = "images/puma.jpg"; // El primer puma de la lista
+        rutaImagen = "images/puma.jpg";
       } else if (nombreLimpio.includes("flex black")) {
-        rutaImagen = "images/puma_flex.jpg"; // Los puma negros con fondo oscuro
+        rutaImagen = "images/puma_flex.jpg";
       } else if (nombreLimpio.includes("caracal white")) {
-        rutaImagen = "images/puma.jpg"; // El puma Caracal usa la silueta puma base
+        rutaImagen = "images/puma.jpg";
       } else if (nombreLimpio.includes("court classic")) {
-        rutaImagen = "images/nike2.jpg"; // Los nike negros de suela blanca
-      } else if (nombreLinter === "nike" || nombreLimpio.includes("pulse red")) {
-        rutaImagen = "images/nike1.jpg"; // Los nike completamente rojos
+        rutaImagen = "images/nike2.jpg";
+      } else if (nombreLimpio === "nike" || nombreLimpio.includes("pulse red")) { // <-- ¡VARIABLE CORREGIDA AQUÍ!
+        rutaImagen = "images/nike1.jpg";
       } else if (nombreLimpio.includes("air max pulse")) {
-        rutaImagen = "images/nike_pulse.jpg"; // Los nike rojos con fondo gris claro
+        rutaImagen = "images/nike_pulse.jpg";
       } else if (nombreLimpio.includes("revolution runner")) {
-        rutaImagen = "images/nike_revolution.jpg"; // El primero verde neón
+        rutaImagen = "images/nike_revolution.jpg";
       } else if (nombreLimpio.includes("revolution volt")) {
-        rutaImagen = "images/Nike air max.jpg"; // <--- CAMBIO: Al segundo verde le asignamos los nike naranja con gris para variar
+        rutaImagen = "images/Nike air max.jpg";
       } else if (nombreLimpio.includes("street flex") || marcaLimpia.includes("adidas")) {
-        rutaImagen = "images/adidas1.jpg"; // El modelo gris de Adidas
+        rutaImagen = "images/adidas1.jpg";
       } else if (nombreLimpio.includes("street one") || marcaLimpia.includes("jordan")) {
-        rutaImagen = "images/jordan_one.jpg"; // El modelo multicolor de Jordan
+        rutaImagen = "images/jordan_one.jpg";
       }
 
       return {
