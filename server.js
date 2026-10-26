@@ -130,13 +130,13 @@ app.post('/api/register', (req, res) => {
 });
 
       app.get('/api/productos', (req, res) => {
-  const query = 'SELECT id, nombre, marca, precio, stock, imagen FROM productos ORDER BY id DESC';
+  const query = 'SELECT id, nombre, marca, precio, stock, url_imagen FROM productos ORDER BY id DESC';
   db.execute(query, [], (err, results) => {
     if (err) return res.status(500).json({ exito: false, mensaje: err.message });
     
     const productosMapeados = results.map(p => {
       // Toma de forma automática la ruta de internet o local guardada en MySQL
-      let rutaImagen = p.imagen || "images/nike1.jpg";
+      let rutaImagen = p.url_imagen || "images/nike1.jpg";
 
       return {
         id: p.id,
