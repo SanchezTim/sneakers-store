@@ -60,15 +60,10 @@ db.getConnection((err, connection) => {
         connection.query("ALTER TABLE productos ADD COLUMN IF NOT EXISTS url_imagen VARCHAR(500) DEFAULT 'images/nike1.jpg'", (alterErr) => {
           if (alterErr) console.error("⚠️ Nota en alteración:", alterErr.message);
 
-          // PARCHE DE SEGURIDAD: Apagamos temporalmente las llaves foráneas y restricciones de la nube
-          connection.query("SET FOREIGN_KEY_CHECKS = 0", (errKeyOff) => {
-            if (errKeyOff) console.error("Error al desactivar candados:", errKeyOff.message);
-
-            // Forzamos el vaciado absoluto eliminando las imágenes corruptas anteriores
-            connection.query('TRUNCATE TABLE productos', (truncErr) => {
-              if (truncErr) console.error('Aviso al limpiar tabla:', truncErr.message);
-              
-              // Inyectamos el catálogo base con cada ruta de imagen asignada correctamente a su par
+          // PROTECCIÓN DE DATOS: Solo contamos los productos, ya NO usamos TRUNCATE TABLE
+          connection.query('SELECT COUNT(*) as total FROM productos', (countErr, countRes) => {
+            // Si la tabla está totalmente vacía (0 productos), inyectamos el catálogo base original
+            if (!countErr && countRes[0] && countRes[0].total === 0) {
               const sqlInsert = "INSERT INTO productos (id, nombre, marca, precio, stock, url_imagen) VALUES " +
                 "(1, 'Adidas Street Flex', 'Adidas', 2100.00, 15, 'images/adidas1.jpg'), " +
                 "(2, 'Jordan Street One', 'Jordan', 3200.00, 8, 'images/jordan_one.jpg'), " +
@@ -81,13 +76,12 @@ db.getConnection((err, connection) => {
                 "(9, 'Puma Flex Black', 'Puma', 2150.00, 11, 'images/puma_flex.jpg')";
 
               connection.query(sqlInsert, (insErr) => {
-                // Volvemos a encender de inmediato las restricciones de integridad
-                connection.query("SET FOREIGN_KEY_CHECKS = 1");
-
-                if (insErr) console.error('Error al inyectar catálogo corregido:', insErr.message);
-                else console.log('📦 ¡Catálogo comercial reinicializado automáticamente con imágenes independientes con éxito!');
+                if (insErr) console.error('Error al inyectar catálogo inicial:', insErr.message);
+                else console.log('📦 Colección base de 9 productos inicializada con éxito.');
               });
-            });
+            } else {
+              console.log('ℹ️ Base de datos activa con registros. Respetando el almacenamiento actual.');
+            }
           });
         });
       }
