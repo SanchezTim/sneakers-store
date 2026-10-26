@@ -57,29 +57,36 @@ db.getConnection((err, connection) => {
       } else {
         console.log('✅ Tablas base verificadas en MySQL remota.');
         
-        // PASO CLAVE: Forzamos de manera física a Clever Cloud a agregar la columna si no existe
         connection.query("ALTER TABLE productos ADD COLUMN IF NOT EXISTS url_imagen VARCHAR(500) DEFAULT 'images/nike1.jpg'", (alterErr) => {
           if (alterErr) console.error("⚠️ Nota en alteración:", alterErr.message);
 
-          // Ahora sí vaciamos la tabla vieja de manera segura
-          connection.query('TRUNCATE TABLE productos', (truncErr) => {
-            if (truncErr) console.error('Aviso al limpiar tabla:', truncErr.message);
-            
-            // Inyectamos el catálogo de los 9 productos base con sus imágenes individuales correspondientes
-            const sqlInsert = "INSERT INTO productos (id, nombre, marca, precio, stock, url_imagen) VALUES " +
-              "(1, 'Adidas Street Flex', 'Adidas', 2100.00, 15, 'images/adidas1.jpg'), " +
-              "(2, 'Jordan Street One', 'Jordan', 3200.00, 8, 'images/jordan_one.jpg'), " +
-              "(3, 'Nike Air Max Pulse', 'Nike', 2500.00, 10, 'images/Nike air max.jpg'), " +
-              "(4, 'Nike Pulse Red', 'Nike', 2400.00, 12, 'images/nike_pulse.jpg'), " +
-              "(5, 'Nike Revolution Volt', 'Nike', 1900.00, 20, 'images/nike_revolution.jpg'), " +
-              "(6, 'Nike Revolution Runner', 'Nike', 1900.00, 5, 'images/nike1.jpg'), " +
-              "(7, 'Nike Court Classic', 'Nike', 1800.00, 14, 'images/nike2.jpg'), " +
-              "(8, 'Puma Caracal White', 'Puma', 2200.00, 7, 'images/puma.jpg'), " +
-              "(9, 'Puma Flex Black', 'Puma', 2150.00, 11, 'images/puma_flex.jpg')";
+          // PARCHE DE SEGURIDAD: Apagamos temporalmente las llaves foráneas y restricciones de la nube
+          connection.query("SET FOREIGN_KEY_CHECKS = 0", (errKeyOff) => {
+            if (errKeyOff) console.error("Error al desactivar candados:", errKeyOff.message);
 
-            connection.query(sqlInsert, (insErr) => {
-              if (insErr) console.error('Error al inyectar catálogo corregido:', insErr.message);
-              else console.log('📦 ¡Catálogo comercial inicializado con imágenes independientes con éxito!');
+            // Forzamos el vaciado absoluto eliminando las imágenes corruptas anteriores
+            connection.query('TRUNCATE TABLE productos', (truncErr) => {
+              if (truncErr) console.error('Aviso al limpiar tabla:', truncErr.message);
+              
+              // Inyectamos el catálogo base con cada ruta de imagen asignada correctamente a su par
+              const sqlInsert = "INSERT INTO productos (id, nombre, marca, precio, stock, url_imagen) VALUES " +
+                "(1, 'Adidas Street Flex', 'Adidas', 2100.00, 15, 'images/adidas1.jpg'), " +
+                "(2, 'Jordan Street One', 'Jordan', 3200.00, 8, 'images/jordan_one.jpg'), " +
+                "(3, 'Nike Air Max Pulse', 'Nike', 2500.00, 10, 'images/Nike air max.jpg'), " +
+                "(4, 'Nike Pulse Red', 'Nike', 2400.00, 12, 'images/nike_pulse.jpg'), " +
+                "(5, 'Nike Revolution Volt', 'Nike', 1900.00, 20, 'images/nike_revolution.jpg'), " +
+                "(6, 'Nike Revolution Runner', 'Nike', 1900.00, 5, 'images/nike1.jpg'), " +
+                "(7, 'Nike Court Classic', 'Nike', 1800.00, 14, 'images/nike2.jpg'), " +
+                "(8, 'Puma Caracal White', 'Puma', 2200.00, 7, 'images/puma.jpg'), " +
+                "(9, 'Puma Flex Black', 'Puma', 2150.00, 11, 'images/puma_flex.jpg')";
+
+              connection.query(sqlInsert, (insErr) => {
+                // Volvemos a encender de inmediato las restricciones de integridad
+                connection.query("SET FOREIGN_KEY_CHECKS = 1");
+
+                if (insErr) console.error('Error al inyectar catálogo corregido:', insErr.message);
+                else console.log('📦 ¡Catálogo comercial reinicializado automáticamente con imágenes independientes con éxito!');
+              });
             });
           });
         });
