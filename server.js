@@ -217,6 +217,18 @@ app.get('/api/admin/productos', (req, res) => {
     res.json({ exito: true, productos: productosNormalizados });
   });
 });
+app.get('/api/admin/reparar-base-datos', (req, res) => {
+  const sqlMigracion = "ALTER TABLE productos ADD COLUMN IF NOT EXISTS imagen VARCHAR(500) DEFAULT 'images/nike1.jpg'";
+  
+  db.query(sqlMigracion, (err, result) => {
+    if (err) {
+      console.error("❌ Error al inyectar columna:", err.message);
+      return res.status(500).json({ exito: false, mensaje: "Error de base de datos: " + err.message });
+    }
+    console.log("✅ Columna 'imagen' verificada e insertada con éxito en la nube.");
+    res.json({ exito: true, mensaje: "Sincronización exitosa. La columna 'imagen' ha sido inyectada en Clever Cloud." });
+  });
+});
 
 app.get('/api/admin/movimientos', (req, res) => {
   const query = 'SELECT id, descripcion, fecha FROM bitacora ORDER BY id DESC LIMIT 15';
