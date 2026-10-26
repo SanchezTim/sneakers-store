@@ -42,8 +42,7 @@ db.getConnection((err, connection) => {
         nombre VARCHAR(100) NOT NULL,
         marca VARCHAR(50) NOT NULL,
         precio DECIMAL(10,2) NOT NULL,
-        stock INT NOT NULL,
-        url_imagen VARCHAR(500) DEFAULT 'images/nike1.jpg'
+        stock INT NOT NULL
       );
       CREATE TABLE IF NOT EXISTS bitacora (
         id INT AUTO_INCREMENT PRIMARY KEY,
@@ -58,28 +57,30 @@ db.getConnection((err, connection) => {
       } else {
         console.log('✅ Tablas base verificadas en MySQL remota.');
         
-        // CORRECCIÓN DE FUERZA BRUTA: Vaciamos la tabla vieja para limpiar las imágenes repetidas
-        connection.query('TRUNCATE TABLE productos', (truncErr) => {
-          if (truncErr) {
-            console.error('Aviso al limpiar tabla:', truncErr.message);
-          }
-          
-          // Inyectamos el catálogo con las imágenes asignadas correctamente a su respectivo modelo
-          const sqlInsert = "INSERT INTO productos (id, nombre, marca, precio, stock, url_imagen) VALUES " +
-            "(1, 'Adidas Street Flex', 'Adidas', 2100.00, 15, 'images/adidas1.jpg'), " +
-            "(2, 'Jordan Street One', 'Jordan', 3200.00, 8, 'images/jordan_one.jpg'), " +
-            "(3, 'Nike Air Max Pulse', 'Nike', 2500.00, 10, 'images/Nike air max.jpg'), " +
-            "(4, 'Nike Pulse Red', 'Nike', 2400.00, 12, 'images/nike_pulse.jpg'), " +
-            "(5, 'Nike Revolution Volt', 'Nike', 1900.00, 20, 'images/nike_revolution.jpg'), " +
-            "(6, 'Nike Revolution Runner', 'Nike', 1900.00, 5, 'images/nike1.jpg'), " +
-            "(7, 'Nike Court Classic', 'Nike', 1800.00, 14, 'images/nike2.jpg'), " +
-            "(8, 'Puma Caracal White', 'Puma', 2200.00, 7, 'images/puma.jpg'), " +
-            "(9, 'Puma Flex Black', 'Puma', 2150.00, 11, 'images/puma_flex.jpg'), " +
-            "(25, 'Adidas Superstar', 'Adidas', 2600.00, 10, 'images/adidas1.jpg')"; // Mantenemos tu modelo #25 con su imagen correspondiente
+        // PASO CLAVE: Forzamos de manera física a Clever Cloud a agregar la columna si no existe
+        connection.query("ALTER TABLE productos ADD COLUMN IF NOT EXISTS url_imagen VARCHAR(500) DEFAULT 'images/nike1.jpg'", (alterErr) => {
+          if (alterErr) console.error("⚠️ Nota en alteración:", alterErr.message);
 
-          connection.query(sqlInsert, (insErr) => {
-            if (insErr) console.error('Error al inyectar catálogo corregido:', insErr.message);
-            else console.log('📦 ¡Catálogo comercial reinicializado con imágenes independientes con éxito!');
+          // Ahora sí vaciamos la tabla vieja de manera segura
+          connection.query('TRUNCATE TABLE productos', (truncErr) => {
+            if (truncErr) console.error('Aviso al limpiar tabla:', truncErr.message);
+            
+            // Inyectamos el catálogo de los 9 productos base con sus imágenes individuales correspondientes
+            const sqlInsert = "INSERT INTO productos (id, nombre, marca, precio, stock, url_imagen) VALUES " +
+              "(1, 'Adidas Street Flex', 'Adidas', 2100.00, 15, 'images/adidas1.jpg'), " +
+              "(2, 'Jordan Street One', 'Jordan', 3200.00, 8, 'images/jordan_one.jpg'), " +
+              "(3, 'Nike Air Max Pulse', 'Nike', 2500.00, 10, 'images/Nike air max.jpg'), " +
+              "(4, 'Nike Pulse Red', 'Nike', 2400.00, 12, 'images/nike_pulse.jpg'), " +
+              "(5, 'Nike Revolution Volt', 'Nike', 1900.00, 20, 'images/nike_revolution.jpg'), " +
+              "(6, 'Nike Revolution Runner', 'Nike', 1900.00, 5, 'images/nike1.jpg'), " +
+              "(7, 'Nike Court Classic', 'Nike', 1800.00, 14, 'images/nike2.jpg'), " +
+              "(8, 'Puma Caracal White', 'Puma', 2200.00, 7, 'images/puma.jpg'), " +
+              "(9, 'Puma Flex Black', 'Puma', 2150.00, 11, 'images/puma_flex.jpg')";
+
+            connection.query(sqlInsert, (insErr) => {
+              if (insErr) console.error('Error al inyectar catálogo corregido:', insErr.message);
+              else console.log('📦 ¡Catálogo comercial inicializado con imágenes independientes con éxito!');
+            });
           });
         });
       }
