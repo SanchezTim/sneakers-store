@@ -29,6 +29,15 @@ db.getConnection((err, connection) => {
   } else {
     console.log('🚀 Conexión exitosa. Sincronizando tablas en Clever Cloud...');
 
+    // ACTIVADOR AUTOMÁTICO: Intenta añadir la columna. Si ya existe, simplemente ignora el aviso.
+    db.query("ALTER TABLE productos ADD url_imagen VARCHAR(255) DEFAULT NULL", (err) => {
+      if (err && !err.message.includes("duplicate column")) {
+        console.error("⚠️ Nota base de datos:", err.message);
+      } else {
+        console.log("✅ Columna 'url_imagen' lista y verificada en Clever Cloud.");
+      }
+    });
+
     const scriptTablas = `
       CREATE TABLE IF NOT EXISTS usuarios (
         id INT AUTO_INCREMENT PRIMARY KEY,
