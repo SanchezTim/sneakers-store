@@ -175,8 +175,7 @@
         <h3 id="modalProductoTitulo" style="margin: 0 0 6px 0;">Modificar Producto</h3>
         <p style="font-size:13px; color:var(--muted); margin: 0 0 20px 0;">Administración integral del catálogo en Clever Cloud.</p>
         
-        <form id="formProductoCRUD" onsubmit="event.preventDefault(); window.procesarGuardarProducto();">
-          <!-- ID Oculto indispensable para el CRUD -->
+          <form id="formProductoCRUD" onsubmit="event.preventDefault(); window.procesarGuardarProducto();" style="display: flex; flex-direction: column; width: 100%; box-sizing: border-box;">
           <input type="hidden" id="modProductoId">
 
           <div class="modal-form-group" style="margin-bottom: 12px;">

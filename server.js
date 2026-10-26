@@ -114,18 +114,16 @@ app.post('/api/register', (req, res) => {
 // RUTA PÚBLICA COMPLETAMENTE CORREGIDA Y PROVEDA DE ERRORES DE SINTAXIS
 // ==========================================================================
 app.get('/api/productos', (req, res) => {
-  const query = 'SELECT id, nombre, marca, precio, stock FROM productos ORDER BY id DESC';
+  const query = 'SELECT id, nombre, marca, precio, stock, imagen FROM productos ORDER BY id DESC';
   db.execute(query, [], (err, results) => {
     if (err) return res.status(500).json({ exito: false, mensaje: err.message });
     
     const productosMapeados = results.map(p => {
       let nombreLimpio = p.nombre ? String(p.nombre).toLowerCase().trim() : "";
       let marcaLimpia = p.marca ? String(p.marca).toLowerCase().trim() : "";
-      
-      // Imagen base por defecto
-      let rutaImagen = "images/nike1.jpg"; 
+      let rutaImagen = p.imagen || "images/nike1.jpg";
+      if (!rutaImagen.startsWith("http")) {
 
-      // ASIGNACIÓN ESPECÍFICA CORREGIDA PARA TUS 9 IMÁGENES
       if (nombreLimpio === "puma") {
         rutaImagen = "images/puma.jpg";
       } else if (nombreLimpio.includes("flex black")) {
@@ -147,7 +145,7 @@ app.get('/api/productos', (req, res) => {
       } else if (nombreLimpio.includes("street one") || marcaLimpia.includes("jordan")) {
         rutaImagen = "images/jordan_one.jpg";
       }
-
+    }
       return {
         id: p.id,
         nombre: p.nombre || "Modelo Exclusivo",
