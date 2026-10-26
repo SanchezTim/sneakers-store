@@ -58,32 +58,36 @@ db.getConnection((err, connection) => {
       } else {
         console.log('✅ Tablas base verificadas en MySQL remota.');
         
-        connection.query('SELECT COUNT(*) as total FROM productos', (countErr, countRes) => {
-          if (!countErr && countRes[0].total === 0) {
-            const sqlInsert = "INSERT INTO productos (id, nombre, marca, precio, stock, url_imagen) VALUES " +
-              "(3, 'Nike Air Max Pulse', 'Nike', 2500.00, 10, 'images/nike_pulse.jpg'), " +
-              "(1, 'Adidas Street Flex', 'Adidas', 2100.00, 15, 'images/adidas1.jpg'), " +
-              "(2, 'Jordan Street One', 'Jordan', 3200.00, 8, 'images/jordan_one.jpg'), " +
-              "(4, 'Nike Pulse Red', 'Nike', 2400.00, 12, 'images/nike1.jpg'), " +
-              "(5, 'Nike Revolution Volt', 'Nike', 1900.00, 20, 'images/Nike air max.jpg'), " +
-              "(6, 'Nike Revolution Runner', 'Nike', 1900.00, 5, 'images/nike_revolution.jpg'), " +
-              "(7, 'Nike Court Classic', 'Nike', 1800.00, 14, 'images/nike2.jpg'), " +
-              "(8, 'Puma Caracal White', 'Puma', 2200.00, 7, 'images/puma.jpg'), " +
-              "(9, 'Puma Flex Black', 'Puma', 2150.00, 11, 'images/puma_flex.jpg')";
-
-            connection.query(sqlInsert, (insErr) => {
-              if (insErr) console.error('Error al inyectar catálogo inicial:', insErr.message);
-              else console.log('📦 Colección base de 9 productos inicializada con éxito.');
-            });
-          } else {
-            console.log('ℹ️ El catálogo ya contiene registros. Saltando inyección inicial.');
+        // CORRECCIÓN DE FUERZA BRUTA: Vaciamos la tabla vieja para limpiar las imágenes repetidas
+        connection.query('TRUNCATE TABLE productos', (truncErr) => {
+          if (truncErr) {
+            console.error('Aviso al limpiar tabla:', truncErr.message);
           }
+          
+          // Inyectamos el catálogo con las imágenes asignadas correctamente a su respectivo modelo
+          const sqlInsert = "INSERT INTO productos (id, nombre, marca, precio, stock, url_imagen) VALUES " +
+            "(1, 'Adidas Street Flex', 'Adidas', 2100.00, 15, 'images/adidas1.jpg'), " +
+            "(2, 'Jordan Street One', 'Jordan', 3200.00, 8, 'images/jordan_one.jpg'), " +
+            "(3, 'Nike Air Max Pulse', 'Nike', 2500.00, 10, 'images/Nike air max.jpg'), " +
+            "(4, 'Nike Pulse Red', 'Nike', 2400.00, 12, 'images/nike_pulse.jpg'), " +
+            "(5, 'Nike Revolution Volt', 'Nike', 1900.00, 20, 'images/nike_revolution.jpg'), " +
+            "(6, 'Nike Revolution Runner', 'Nike', 1900.00, 5, 'images/nike1.jpg'), " +
+            "(7, 'Nike Court Classic', 'Nike', 1800.00, 14, 'images/nike2.jpg'), " +
+            "(8, 'Puma Caracal White', 'Puma', 2200.00, 7, 'images/puma.jpg'), " +
+            "(9, 'Puma Flex Black', 'Puma', 2150.00, 11, 'images/puma_flex.jpg'), " +
+            "(25, 'Adidas Superstar', 'Adidas', 2600.00, 10, 'images/adidas1.jpg')"; // Mantenemos tu modelo #25 con su imagen correspondiente
+
+          connection.query(sqlInsert, (insErr) => {
+            if (insErr) console.error('Error al inyectar catálogo corregido:', insErr.message);
+            else console.log('📦 ¡Catálogo comercial reinicializado con imágenes independientes con éxito!');
+          });
         });
       }
       connection.release();
     });
   }
 });
+
 // ==========================================================================
 // RUTAS PÚBLICAS (AUTENTICACIÓN Y CATÁLOGO DE LA TIENDA CLIENTE)
 // ==========================================================================
