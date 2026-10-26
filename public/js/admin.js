@@ -61,6 +61,8 @@ window.cargarDashboardCompleto = function() {
           const nombreEscapado = String(tenis.nombre || '').replace(/'/g, "\\'");
           const marcaEscapada = String(tenis.marca || 'Nike').replace(/'/g, "\\'");
           const imagenEscapada = String(tenis.imagen || 'images/nike1.jpg').replace(/'/g, "\\'");
+          const categoriaEscapada = String(tenis.categoria || 'Lifestyle').replace(/'/g, "\\'");
+          const descEscapada = String(tenis.descripcion || '').replace(/'/g, "\\'");
           const precioBase = Number(tenis.precio || 0);
           const stockReal = Number(tenis.stock || 0);
 
@@ -73,7 +75,7 @@ window.cargarDashboardCompleto = function() {
               <td style="padding:12px 8px;"><span style="${alertaStyle}">${stockReal} u.</span></td>
               <td style="padding:12px 8px; text-align:center;">
                 <div style="display: flex; gap: 6px; justify-content: center;">
-                  <button onclick="window.abrirModalStock(${tenis.id}, ${stockReal}, '${nombreEscapado}', ${precioBase}, '${marcaEscapada}', '${imagenEscapada}')" style="background-color: #2196F3; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">✏️</button>
+                  <button onclick="window.abrirModalStock(${tenis.id}, ${stockReal}, '${nombreEscapado}', ${precioBase}, '${marcaEscapada}', '${imagenEscapada}', '${categoriaEscapada}', '${descEscapada}')" style="background-color: #2196F3; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">✏️</button>
                   <button onclick="window.ejecutarEliminarProducto(${tenis.id}, '${nombreEscapado}')" style="background-color: #f44336; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">🗑️</button>
                 </div>
               </td>
@@ -141,7 +143,7 @@ window.cargarDashboardCompleto = function() {
     })
     .catch(err => console.error("Error al descargar listado de usuarios:", err));
 };
-window.abrirModalStock = function(id, stockActual, nombreProducto, precioActual, marcaActual, imagenActual) {
+window.abrirModalStock = function(id, stockActual, nombreProducto, precioActual, marcaActual, imagenActual, categoriaActual, descripcionActual) {
   const overlay = document.getElementById("modalStockOverlay");
   const titulo = document.getElementById("modalProductoTitulo");
   if (!overlay) return;
@@ -154,6 +156,8 @@ window.abrirModalStock = function(id, stockActual, nombreProducto, precioActual,
     document.getElementById("modPrecio").value = "";
     document.getElementById("modStock").value = "";
     document.getElementById("modImagen").value = "";
+    if(document.getElementById("modCategoria")) document.getElementById("modCategoria").value = "Lifestyle";
+    if(document.getElementById("modDescripcion")) document.getElementById("modDescripcion").value = "";
   } else {
     if (titulo) titulo.innerText = `Modificar Calzado: ${nombreProducto}`;
     document.getElementById("modProductoId").value = id;
@@ -162,6 +166,8 @@ window.abrirModalStock = function(id, stockActual, nombreProducto, precioActual,
     document.getElementById("modPrecio").value = precioActual;
     document.getElementById("modStock").value = stockActual;
     document.getElementById("modImagen").value = imagenActual || "";
+    if(document.getElementById("modCategoria")) document.getElementById("modCategoria").value = categoriaActual || "Lifestyle";
+    if(document.getElementById("modDescripcion")) document.getElementById("modDescripcion").value = descripcionActual || "";
   }
 
   overlay.style.display = "flex";
@@ -183,6 +189,8 @@ window.procesarGuardarProducto = function() {
      precio: parseFloat(document.getElementById("modPrecio").value),
      stock: parseInt(document.getElementById("modStock").value, 10),
      url_imagen: document.getElementById("modImagen").value.trim() || "images/nike1.jpg",
+     categoria: document.getElementById("modCategoria") ? document.getElementById("modCategoria").value.trim() : "Lifestyle",
+     descripcion: document.getElementById("modDescripcion") ? document.getElementById("modDescripcion").value.trim() : "",
      usuarioAdmin: adminName
   };
 
