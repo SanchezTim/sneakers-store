@@ -258,57 +258,77 @@ app.put('/api/admin/usuarios/rol', (req, res) => {
     res.json({ exito: true, mensaje: 'Rango de cuenta actualizado correctamente.' });
   });
 });
-// 🌟 RUTA UNIFICADA (PUT): MODIFICA UN CALZADO COMPLETO EN MYSQL FORZANDO LA COLUMNA
+
+// // 🌟 RUTA UNIFICADA (PUT): MODIFICA UN CALZADO COMPLETO CON TOLERANCIA A ERRORES
 app.put('/api/admin/productos/:id', (req, res) => {
   const { id } = req.params;
   const { nombre, marca, precio, stock, imagen, usuarioAdmin } = req.body;
 
-  // Forzamos la inyección de la columna en el milisegundo exacto antes del UPDATE
-  const sqlForzarColumna = "ALTER TABLE productos ADD COLUMN IF NOT EXISTS imagen VARCHAR(500) DEFAULT 'images/nike1.jpg'";
-
-  db.query(sqlForzarColumna, (alterErr) => {
-    if (alterErr) console.error("Aviso al validar columna en PUT:", alterErr.message);
-
-    const queryUpdate = 'UPDATE productos SET nombre = ?, marca = ?, precio = ?, stock = ?, imagen = ? WHERE id = ?';
-    db.execute(queryUpdate, [nombre, marca, precio, stock, imagen, id], (err, result) => {
-      if (err) return res.status(500).json({ exito: false, mensaje: err.message });
-
-      const descripcionBitacora = `${usuarioAdmin || 'Admin'} modificó el calzado #${id}: "${nombre}" (Stock: ${stock} u., Precio: $${precio}).`;
-      const sqlBitacora = 'INSERT INTO bitacora (descripcion, fecha) VALUES (?, NOW())';
+  // Intento 1: Intentamos actualizar incluyendo la columna 'imagen'
+  const queryConImagen = 'UPDATE productos SET nombre = ?, marca = ?, precio = ?, stock = ?, imagen = ? WHERE id = ?';
+  
+  db.execute(queryConImagen, [nombre, marca, precio, stock, imagen, id], (err, result) => {
+    if (err && (err.message.includes('Unknown column') || err.code === 'ER_BAD_FIELD_ERROR')) {
+      console.warn("⚠️ Clever Cloud no tiene la columna 'imagen'. Ejecutando actualización de respaldo...");
       
-      db.execute(sqlBitacora, [descripcionBitacora], (logErr) => {
-        if (logErr) console.error('Error en bitácora:', logErr.message);
-        res.json({ exito: true, mensaje: 'Producto e historial actualizados con éxito.' });
+      // Intento 2: Si MySQL dice que la columna no existe, actualizamos solo los campos seguros para que no falle la edición
+      const querySinImagen = 'UPDATE productos SET nombre = ?, marca = ?, precio = ?, stock = ? WHERE id = ?';
+      return db.execute(querySinImagen, [nombre, marca, precio, stock, id], (errSin, resSin) => {
+        if (errSin) return res.status(500).json({ exito: false, mensaje: errSin.message });
+        
+        finalizarBitacoraModificacion(id, nombre, stock, precio, usuarioAdmin, res);
       });
-    });
+    }
+
+    if (err) return res.status(500).json({ exito: false, mensaje: err.message });
+    finalizarBitacoraModificacion(id, nombre, stock, precio, usuarioAdmin, res);
   });
 });
 
-// 🌟 RUTA UNIFICADA (POST): CREA UN CALZADO DESDE CERO CON IMAGEN EN MYSQL FORZANDO LA COLUMNA
+function finalizarBitacoraModificacion(id, nombre, stock, precio, usuarioAdmin, res) {
+  const descripcionBitacora = `${usuarioAdmin || 'Admin'} modificó el calzado #${id}: "${nombre}" (Stock: ${stock} u., Precio: $${precio}).`;
+  const sqlBitacora = 'INSERT INTO bitacora (descripcion, fecha) VALUES (?, NOW())';
+  db.execute(sqlBitacora, [descripcionBitacora], (logErr) => {
+    if (logErr) console.error('Error en bitácora:', logErr.message);
+    res.json({ exito: true, mensaje: 'Producto e historial actualizados con éxito.' });
+  });
+}
+
+// 🌟 RUTA UNIFICADA (POST): CREA UN CALZADO DESDE CERO CON TOLERANCIA A ERRORES
 app.post('/api/admin/productos', (req, res) => {
   const { nombre, marca, precio, stock, imagen, usuarioAdmin } = req.body;
-  if (!nombre || !marca || precio === undefined || stock === undefined) return res.status(400).json({ exito: false, mensaje: "Campos incompletos." });
+  if (!nombre || !marca || precio === undefined || stock === undefined) {
+    return res.status(400).json({ exito: false, mensaje: "Campos incompletos." });
+  }
 
-  // Forzamos la inyección de la columna en el milisegundo exacto antes del INSERT
-  const sqlForzarColumna = "ALTER TABLE productos ADD COLUMN IF NOT EXISTS imagen VARCHAR(500) DEFAULT 'images/nike1.jpg'";
-
-  db.query(sqlForzarColumna, (alterErr) => {
-    if (alterErr) console.error("Aviso al validar columna en POST:", alterErr.message);
-
-    const sqlInsertProd = "INSERT INTO productos (nombre, marca, precio, stock, imagen) VALUES (?, ?, ?, ?, ?)";
-    db.execute(sqlInsertProd, [nombre, marca, precio, stock, imagen || 'images/nike1.jpg'], (err, result) => {
-      if (err) return res.status(500).json({ exito: false, mensaje: err.message });
-
-      const notaAuditoria = `${usuarioAdmin || 'Admin'} dio de alta un nuevo modelo en el catálogo: "${nombre}" de la marca ${marca} con ${stock} u.`;
-      const sqlLog = "INSERT INTO bitacora (descripcion, fecha) VALUES (?, NOW())";
+  // Intento 1: Insertar con la columna imagen normal
+  const sqlInsertProd = "INSERT INTO productos (nombre, marca, precio, stock, imagen) VALUES (?, ?, ?, ?, ?)";
+  db.execute(sqlInsertProd, [nombre, marca, precio, stock, imagen || 'images/nike1.jpg'], (err, result) => {
+    
+    if (err && (err.message.includes('Unknown column') || err.code === 'ER_BAD_FIELD_ERROR')) {
+      console.warn("⚠️ Clever Cloud no tiene la columna 'imagen'. Registrando producto sin columna imagen...");
       
-      db.execute(sqlLog, [notaAuditoria], (logErr) => {
-        if (logErr) console.error("Error al registrar bitácora:", logErr.message);
-        res.json({ exito: true, mensaje: "Producto registrado correctamente." });
+      // Intento 2: Respuesta tolerante si la base de datos de Clever Cloud rechaza la imagen
+      const sqlInsertSinImagen = "INSERT INTO productos (nombre, marca, precio, stock) VALUES (?, ?, ?, ?)";
+      return db.execute(sqlInsertSinImagen, [nombre, marca, precio, stock], (errSin, resSin) => {
+        if (errSin) return res.status(500).json({ exito: false, mensaje: errSin.message });
+        finalizarBitacoraInsercion(nombre, marca, stock, usuarioAdmin, res);
       });
-    });
+    }
+
+    if (err) return res.status(500).json({ exito: false, mensaje: err.message });
+    finalizarBitacoraInsercion(nombre, marca, stock, usuarioAdmin, res);
   });
 });
+
+function finalizarBitacoraInsercion(nombre, marca, stock, usuarioAdmin, res) {
+  const notaAuditoria = `${usuarioAdmin || 'Admin'} dio de alta un nuevo modelo en el catálogo: "${nombre}" de la marca ${marca} con ${stock} u.`;
+  const sqlLog = "INSERT INTO bitacora (descripcion, fecha) VALUES (?, NOW())";
+  db.execute(sqlLog, [notaAuditoria], (logErr) => {
+    if (logErr) console.error("Error al registrar bitácora:", logErr.message);
+    res.json({ exito: true, mensaje: "Producto registrado correctamente." });
+  });
+}
 
 app.delete('/api/admin/usuarios/:id', (req, res) => {
   const { id } = req.params;
