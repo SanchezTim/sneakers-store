@@ -43,25 +43,24 @@ window.cambiarPestañaAdmin = function(identificadorPane) {
 // 3. Función Coordinadora: Sincroniza datos con la base de datos real
 window.cargarDashboardCompleto = function() {
   console.log("🔄 Sincronizando datos con el panel de administración...");
-
-  // KPI's Superiores
-  fetch(`${URL_API_LOCAL}/admin/stats`)
-    .then(res => res.json())
-    .then(res => {
-      if (res.exito && res.data) {
-        const stats = Array.isArray(res.data) ? res.data : res.data;
-        if (document.getElementById("kpi-modelos")) document.getElementById("kpi-modelos").textContent = stats.total_modelos || 0;
-        if (document.getElementById("kpi-stock")) document.getElementById("kpi-stock").textContent = `${stats.stock_total || 0} pares`;
-        if (document.getElementById("kpi-alerta")) document.getElementById("kpi-alerta").textContent = `${stats.stock_bajo || 0} modelos`;
-      }
-    })
-    .catch(err => console.error("Error al descargar KPIs:", err));
-  // Tabla Física de Inventario con botones unificados
+  
   fetch(`${URL_API_LOCAL}/admin/productos`)
     .then(res => res.json())
     .then(res => {
-      const tbody = document.getElementById("tabla-admin-productos");
-      if (!tbody) return;
+      // Intentamos capturar el ID de la tabla dinámica o el de inventario de respaldo
+      let tbody = document.getElementById("tabla-admin-productos") || document.getElementById("tabla-admin-inventario");
+      
+      if (!tbody) {
+        // Si aún no lo encuentra, busca el cuerpo de la primera tabla del panel
+        const primeraTabla = document.querySelector("#pane-inventario table tbody") || document.querySelector("table tbody");
+        if (primeraTabla) tbody = primeraTabla;
+      }
+
+      if (!tbody) {
+        console.error("❌ Error Crítico: No se encontró ningún contenedor <tbody> en el HTML para renderizar los tenis.");
+        return;
+      }
+      
       tbody.innerHTML = "";
 
       if (res.exito && res.productos) {
@@ -84,7 +83,7 @@ window.cargarDashboardCompleto = function() {
               <td style="padding:12px 8px;"><span style="${alertaStyle}">${tenis.stock} u.</span></td>
               <td style="padding:12px 8px; text-align:center;">
                 <div style="display: flex; gap: 6px; justify-content: center;">
-                  <!-- Botón Editar (Pasa los datos dinámicos al Modal) -->
+                  <!-- Botón Editar -->
                   <button onclick="window.abrirModalStock(${tenis.id}, ${tenis.stock}, '${nombreEscapado}', ${precioBase}, '${marcaEscapada}', '${imagenEscapada}')" style="background-color: #2196F3; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">✏️</button>
                   <!-- Botón Eliminar -->
                   <button onclick="window.ejecutarEliminarProducto(${tenis.id}, '${nombreEscapado}')" style="background-color: #f44336; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">🗑️</button>
