@@ -276,9 +276,7 @@ app.delete('/api/admin/usuarios/:id', (req, res) => {
   });
 });
 
-// ==========================================================================
-// RUTA ADMINISTRATIVA: ELIMINA UN PRODUCTO FÍSICAMENTE DE MYSQL
-// ==========================================================================
+// RUTA ADMINISTRATIVA: ELIMINA UN PRODUCTO FÍSICAMENTE DE MYSQL // 
 app.delete('/api/admin/productos/:id', (req, res) => {
   const { id } = req.params;
   const queryDelete = 'DELETE FROM productos WHERE id = ?';

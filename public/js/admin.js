@@ -151,29 +151,25 @@ window.cargarDashboardCompleto = function() {
       tbodyUsuarios.innerHTML = "";
 
       if (res.exito && res.usuarios) {
+        tbodyUsuarios.innerHTML = ""; // Limpiamos la tabla de clientes antes de pintar
         res.usuarios.forEach(user => {
+          // Definimos el color del rol de manera limpia
           const rolBadge = user.rol === 'admin' 
             ? 'background:#fff2e9; color:var(--orange); font-weight:800; padding:2px 8px; border-radius:12px; font-size:11px;' 
             : 'background:#f0efea; color:var(--muted); font-weight:600; padding:2px 8px; border-radius:12px; font-size:11px;';
           
-          tbody.innerHTML += `
+          tbodyUsuarios.innerHTML += `
             <tr style="border-bottom: 1px solid var(--line);">
-            <td style="padding:12px 8px;">#${tenis.id}</td>
-            <td style="padding:12px 8px; font-weight:600;">${String(tenis.nombre)}</td>
-            <td style="padding:12px 8px;">${String(tenis.marca || 'Sneakers')}</td>
-            <td style="padding:12px 8px;">$${precioBase.toLocaleString('es-MX')}</td>
-            <td style="padding:12px 8px;"><span style="${alertaStyle}">${tenis.stock} u.</span></td>
-            <td style="padding:12px 8px; text-align:center;">
-              <div style="display: flex; gap: 6px; justify-content: center;">
-                <!-- BOTÓN EDITAR: Llama a tu función original abrirModalStock -->
-                <button onclick="window.abrirModalStock(${tenis.id}, ${tenis.stock}, '${nombreEscapado}', ${precioBase})" style="background-color: #2196F3; color: white; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 0.85rem;" title="Editar Existencias">✏️</button>
-                
-                <!-- BOTÓN ELIMINAR: Llama a la función eliminadora pasando el ID correcto -->
-                <button onclick="window.ejecutarEliminarProducto(${tenis.id}, '${nombreEscapado}')" style="background-color: #f44336; color: white; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 0.85rem;" title="Eliminar Producto">🗑️</button>
-              </div>
-            </td>
-          </tr>
-        `;
+              <td style="padding:12px 8px; color:var(--muted);">#${user.id}</td>
+              <td style="padding:12px 8px; font-weight:700; color:var(--ink);">${String(user.nombre)}</td>
+              <td style="padding:12px 8px; font-weight:500;">${String(user.email)}</td>
+              <td style="padding:12px 8px;"><span style="${rolBadge}">${String(user.rol).toUpperCase()}</span></td>
+              <td style="padding:12px 8px; text-align:center;">
+                <!-- Botón de engranaje original para cambiar privilegios de usuario -->
+                <button onclick="window.abrirModalRol(${user.id}, '${String(user.rol)}', '${String(user.nombre).replace(/'/g, "\\'")}')" style="background:none; border:none; cursor:pointer; font-size:1.1rem;">⚙️</button>
+              </td>
+            </tr>
+          `;
         });
       }
     })
