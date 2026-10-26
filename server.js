@@ -139,30 +139,29 @@ app.get('/api/productos', (req, res) => {
       let marcaLimpia = p.marca ? String(p.marca).toLowerCase().trim() : "";
       let rutaImagen = p.imagen || "images/nike1.jpg";
 
-      // Filtro inteligente estricto para rutas locales y externas (http/https)
-      if (!rutaImagen.startsWith("http://") && !rutaImagen.startsWith("https://")) {
-        if (nombreLimpio === "puma") {
+      // FILTRO INTELIGENTE: Si es una URL real de internet, no le aplica ningún else if local
+      if (!rutaImagen.startsWith("http://") && !rutaImagen.startsWith("https://") && !rutaImagen.startsWith("www.")) {
+        if (nombreLimpio === "puma" || nombreLimpio.includes("caracal white")) {
           rutaImagen = "images/puma.jpg";
         } else if (nombreLimpio.includes("flex black")) {
           rutaImagen = "images/puma_flex.jpg";
-        } else if (nombreLimpio.includes("caracal white")) {
-          rutaImagen = "images/puma.jpg";
         } else if (nombreLimpio.includes("court classic")) {
           rutaImagen = "images/nike2.jpg";
-        } else if (nombreLimpio === "nike" || nombreLimpio.includes("pulse red")) { 
-          rutaImagen = "images/nike1.jpg";
         } else if (nombreLimpio.includes("air max pulse")) {
           rutaImagen = "images/nike_pulse.jpg";
         } else if (nombreLimpio.includes("revolution runner")) {
           rutaImagen = "images/nike_revolution.jpg";
         } else if (nombreLimpio.includes("revolution volt")) {
           rutaImagen = "images/Nike air max.jpg";
+        } else if (nombreLimpio === "nike" || nombreLimpio.includes("pulse red")) { 
+          rutaImagen = "images/nike1.jpg";
         } else if (nombreLimpio.includes("street flex") || marcaLimpia.includes("adidas")) {
           rutaImagen = "images/adidas1.jpg";
         } else if (nombreLimpio.includes("street one") || marcaLimpia.includes("jordan")) {
           rutaImagen = "images/jordan_one.jpg";
         }
       }
+
       return {
         id: p.id,
         nombre: p.nombre || "Modelo Exclusivo",
@@ -259,30 +258,26 @@ app.put('/api/admin/usuarios/rol', (req, res) => {
   });
 });
 // ==========================================================================
-// ENDPOINT DE MANTENIMIENTO: REORGANIZAR SECUENCIA DE INVENTARIO EN LA NUBE
+// ENDPOINT DE MANTENIMIENTO: FORZAR ID DIEZ DESDE CUALQUIER NÚMERO ALTO
 // ==========================================================================
 app.get('/api/admin/corregir-id-diez', (req, res) => {
-  // Buscamos cualquier registro mayor o igual a 11 (como el 14, 15 o 16) y lo forzamos a ser el ID 10
+  // Captura cualquier id generado por encima de los 9 básicos (como el 17, 18 o 19) y lo acomoda en el hueco del 10
   const sqlUpdateId = "UPDATE productos SET id = 10 WHERE id >= 11";
   
   db.query(sqlUpdateId, (err, result) => {
     if (err) {
-      console.error("❌ Error al forzar ID 10 en MySQL:", err.message);
-      return res.status(500).json({ exito: false, mensaje: "Error: " + err.message });
+      console.error("❌ Error en MySQL reajuste:", err.message);
+      return res.status(500).json({ exito: false, mensaje: err.message });
     }
     
-    // Una vez corregido, bajamos el contador autoincrementable futuro para el calzado #11
+    // Dejamos el autoincrementable listo para cuando decidas meter el calzado número #11
     db.query("ALTER TABLE productos AUTO_INCREMENT = 11", (alterErr) => {
-      if (alterErr) console.error("Aviso en puntero futuro:", alterErr.message);
-      
-      console.log("✅ Tabla de productos perfectamente alineada secuencialmente.");
-      res.json({ 
-        exito: true, 
-        mensaje: "¡Éxito rotundo! El calzado fue alineado físicamente al ID #10 en Clever Cloud." 
-      });
+      if (alterErr) console.error("Aviso puntero:", alterErr.message);
+      res.json({ exito: true, mensaje: "¡Alineación completada! El producto ahora ocupa el ID #10 real." });
     });
   });
 });
+
 
 
 // 🌟 (PUT):
