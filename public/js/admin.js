@@ -42,10 +42,10 @@ window.cambiarPestañaAdmin = function(identificadorPane) {
 
 window.cargarDashboardCompleto = function() {
   console.log("🔄 Sincronizando datos con el panel de administración...");
-  // ==========================================================================
+    // ==========================================================================
   // TABLA FÍSICA DE INVENTARIO SINCRONIZADA CON TU ID REAL (tabla-admin-productos)
   // ==========================================================================
-  fetch(`${URL_API_LOCAL}/admin/productos`)
+  fetch(`${URL_API_LOCAL}/admin/productos`) // Asegúrate de tener /admin/productos aquí
     .then(res => res.json())
     .then(res => {
       
@@ -60,27 +60,29 @@ window.cargarDashboardCompleto = function() {
 
       if (res.exito && res.productos) {
         res.productos.forEach(tenis => {
-          const alertaStyle = tenis.stock <= 3 
+          // Cambiado estrictamente para usar tenis.stock en lugar de cantidad
+          const alertaStyle = Number(tenis.stock || 0) <= 3 
             ? 'color:#d93838; font-weight:800; background:#fff0f0; padding:2px 6px; border-radius:4px;' 
             : 'font-weight:700;';
           
-          const nombreEscapado = String(tenis.nombre).replace(/'/g, "\\'");
+          const nombreEscapado = String(tenis.nombre || '').replace(/'/g, "\\'");
           const marcaEscapada = String(tenis.marca || 'Nike').replace(/'/g, "\\'");
           const imagenEscapada = String(tenis.imagen || 'images/nike1.jpg').replace(/'/g, "\\'");
           const precioBase = Number(tenis.precio || 0);
+          const stockReal = Number(tenis.stock || 0); // <--- Usamos stock
 
-          // Inyectamos las etiquetas tr y td reales para tu tabla
+          // Inyectamos las etiquetas tr y td corregidas para tu tabla
           tbody.innerHTML += `
             <tr style="border-bottom: 1px solid var(--line);">
               <td style="padding:12px 8px;">#${tenis.id}</td>
               <td style="padding:12px 8px; font-weight:600;">${String(tenis.nombre)}</td>
               <td style="padding:12px 8px;">${String(tenis.marca || 'Sneakers')}</td>
               <td style="padding:12px 8px;">$${precioBase.toLocaleString('es-MX')}</td>
-              <td style="padding:12px 8px;"><span style="${alertaStyle}">${tenis.stock} u.</span></td>
+              <td style="padding:12px 8px;"><span style="${alertaStyle}">${stockReal} u.</span></td>
               <td style="padding:12px 8px; text-align:center;">
                 <div style="display: flex; gap: 6px; justify-content: center;">
-                  <!-- Botón Editar -->
-                  <button onclick="window.abrirModalStock(${tenis.id}, ${tenis.stock}, '${nombreEscapado}', ${precioBase}, '${marcaEscapada}', '${imagenEscapada}')" style="background-color: #2196F3; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">✏️</button>
+                  <!-- Botón Editar con stockReal -->
+                  <button onclick="window.abrirModalStock(${tenis.id}, ${stockReal}, '${nombreEscapado}', ${precioBase}, '${marcaEscapada}', '${imagenEscapada}')" style="background-color: #2196F3; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">✏️</button>
                   <!-- Botón Eliminar -->
                   <button onclick="window.ejecutarEliminarProducto(${tenis.id}, '${nombreEscapado}')" style="background-color: #f44336; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">🗑️</button>
                 </div>
