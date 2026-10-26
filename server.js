@@ -258,26 +258,31 @@ app.put('/api/admin/usuarios/rol', (req, res) => {
     res.json({ exito: true, mensaje: 'Rango de cuenta actualizado correctamente.' });
   });
 });
-
 // ==========================================================================
-// ENDPOINT DE MANTENIMIENTO: REORGANIZAR CONTADOR DE IDS EN PRODUCCIÓN
+// ENDPOINT DE REPARACIÓN FORZADA: MOVER DE ID #15 A ID #10 EN LA NUBE
 // ==========================================================================
-app.get('/api/admin/reajustar-contador-ids', (req, res) => {
-  const sqlReset = "ALTER TABLE productos AUTO_INCREMENT = 1";
+app.get('/api/admin/corregir-id-diez', (req, res) => {
+  // Comando directo para actualizar la llave primaria del calzado actual
+  const sqlUpdateId = "UPDATE productos SET id = 10 WHERE id = 15";
   
-  db.query(sqlReset, (err, result) => {
+  db.query(sqlUpdateId, (err, result) => {
     if (err) {
-      console.error("❌ Error al reajustar contador:", err.message);
-      return res.status(500).json({ exito: false, mensaje: err.message });
+      console.error("❌ Error al modificar ID en MySQL:", err.message);
+      return res.status(500).json({ exito: false, mensaje: "Error: " + err.message });
     }
-    console.log("✅ Contador AUTO_INCREMENT optimizado en Clever Cloud.");
-    res.json({ 
-      exito: true, 
-      mensaje: "Contador reajustado con éxito. Los próximos productos tomarán el número consecutivo exacto." 
+    
+    // Una vez corregido el registro actual, reseteamos el autoincrementable futuro para el calzado #11
+    db.query("ALTER TABLE productos AUTO_INCREMENT = 11", (alterErr) => {
+      if (alterErr) console.error("Aviso en el puntero futuro:", alterErr.message);
+      
+      console.log("✅ Base de datos de Clever Cloud reestructurada secuencialmente.");
+      res.json({ 
+        exito: true, 
+        mensaje: "¡Éxito! El calzado ha sido movido del ID #15 al ID #10 de forma física en la nube." 
+      });
     });
   });
 });
-
 
 // 🌟 (PUT):
 app.put('/api/admin/productos/:id', (req, res) => {

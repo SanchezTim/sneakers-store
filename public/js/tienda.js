@@ -344,13 +344,15 @@ function enviarMensajeManual() {
 
 Object.assign(window, { responderChatbot, enviarMensajeManual, cambiarVista, buscar, ordenarProductos, agregar, eliminarDelCarrito, procesarLoginForm, procesarRegistroForm, procesarPago, procesarPagoFinal, alternarChatbot, ejecutarCerrarSesionCliente, mostrarVistaMiCuenta, procesarActualizarContrasena });
 function descargarCatalogoServidor() {
-  fetch(`${API_URL}/productos`)
+  // Cambiamos a la ruta raíz absoluta '/' para saltar errores de subdirectorios
+  fetch('/api/productos')
     .then(res => res.json())
     .then(data => {
       if (!data || data.length === 0) {
         console.warn("⚠️ MySQL regresó 0 productos. Cargando respaldo estático...");
         productos = PRODUCTOS_INICIALES;
       } else {
+        // Al conectar correctamente a Clever Cloud, productos tendrá tus 10 modelos reales
         productos = data;
       }
       mostrarProductos(); 
@@ -361,6 +363,7 @@ function descargarCatalogoServidor() {
       mostrarProductos();
     });
 }
+
 window.cerrarMenuMovil = (vista) => {
   const nav = document.getElementById("mainNav"), toggle = document.getElementById("menuToggleBtn");
   if (nav) nav.classList.remove("open"); if (toggle) toggle.textContent = "☰"; cambiarVista(vista);
