@@ -40,27 +40,23 @@ window.cambiarPestañaAdmin = function(identificadorPane) {
   }
 };
 
-// 3. Función Coordinadora: Sincroniza datos con la base de datos real
 window.cargarDashboardCompleto = function() {
   console.log("🔄 Sincronizando datos con el panel de administración...");
-
-    // ==========================================================================
-  // TABLA FÍSICA DE INVENTARIO CORREGIDA CON SELECTOR POR ORDEN DE APARICIÓN
+  // ==========================================================================
+  // TABLA FÍSICA DE INVENTARIO SINCRONIZADA CON TU ID REAL (tabla-admin-productos)
   // ==========================================================================
   fetch(`${URL_API_LOCAL}/admin/productos`)
     .then(res => res.json())
     .then(res => {
-      // Forzamos a buscar de manera ultra-precisa la primera tabla del documento (Inventario)
-      // para evitar que se confunda con la tabla de usuarios de abajo.
-      const todasLasTablas = document.querySelectorAll("table tbody");
-      let tbody = todasLasTablas[0]; // La primera tabla siempre es el inventario de tenis
-
+      
+      const tbody = document.getElementById("tabla-admin-productos");
+      
       if (!tbody) {
-        console.error("❌ Error Crítico: No se encontró la tabla de inventario en el HTML.");
+        console.error("❌ Error Crítico: No se encontró el elemento con id 'tabla-admin-productos' en tu HTML.");
         return;
       }
       
-      tbody.innerHTML = "";
+      tbody.innerHTML = ""; 
 
       if (res.exito && res.productos) {
         res.productos.forEach(tenis => {
@@ -73,6 +69,7 @@ window.cargarDashboardCompleto = function() {
           const imagenEscapada = String(tenis.imagen || 'images/nike1.jpg').replace(/'/g, "\\'");
           const precioBase = Number(tenis.precio || 0);
 
+          // Inyectamos las etiquetas tr y td reales para tu tabla
           tbody.innerHTML += `
             <tr style="border-bottom: 1px solid var(--line);">
               <td style="padding:12px 8px;">#${tenis.id}</td>
