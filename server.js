@@ -129,38 +129,14 @@ app.post('/api/register', (req, res) => {
   });
 });
 
-app.get('/api/productos', (req, res) => {
+      app.get('/api/productos', (req, res) => {
   const query = 'SELECT id, nombre, marca, precio, stock, imagen FROM productos ORDER BY id DESC';
   db.execute(query, [], (err, results) => {
     if (err) return res.status(500).json({ exito: false, mensaje: err.message });
     
     const productosMapeados = results.map(p => {
-      let nombreLimpio = p.nombre ? String(p.nombre).toLowerCase().trim() : "";
-      let marcaLimpia = p.marca ? String(p.marca).toLowerCase().trim() : "";
+      // Toma de forma automática la ruta de internet o local guardada en MySQL
       let rutaImagen = p.imagen || "images/nike1.jpg";
-
-      // FILTRO INTELIGENTE: Si es una URL real de internet, no le aplica ningún else if local
-      if (!rutaImagen.startsWith("http://") && !rutaImagen.startsWith("https://") && !rutaImagen.startsWith("www.")) {
-        if (nombreLimpio === "puma" || nombreLimpio.includes("caracal white")) {
-          rutaImagen = "images/puma.jpg";
-        } else if (nombreLimpio.includes("flex black")) {
-          rutaImagen = "images/puma_flex.jpg";
-        } else if (nombreLimpio.includes("court classic")) {
-          rutaImagen = "images/nike2.jpg";
-        } else if (nombreLimpio.includes("air max pulse")) {
-          rutaImagen = "images/nike_pulse.jpg";
-        } else if (nombreLimpio.includes("revolution runner")) {
-          rutaImagen = "images/nike_revolution.jpg";
-        } else if (nombreLimpio.includes("revolution volt")) {
-          rutaImagen = "images/Nike air max.jpg";
-        } else if (nombreLimpio === "nike" || nombreLimpio.includes("pulse red")) { 
-          rutaImagen = "images/nike1.jpg";
-        } else if (nombreLimpio.includes("street flex") || marcaLimpia.includes("adidas")) {
-          rutaImagen = "images/adidas1.jpg";
-        } else if (nombreLimpio.includes("street one") || marcaLimpia.includes("jordan")) {
-          rutaImagen = "images/jordan_one.jpg";
-        }
-      }
 
       return {
         id: p.id,
@@ -176,6 +152,7 @@ app.get('/api/productos', (req, res) => {
     res.json(productosMapeados);
   });
 });
+
 
 app.put('/api/usuarios/password', (req, res) => {
   const { email, nuevaPassword } = req.body;
