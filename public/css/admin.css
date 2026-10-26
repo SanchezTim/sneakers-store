@@ -1,6 +1,4 @@
-/* ==========================================================================
-   ESTILOS PREMIUM LAYOUT: DASHBOARD CON BARRA LATERAL (SIDEBAR)
-   ========================================================================== */
+/*ESTILOS DASHBOARD CON BARRA LATERAL */
 :root {
   --sidebar-width: 260px;
   --header-height: 70px;
@@ -15,7 +13,7 @@ body, html {
   overflow: hidden;
 }
 
-/* Contenedor Maestro en Pantalla Completa */
+/* Contenedor Pantalla Completa */
 .admin-app-layout {
   display: flex;
   width: 100vw;
@@ -23,7 +21,7 @@ body, html {
   position: relative;
 }
 
-/* BARRA LATERAL IZQUIERDA (SIDEBAR PREMIUM) */
+/* BARRA LATERAL IZQUIERDA */
 .dashboard-sidebar {
   width: var(--sidebar-width);
   height: 100%;
@@ -322,7 +320,7 @@ body, html {
 
 .bitacora-card, .bitacora-timeline { display: flex; flex-direction: column; gap: 12px; }
 
-/* MODALES FLOTANTES DE ACCIÓN (ESTILO DE ENFOQUE FLUIDO) */
+/* MODALES FLOTANTES DE ACCIÓN  */
 .admin-modal-overlay {
   position: fixed;
   top: 0;

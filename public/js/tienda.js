@@ -24,7 +24,7 @@ function escribirJSON(clave, valor) {
   catch (error) { return false; }
 }
 
-let productos = leerJSON("productos", PRODUCTOS_INICIALES);
+let productos = [];
 let carrito = leerJSON("carrito", []);
 let usuario = leerJSON("usuario", null);
 let terminoBusqueda = "";
@@ -334,13 +334,15 @@ function enviarMensajeManual() {
 }
 
 Object.assign(window, { responderChatbot, enviarMensajeManual, cambiarVista, buscar, ordenarProductos, agregar, eliminarDelCarrito, procesarLoginForm, procesarRegistroForm, procesarPago, procesarPagoFinal, alternarChatbot, ejecutarCerrarSesionCliente, mostrarVistaMiCuenta, procesarActualizarContrasena });
-
-document.addEventListener("DOMContentLoaded", () => {
-  actualizarContadorCarrito(); cambiarVista("inicio");
-  const s = leerJSON("usuario", null); if (s && s.rol !== "admin") actualizarNavbarSesion(s.nombre);
-  const toggle = document.getElementById("menuToggleBtn"), nav = document.getElementById("mainNav");
-  if (toggle && nav) toggle.addEventListener("click", () => { nav.classList.toggle("open"); toggle.textContent = nav.classList.contains("open") ? "✕" : "☰"; });
-});
+function descargarCatalogoServidor() {
+  fetch('/api/productos')
+    .then(res => res.json())
+    .then(data => {
+      productos = data;
+      mostrarProductos(); 
+    })
+    .catch(err => console.error("Error al sincronizar el catálogo público:", err));
+}
 
 window.cerrarMenuMovil = (vista) => {
   const nav = document.getElementById("mainNav"), toggle = document.getElementById("menuToggleBtn");
@@ -348,8 +350,38 @@ window.cerrarMenuMovil = (vista) => {
 };
 
 document.addEventListener("DOMContentLoaded", () => {
-  const body = document.body, toggleBtn = document.getElementById("acc-toggle-btn"), menuWindow = document.getElementById("acc-menu-window"), closeBtn = document.getElementById("acc-close-btn");
-  const chkDark = document.getElementById("acc-dark-mode"), chkContrast = document.getElementById("acc-contrast"), chkCursor = document.getElementById("acc-cursor"), chkReading = document.getElementById("acc-reading-line"), selectMises = document.getElementById("acc-mises"), readingGuide = document.getElementById("reading-guide-bar"), chkVoice = document.getElementById("acc-voice-reader");
+  // 1. Descargamos los tenis directamente desde MySQL en Clever Cloud
+  descargarCatalogoServidor(); 
+  
+  // 2. Cargamos configuraciones de carrito, sesión y menú móvil
+  actualizarContadorCarrito(); 
+  cambiarVista("inicio");
+  
+  const s = leerJSON("usuario", null); 
+  if (s && s.rol !== "admin") actualizarNavbarSesion(s.nombre);
+  
+  const toggle = document.getElementById("menuToggleBtn");
+  const nav = document.getElementById("mainNav");
+  if (toggle && nav) {
+    toggle.addEventListener("click", () => { 
+      nav.classList.toggle("open"); 
+      toggle.textContent = nav.classList.contains("open") ? "✕" : "☰"; 
+    });
+  }
+
+  // 3. Inicialización del módulo de Accesibilidad existente
+  const body = document.body;
+  const toggleBtn = document.getElementById("acc-toggle-btn");
+  const menuWindow = document.getElementById("acc-menu-window");
+  const closeBtn = document.getElementById("acc-close-btn");
+  
+  const chkDark = document.getElementById("acc-dark-mode");
+  const chkContrast = document.getElementById("acc-contrast");
+  const chkCursor = document.getElementById("acc-cursor");
+  const chkReading = document.getElementById("acc-reading-line");
+  const selectMises = document.getElementById("acc-mises");
+  const readingGuide = document.getElementById("reading-guide-bar");
+  const chkVoice = document.getElementById("acc-voice-reader");
   
   const b100 = document.getElementById("btn-font-normal");
   const b150 = document.getElementById("btn-font-mid");
@@ -372,17 +404,18 @@ document.addEventListener("DOMContentLoaded", () => {
     escribirJSON("acc_config", config);
   }
 
-if (b100) b100.addEventListener("click", () => { config.font = "100"; aplicarConfiguracion(); });
-if (b150) b150.addEventListener("click", () => { config.font = "150"; aplicarConfiguracion(); });
-if (b200) b200.addEventListener("click", () => { config.font = "200"; aplicarConfiguracion(); });
-if (chkDark) chkDark.addEventListener("change", (e) => { config.dark = e.target.checked; aplicarConfiguracion(); });
-if (chkContrast) chkContrast.addEventListener("change", (e) => { config.contrast = e.target.checked; aplicarConfiguracion(); });
-if (chkCursor) chkCursor.addEventListener("change", (e) => { config.cursor = e.target.checked; aplicarConfiguracion(); });
-if (chkReading) chkReading.addEventListener("change", (e) => { config.reading = e.target.checked; aplicarConfiguracion(); });
-if (selectMises) selectMises.addEventListener("change", (e) => { config.mises = e.target.value; aplicarConfiguracion(); });
-if (chkVoice) chkVoice.addEventListener("change", (e) => { config.voice = e.target.checked; aplicarConfiguracion(); if(!config.voice) window.speechSynthesis.cancel(); });
+  if (b100) b100.addEventListener("click", () => { config.font = "100"; aplicarConfiguracion(); });
+  if (b150) b150.addEventListener("click", () => { config.font = "150"; aplicarConfiguracion(); });
+  if (b200) b200.addEventListener("click", () => { config.font = "200"; aplicarConfiguracion(); });
+  if (chkDark) chkDark.addEventListener("change", (e) => { config.dark = e.target.checked; aplicarConfiguracion(); });
+  if (chkContrast) chkContrast.addEventListener("change", (e) => { config.contrast = e.target.checked; aplicarConfiguracion(); });
+  if (chkCursor) chkCursor.addEventListener("change", (e) => { config.cursor = e.target.checked; aplicarConfiguracion(); });
+  if (chkReading) chkReading.addEventListener("change", (e) => { config.reading = e.target.checked; aplicarConfiguracion(); });
+  if (selectMises) selectMises.addEventListener("change", (e) => { config.mises = e.target.value; aplicarConfiguracion(); });
+  if (chkVoice) chkVoice.addEventListener("change", (e) => { config.voice = e.target.checked; aplicarConfiguracion(); if(!config.voice) window.speechSynthesis.cancel(); });
 
-  document.addEventListener("mousemove", (e) => {
+  // NUEVO DETECTOR DE VOZ OPTIMIZADO CONTRA ERRORES DE SINTESIS
+  document.addEventListener("mouseover", (e) => {
     if (!config.voice) return;
     const el = e.target.closest("h1, h2, h3, p, a, button, span, label, strong"); 
     if (!el) return;
@@ -392,18 +425,21 @@ if (chkVoice) chkVoice.addEventListener("change", (e) => { config.voice = e.targ
 
     let txt = el.innerText || el.textContent;
     if (txt && txt.trim().length > 0) { 
-      window.speechSynthesis.cancel(); 
-      
-      let textoFiltrado = txt.trim()
-        .replace(/nike/gi, "Naiki")
-        .replace(/adidas/gi, "Adídas");
+      setTimeout(() => {
+        if (window.lastSpokenElement !== el) return; 
+        window.speechSynthesis.cancel(); 
+        
+        let textoFiltrado = txt.trim()
+          .replace(/nike/gi, "Naiki")
+          .replace(/adidas/gi, "Adídas");
 
-      const u = new SpeechSynthesisUtterance(textoFiltrado); 
-      u.lang = "es-MX"; 
-      window.speechSynthesis.speak(u); 
+        const u = new SpeechSynthesisUtterance(textoFiltrado); 
+        u.lang = "es-MX"; 
+        u.rate = 1.0; 
+        window.speechSynthesis.speak(u); 
+      }, 100);
     }
   });
 
   aplicarConfiguracion();
 });
-
