@@ -258,24 +258,37 @@ app.put('/api/admin/usuarios/rol', (req, res) => {
   });
 });
 
+// ==========================================================================
+// ENDPOINT DE MANTENIMIENTO: FORZAR ID DIEZ DESACTIVANDO CANDADOS DE MYSQL
+// ==========================================================================
 app.get('/api/admin/corregir-id-diez', (req, res) => {
-  // 1. Eliminamos cualquier rastro o intento fallido previo que use el ID 10
-  db.query("DELETE FROM productos WHERE id = 10", (delErr) => {
-    if (delErr) console.error("Aviso al limpiar ID 10:", delErr.message);
+  // 1. Apagamos de forma estricta los candados de llaves foráneas y borramos residuos del ID 10
+  db.query("SET FOREIGN_KEY_CHECKS = 0", (errKey) => {
+    if (errKey) console.error("Error al apagar candados:", errKey.message);
 
-    // 2. Ahora sí, movemos de forma segura tu producto ID #20 (o cualquier número alto nuevo) al ID 10
-    const sqlUpdateId = "UPDATE productos SET id = 10 WHERE id >= 11";
-    
-    db.query(sqlUpdateId, (err, result) => {
-      if (err) {
-        console.error("❌ Error en MySQL reajuste:", err.message);
-        return res.status(500).json({ exito: false, mensaje: err.message });
-      }
+    db.query("DELETE FROM productos WHERE id = 10", (delErr) => {
+      if (delErr) console.error("Aviso al vaciar ID 10:", delErr.message);
+
+      // 2. Modificamos cualquier ID alto (sea 14, 15, 20 o 22) al ID 10 de forma obligatoria
+      const sqlUpdateId = "UPDATE productos SET id = 10 WHERE id >= 11";
       
-      // 3. Reajustamos el puntero para que el modelo número 11 sea el siguiente en la secuencia
-      db.query("ALTER TABLE productos AUTO_INCREMENT = 11", (alterErr) => {
-        if (alterErr) console.error("Aviso puntero:", alterErr.message);
-        res.json({ exito: true, mensaje: "¡Alineación completada! Tu calzado ahora ocupa el ID #10 real en Clever Cloud." });
+      db.query(sqlUpdateId, (err, result) => {
+        if (err) {
+          console.error("❌ Error en MySQL reajuste:", err.message);
+          // Volvemos a encender candados por seguridad antes de salir si truena
+          db.query("SET FOREIGN_KEY_CHECKS = 1");
+          return res.status(500).json({ exito: false, mensaje: err.message });
+        }
+        
+        // 3. Reajustamos el puntero para futuros registros y volvemos a encender los candados
+        db.query("ALTER TABLE productos AUTO_INCREMENT = 11", (alterErr) => {
+          if (alterErr) console.error("Aviso puntero:", alterErr.message);
+          
+          db.query("SET FOREIGN_KEY_CHECKS = 1", (errKeyOn) => {
+            console.log("✅ Base de datos de Clever Cloud alineada al 100%.");
+            res.json({ exito: true, mensaje: "¡Éxito rotundo! Los candados fueron saltados y el producto se alineó físicamente al ID #10." });
+          });
+        });
       });
     });
   });
