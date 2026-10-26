@@ -343,14 +343,15 @@ function enviarMensajeManual() {
 }
 
 Object.assign(window, { responderChatbot, enviarMensajeManual, cambiarVista, buscar, ordenarProductos, agregar, eliminarDelCarrito, procesarLoginForm, procesarRegistroForm, procesarPago, procesarPagoFinal, alternarChatbot, ejecutarCerrarSesionCliente, mostrarVistaMiCuenta, procesarActualizarContrasena });
-function descargarCatalogoServidor() {
-  fetch('https://cleverapps.io')
+ function descargarCatalogoServidor() {
+  fetch(`${API_URL}/productos`)
     .then(res => res.json())
     .then(data => {
       if (!data || data.length === 0) {
         console.warn("⚠️ MySQL regresó 0 productos. Cargando respaldo estático...");
         productos = PRODUCTOS_INICIALES;
       } else {
+        // Al conectar con el servidor real, productos recibirá tus 10 modelos dinámicos vivos
         productos = data;
       }
       mostrarProductos(); 
@@ -361,6 +362,7 @@ function descargarCatalogoServidor() {
       mostrarProductos();
     });
 }
+
 
 window.cerrarMenuMovil = (vista) => {
   const nav = document.getElementById("mainNav"), toggle = document.getElementById("menuToggleBtn");
