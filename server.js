@@ -4,7 +4,6 @@ const cors = require('cors');
 const path = require('path');
 
 const app = express();
-
 const PORT = process.env.PORT || 3000;
 
 app.use(cors());
@@ -30,6 +29,7 @@ db.getConnection((err, connection) => {
   } else {
     console.log('🚀 Conexión exitosa. Sincronizando tablas en Clever Cloud...');
 
+    // 🌟 INTEGRACIÓN: Agregamos la columna 'imagen' a la estructura de la tabla productos
     const scriptTablas = `
       CREATE TABLE IF NOT EXISTS usuarios (
         id INT AUTO_INCREMENT PRIMARY KEY,
@@ -43,7 +43,8 @@ db.getConnection((err, connection) => {
         nombre VARCHAR(100) NOT NULL,
         marca VARCHAR(50) NOT NULL,
         precio DECIMAL(10,2) NOT NULL,
-        stock INT NOT NULL
+        stock INT NOT NULL,
+        imagen VARCHAR(500) DEFAULT 'images/nike1.jpg'
       );
       CREATE TABLE IF NOT EXISTS bitacora (
         id INT AUTO_INCREMENT PRIMARY KEY,
@@ -54,27 +55,28 @@ db.getConnection((err, connection) => {
 
     connection.query(scriptTablas, (error) => {
       if (error) {
-        console.error('⚠️ Error al estructurar tablas:', error.message);
+        console.error('⚠️ Error al integrar tablas:', error.message);
       } else {
-        console.log('✅ Tablas verificadas en MySQL remota.');
+        console.log('✅ Tablas y columnas verificadas en MySQL remota.');
         
-        const sqlInsert = "INSERT INTO productos (id, nombre, marca, precio, stock) VALUES " +
-          "(3, 'Nike Air Max Pulse', 'Nike', 2500.00, 10), " +
-          "(1, 'Adidas Street Flex', 'Adidas', 2100.00, 15), " +
-          "(2, 'Jordan Street One', 'Jordan', 3200.00, 8), " +
-          "(4, 'Nike Pulse Red', 'Nike', 2400.00, 12), " +
-          "(5, 'Nike Revolution Volt', 'Nike', 1900.00, 20), " +
-          "(6, 'Nike Revolution Runner', 'Nike', 1900.00, 5), " +
-          "(7, 'Nike Court Classic', 'Nike', 1800.00, 14), " +
-          "(8, 'Puma Caracal White', 'Puma', 2200.00, 7), " +
-          "(9, 'Puma Flex Black', 'Puma', 2150.00, 11)";
+        // 🌟 INTEGRACIÓN: Agregamos la columna 'imagen' en la inyección por defecto
+        const sqlInsert = "INSERT INTO productos (id, nombre, marca, precio, stock, imagen) VALUES " +
+          "(3, 'Nike Air Max Pulse', 'Nike', 2500.00, 10, 'images/nike_pulse.jpg'), " +
+          "(1, 'Adidas Street Flex', 'Adidas', 2100.00, 15, 'images/adidas1.jpg'), " +
+          "(2, 'Jordan Street One', 'Jordan', 3200.00, 8, 'images/jordan_one.jpg'), " +
+          "(4, 'Nike Pulse Red', 'Nike', 2400.00, 12, 'images/nike1.jpg'), " +
+          "(5, 'Nike Revolution Volt', 'Nike', 1900.00, 20, 'images/Nike air max.jpg'), " +
+          "(6, 'Nike Revolution Runner', 'Nike', 1900.00, 5, 'images/nike_revolution.jpg'), " +
+          "(7, 'Nike Court Classic', 'Nike', 1800.00, 14, 'images/nike2.jpg'), " +
+          "(8, 'Puma Caracal White', 'Puma', 2200.00, 7, 'images/puma.jpg'), " +
+          "(9, 'Puma Flex Black', 'Puma', 2150.00, 11, 'images/puma_flex.jpg')";
 
         connection.query('TRUNCATE TABLE productos', (err) => {
           if (err) console.error('Error al vaciar tabla:', err.message);
           
           connection.query(sqlInsert, (error) => {
             if (error) console.error('Error al inyectar catálogo extenso:', error.message);
-            else console.log('📦 Colección completa de 9 productos inyectada con éxito.');
+            else console.log('📦 Colección completa de 9 productos dinámicos inyectada con éxito.');
           });
         });
       }
@@ -82,6 +84,9 @@ db.getConnection((err, connection) => {
     });
   }
 });
+// ==========================================================================
+// RUTAS PÚBLICAS (AUTENTICACIÓN Y CATÁLOGO DE LA TIENDA CLIENTE)
+// ==========================================================================
 app.post('/api/login', (req, res) => {
   const { email, password } = req.body;
   if (!email || !password) return res.status(400).json({ exito: false, mensaje: 'Campos incompletos' });
@@ -110,9 +115,7 @@ app.post('/api/register', (req, res) => {
     res.json({ exito: true, nombre, rol: 'cliente' });
   });
 });
-// ==========================================================================
-// RUTA PÚBLICA COMPLETAMENTE CORREGIDA Y PROVEDA DE ERRORES DE SINTAXIS
-// ==========================================================================
+
 app.get('/api/productos', (req, res) => {
   const query = 'SELECT id, nombre, marca, precio, stock, imagen FROM productos ORDER BY id DESC';
   db.execute(query, [], (err, results) => {
@@ -122,30 +125,31 @@ app.get('/api/productos', (req, res) => {
       let nombreLimpio = p.nombre ? String(p.nombre).toLowerCase().trim() : "";
       let marcaLimpia = p.marca ? String(p.marca).toLowerCase().trim() : "";
       let rutaImagen = p.imagen || "images/nike1.jpg";
-      if (!rutaImagen.startsWith("http")) {
 
-      if (nombreLimpio === "puma") {
-        rutaImagen = "images/puma.jpg";
-      } else if (nombreLimpio.includes("flex black")) {
-        rutaImagen = "images/puma_flex.jpg";
-      } else if (nombreLimpio.includes("caracal white")) {
-        rutaImagen = "images/puma.jpg";
-      } else if (nombreLimpio.includes("court classic")) {
-        rutaImagen = "images/nike2.jpg";
-      } else if (nombreLimpio === "nike" || nombreLimpio.includes("pulse red")) { // <-- ¡VARIABLE CORREGIDA AQUÍ!
-        rutaImagen = "images/nike1.jpg";
-      } else if (nombreLimpio.includes("air max pulse")) {
-        rutaImagen = "images/nike_pulse.jpg";
-      } else if (nombreLimpio.includes("revolution runner")) {
-        rutaImagen = "images/nike_revolution.jpg";
-      } else if (nombreLimpio.includes("revolution volt")) {
-        rutaImagen = "images/Nike air max.jpg";
-      } else if (nombreLimpio.includes("street flex") || marcaLimpia.includes("adidas")) {
-        rutaImagen = "images/adidas1.jpg";
-      } else if (nombreLimpio.includes("street one") || marcaLimpia.includes("jordan")) {
-        rutaImagen = "images/jordan_one.jpg";
+      // Filtro inteligente: Si no empieza con http, aplica tus asignaciones locales
+      if (!rutaImagen.startsWith("http")) {
+        if (nombreLimpio === "puma") {
+          rutaImagen = "images/puma.jpg";
+        } else if (nombreLimpio.includes("flex black")) {
+          rutaImagen = "images/puma_flex.jpg";
+        } else if (nombreLimpio.includes("caracal white")) {
+          rutaImagen = "images/puma.jpg";
+        } else if (nombreLimpio.includes("court classic")) {
+          rutaImagen = "images/nike2.jpg";
+        } else if (nombreLimpio === "nike" || nombreLimpio.includes("pulse red")) { 
+          rutaImagen = "images/nike1.jpg";
+        } else if (nombreLimpio.includes("air max pulse")) {
+          rutaImagen = "images/nike_pulse.jpg";
+        } else if (nombreLimpio.includes("revolution runner")) {
+          rutaImagen = "images/nike_revolution.jpg";
+        } else if (nombreLimpio.includes("revolution volt")) {
+          rutaImagen = "images/Nike air max.jpg";
+        } else if (nombreLinter === "street flex" || marcaLimpia.includes("adidas")) {
+          rutaImagen = "images/adidas1.jpg";
+        } else if (nombreLimpio.includes("street one") || marcaLimpia.includes("jordan")) {
+          rutaImagen = "images/jordan_one.jpg";
+        }
       }
-    }
       return {
         id: p.id,
         nombre: p.nombre || "Modelo Exclusivo",
@@ -161,16 +165,31 @@ app.get('/api/productos', (req, res) => {
   });
 });
 
+app.put('/api/usuarios/password', (req, res) => {
+  const { email, nuevaPassword } = req.body;
+  if (!email || !nuevaPassword) return res.status(400).json({ exito: false, mensaje: "Datos insuficientes." });
+
+  const sqlUpdatePass = "UPDATE usuarios SET password = ? WHERE email = ?";
+  db.execute(sqlUpdatePass, [nuevaPassword, email], (err, result) => {
+    if (err) return res.status(500).json({ exito: false, mensaje: err.message });
+    if (result.affectedRows === 0) return res.status(404).json({ exito: false, mensaje: "La cuenta no existe." });
+    res.json({ exito: true, mensaje: "Contraseña actualizada con éxito." });
+  });
+});
+// ==========================================================================
+// RUTAS ADMINISTRATIVAS (KPIS, SECCIONES Y GESTIÓN CRUD PRO UNIFICADO)
+// ==========================================================================
 app.get('/api/admin/stats', (req, res) => {
   const query = `SELECT COUNT(*) as total_modelos, SUM(stock) as stock_total, SUM(CASE WHEN stock <= 3 THEN 1 ELSE 0 END) as stock_bajo FROM productos`;
   db.execute(query, [], (err, results) => {
     if (err) return res.status(500).json({ exito: false, mensaje: err.message });
-    res.json({ exito: true, data: results[0] });
+    res.json({ exito: true, data: results });
   });
 });
 
 app.get('/api/admin/productos', (req, res) => {
-  const query = 'SELECT id, nombre, marca, precio, stock FROM productos ORDER BY id DESC';
+  // Solicitamos correctamente la columna 'imagen' en el select administrativo
+  const query = 'SELECT id, nombre, marca, precio, stock, imagen FROM productos ORDER BY id DESC';
   db.execute(query, [], (err, results) => {
     if (err) return res.status(500).json({ exito: false, mensaje: err.message });
     res.json({ exito: true, productos: results });
@@ -192,30 +211,6 @@ app.get('/api/admin/usuarios', (req, res) => {
     res.json({ exito: true, usuarios: results });
   });
 });
-app.put('/api/admin/productos/stock', (req, res) => {
-  const { id, nuevoStock, usuarioAdmin } = req.body;
-  if (id === undefined || nuevoStock === undefined) return res.status(400).json({ exito: false, mensaje: 'Datos incompletos.' });
-
-  const sqlGet = 'SELECT nombre, stock FROM productos WHERE id = ?';
-  db.execute(sqlGet, [id], (err, results) => {
-    if (err) return res.status(500).json({ exito: false, mensaje: err.message });
-    if (results.length === 0) return res.status(404).json({ exito: false, mensaje: 'Producto no encontrado.' });
-
-    const producto = results[0];
-    const descripcionBitacora = `${usuarioAdmin} modificó el stock de "${producto.nombre}" (ID: #${id}). De ${producto.stock} u. a ${nuevoStock} u.`;
-
-    const sqlUpdate = 'UPDATE productos SET stock = ? WHERE id = ?';
-    db.execute(sqlUpdate, [nuevoStock, id], (err) => {
-      if (err) return res.status(500).json({ exito: false, mensaje: err.message });
-
-      const sqlBitacora = 'INSERT INTO bitacora (descripcion, fecha) VALUES (?, NOW())';
-      db.execute(sqlBitacora, [descripcionBitacora], (err) => {
-        if (err) return res.status(500).json({ exito: false, mensaje: err.message });
-        res.json({ exito: true, mensaje: 'Inventario y bitácora actualizados.' });
-      });
-    });
-  });
-}); 
 
 app.put('/api/admin/usuarios/rol', (req, res) => {
   const { id, nuevoRol } = req.body;
@@ -230,42 +225,46 @@ app.put('/api/admin/usuarios/rol', (req, res) => {
   });
 });
 
-app.post('/api/admin/productos', (req, res) => {
-  const { nombre, marca, precio, stock, usuarioAdmin } = req.body;
-  if (!nombre || !marca || precio === undefined || stock === undefined) return res.status(400).json({ exito: false, mensaje: "Campos incompletos." });
+// 🌟 RUTA UNIFICADA (PUT): MODIFICA UN CALZADO COMPLETO EN MYSQL
+app.put('/api/admin/productos/:id', (req, res) => {
+  const { id } = req.params;
+  const { nombre, marca, precio, stock, imagen, usuarioAdmin } = req.body;
 
-  const sqlInsertProd = "INSERT INTO productos (nombre, marca, precio, stock) VALUES (?, ?, ?, ?)";
-  db.execute(sqlInsertProd, [nombre, marca, precio, stock], (err, result) => {
+  const queryUpdate = 'UPDATE productos SET nombre = ?, marca = ?, precio = ?, stock = ?, imagen = ? WHERE id = ?';
+  db.execute(queryUpdate, [nombre, marca, precio, stock, imagen, id], (err, result) => {
     if (err) return res.status(500).json({ exito: false, mensaje: err.message });
 
-    const notaAuditoria = `${usuarioAdmin} dio de alta un nuevo modelo en el catálogo: "${nombre}" de la marca ${marca} con ${stock} u. iniciales.`;
-    const sqlLog = "INSERT INTO bitacora (descripcion, fecha) VALUES (?, NOW())";
+    const descripcionBitacora = `${usuarioAdmin || 'Admin'} modificó el calzado #${id}: "${nombre}" (Stock: ${stock} u., Precio: $${precio}).`;
+    const sqlBitacora = 'INSERT INTO bitacora (descripcion, fecha) VALUES (?, NOW())';
     
-    db.execute(sqlLog, [notaAuditoria], (logErr) => {
-      if (logErr) console.error("Error al registrar bitácora:", logErr.message);
-      res.json({ exito: true, mensaje: "Producto e historial registrados correctamente." });
+    db.execute(sqlBitacora, [descripcionBitacora], (logErr) => {
+      if (logErr) console.error('Error en bitácora:', logErr.message);
+      res.json({ exito: true, mensaje: 'Producto e historial actualizados con éxito.' });
     });
   });
 });
 
-app.put('/api/usuarios/password', (req, res) => {
-  const { email, nuevaPassword } = req.body;
-  if (!email || !nuevaPassword) return res.status(400).json({ exito: false, mensaje: "Datos insuficientes." });
+// 🌟 RUTA UNIFICADA (POST): CREA UN CALZADO DESDE CERO CON IMAGEN EN MYSQL
+app.post('/api/admin/productos', (req, res) => {
+  const { nombre, marca, precio, stock, imagen, usuarioAdmin } = req.body;
+  if (!nombre || !marca || precio === undefined || stock === undefined) return res.status(400).json({ exito: false, mensaje: "Campos incompletos." });
 
-  const sqlUpdatePass = "UPDATE usuarios SET password = ? WHERE email = ?";
-  db.execute(sqlUpdatePass, [nuevaPassword, email], (err, result) => {
+  const sqlInsertProd = "INSERT INTO productos (nombre, marca, precio, stock, imagen) VALUES (?, ?, ?, ?, ?)";
+  db.execute(sqlInsertProd, [nombre, marca, precio, stock, imagen || 'images/nike1.jpg'], (err, result) => {
     if (err) return res.status(500).json({ exito: false, mensaje: err.message });
-    if (result.affectedRows === 0) return res.status(404).json({ exito: false, mensaje: "La cuenta no existe." });
-    res.json({ exito: true, mensaje: "Contraseña actualizada con éxito." });
+
+    const notaAuditoria = `${usuarioAdmin || 'Admin'} dio de alta un nuevo modelo en el catálogo: "${nombre}" de la marca ${marca} con ${stock} u.`;
+    const sqlLog = "INSERT INTO bitacora (descripcion, fecha) VALUES (?, NOW())";
+    
+    db.execute(sqlLog, [notaAuditoria], (logErr) => {
+      if (logErr) console.error("Error al registrar bitácora:", logErr.message);
+      res.json({ exito: true, mensaje: "Producto registrado correctamente." });
+    });
   });
 });
 
-// ==========================================================================
-// NUEVO ENDPOINT: REMOVER USUARIOS PERMANENTEMENTE DE LA TABLA MYSQL
-// ==========================================================================
 app.delete('/api/admin/usuarios/:id', (req, res) => {
   const { id } = req.params;
-
   const sqlDeleteUser = "DELETE FROM usuarios WHERE id = ?";
   db.execute(sqlDeleteUser, [id], (err, result) => {
     if (err) return res.status(500).json({ exito: false, mensaje: err.message });
@@ -274,15 +273,11 @@ app.delete('/api/admin/usuarios/:id', (req, res) => {
   });
 });
 
-// RUTA ADMINISTRATIVA: ELIMINA UN PRODUCTO FÍSICAMENTE DE MYSQL // 
 app.delete('/api/admin/productos/:id', (req, res) => {
   const { id } = req.params;
   const queryDelete = 'DELETE FROM productos WHERE id = ?';
-  
   db.execute(queryDelete, [id], (err, result) => {
     if (err) return res.status(500).json({ exito: false, mensaje: err.message });
-    
-    // Si la fila se eliminó con éxito de la base de datos remota
     res.json({ exito: true, mensaje: "Producto eliminado correctamente de MySQL." });
   });
 });
@@ -294,4 +289,3 @@ app.use((req, res) => {
 app.listen(PORT, () => {
   console.log(`🎯 Servidor corriendo en el puerto dinámico ${PORT}`);
 });
-
