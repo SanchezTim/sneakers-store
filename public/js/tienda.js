@@ -343,7 +343,7 @@ function enviarMensajeManual() {
 }
 
 Object.assign(window, { responderChatbot, enviarMensajeManual, cambiarVista, buscar, ordenarProductos, agregar, eliminarDelCarrito, procesarLoginForm, procesarRegistroForm, procesarPago, procesarPagoFinal, alternarChatbot, ejecutarCerrarSesionCliente, mostrarVistaMiCuenta, procesarActualizarContrasena });
- function descargarCatalogoServidor() {
+function descargarCatalogoServidor() {
   fetch(`${API_URL}/productos`)
     .then(res => res.json())
     .then(data => {
@@ -351,8 +351,9 @@ Object.assign(window, { responderChatbot, enviarMensajeManual, cambiarVista, bus
         console.warn("⚠️ MySQL regresó 0 productos. Cargando respaldo estático...");
         productos = PRODUCTOS_INICIALES;
       } else {
-        // Al conectar con el servidor real, productos recibirá tus 10 modelos dinámicos vivos
+        // Asignación directa en tiempo real omitiendo bloqueos de memoria vieja
         productos = data;
+        escribirJSON("productos", data); // <--- ESTO ACTUALIZA TU CACHÉ CON EL ID #25
       }
       mostrarProductos(); 
     })
@@ -362,7 +363,6 @@ Object.assign(window, { responderChatbot, enviarMensajeManual, cambiarVista, bus
       mostrarProductos();
     });
 }
-
 
 window.cerrarMenuMovil = (vista) => {
   const nav = document.getElementById("mainNav"), toggle = document.getElementById("menuToggleBtn");
