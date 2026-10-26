@@ -2,7 +2,6 @@
 
 const URL_API_LOCAL = "/api";
 
-// 1. Guardián de Seguridad: Evita accesos fraudulentos por URL
 document.addEventListener("DOMContentLoaded", () => {
   const sesion = JSON.parse(localStorage.getItem("usuario"));
   if (!sesion || sesion.rol !== "admin") {
@@ -13,7 +12,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
-// 2. Controlador dinámico para cambiar de pestañas en el Sidebar
 window.cambiarPestañaAdmin = function(identificadorPane) {
   document.querySelectorAll(".menu-tab-btn").forEach(btn => btn.classList.remove("active"));
   document.querySelectorAll(".dashboard-pane").forEach(pane => pane.classList.remove("active"));
@@ -42,15 +40,11 @@ window.cambiarPestañaAdmin = function(identificadorPane) {
 
 window.cargarDashboardCompleto = function() {
   console.log("🔄 Sincronizando datos con el panel de administración...");
-    // ==========================================================================
-  // TABLA FÍSICA DE INVENTARIO SINCRONIZADA CON TU ID REAL (tabla-admin-productos)
-  // ==========================================================================
-  fetch(`${URL_API_LOCAL}/admin/productos`) // Asegúrate de tener /admin/productos aquí
+  
+  fetch(`${URL_API_LOCAL}/admin/productos`)
     .then(res => res.json())
     .then(res => {
-      
       const tbody = document.getElementById("tabla-admin-productos");
-      
       if (!tbody) {
         console.error("❌ Error Crítico: No se encontró el elemento con id 'tabla-admin-productos' en tu HTML.");
         return;
@@ -60,7 +54,6 @@ window.cargarDashboardCompleto = function() {
 
       if (res.exito && res.productos) {
         res.productos.forEach(tenis => {
-          // Cambiado estrictamente para usar tenis.stock en lugar de cantidad
           const alertaStyle = Number(tenis.stock || 0) <= 3 
             ? 'color:#d93838; font-weight:800; background:#fff0f0; padding:2px 6px; border-radius:4px;' 
             : 'font-weight:700;';
@@ -69,9 +62,8 @@ window.cargarDashboardCompleto = function() {
           const marcaEscapada = String(tenis.marca || 'Nike').replace(/'/g, "\\'");
           const imagenEscapada = String(tenis.imagen || 'images/nike1.jpg').replace(/'/g, "\\'");
           const precioBase = Number(tenis.precio || 0);
-          const stockReal = Number(tenis.stock || 0); // <--- Usamos stock
+          const stockReal = Number(tenis.stock || 0);
 
-          // Inyectamos las etiquetas tr y td corregidas para tu tabla
           tbody.innerHTML += `
             <tr style="border-bottom: 1px solid var(--line);">
               <td style="padding:12px 8px;">#${tenis.id}</td>
@@ -81,9 +73,7 @@ window.cargarDashboardCompleto = function() {
               <td style="padding:12px 8px;"><span style="${alertaStyle}">${stockReal} u.</span></td>
               <td style="padding:12px 8px; text-align:center;">
                 <div style="display: flex; gap: 6px; justify-content: center;">
-                  <!-- Botón Editar con stockReal -->
                   <button onclick="window.abrirModalStock(${tenis.id}, ${stockReal}, '${nombreEscapado}', ${precioBase}, '${marcaEscapada}', '${imagenEscapada}')" style="background-color: #2196F3; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">✏️</button>
-                  <!-- Botón Eliminar -->
                   <button onclick="window.ejecutarEliminarProducto(${tenis.id}, '${nombreEscapado}')" style="background-color: #f44336; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">🗑️</button>
                 </div>
               </td>
@@ -94,7 +84,6 @@ window.cargarDashboardCompleto = function() {
     })
     .catch(err => console.error("Error al descargar inventario:", err));
 
-  // Bitácora de Auditoría
   fetch(`${URL_API_LOCAL}/admin/movimientos`)
     .then(res => res.json())
     .then(res => {
@@ -121,7 +110,6 @@ window.cargarDashboardCompleto = function() {
     })
     .catch(err => console.error("Error al mapear bitácora:", err));
 
-  // Listado de Usuarios
   fetch(`${URL_API_LOCAL}/admin/usuarios`)
     .then(res => res.json())
     .then(res => {
@@ -144,6 +132,7 @@ window.cargarDashboardCompleto = function() {
               <td style="padding:12px 8px;"><span style="${rolBadge}">${String(user.rol).toUpperCase()}</span></td>
               <td style="padding:12px 8px; text-align:center;">
                 <button onclick="window.abrirModalRol(${user.id}, '${String(user.rol)}', '${String(user.nombre).replace(/'/g, "\\'")}')" style="background:none; border:none; cursor:pointer; font-size:1.1rem;">⚙️</button>
+                <button onclick="window.ejecutarEliminarUsuario(${user.id}, '${String(user.nombre).replace(/'/g, "\\'")}')" style="background:none; border:none; color:#f44336; cursor:pointer; font-size:1.1rem; margin-left:6px;">🗑️</button>
               </td>
             </tr>
           `;
@@ -152,7 +141,6 @@ window.cargarDashboardCompleto = function() {
     })
     .catch(err => console.error("Error al descargar listado de usuarios:", err));
 };
-// 4. MÓDULO INTERACTIVO CONTROLADOR DEL MODAL (CRUD PRO UNIFICADO)
 window.abrirModalStock = function(id, stockActual, nombreProducto, precioActual, marcaActual, imagenActual) {
   const overlay = document.getElementById("modalStockOverlay");
   const titulo = document.getElementById("modalProductoTitulo");
@@ -196,8 +184,7 @@ window.procesarGuardarProducto = function() {
      stock: parseInt(document.getElementById("modStock").value, 10),
      url_imagen: document.getElementById("modImagen").value.trim() || "images/nike1.jpg",
      usuarioAdmin: adminName
-    };
-
+  };
 
   if (!payload.nombre || isNaN(payload.precio) || payload.precio <= 0 || isNaN(payload.stock) || payload.stock < 0) {
     return alert("❌ Por favor, llena todos los campos con valores numéricos y de texto lógicos.");
@@ -224,7 +211,6 @@ window.procesarGuardarProducto = function() {
   .catch(() => alert("❌ Fallo de red al conectar con los servicios de Clever Cloud."));
 };
 
-// 5. Gestión Física de Eliminación (DELETE)
 window.ejecutarEliminarProducto = function(id, nombre) {
   if (confirm(`⚠️ ¿Estás seguro de que deseas eliminar permanentemente el modelo "${nombre}" del catálogo comercial de Clever Cloud?`)) {
     fetch(`${URL_API_LOCAL}/admin/productos/${id}`, { method: 'DELETE' })
@@ -241,7 +227,22 @@ window.ejecutarEliminarProducto = function(id, nombre) {
   }
 };
 
-// 6. Módulos de Gestión de Usuarios y Cierre de Sesión
+window.ejecutarEliminarUsuario = function(id, nombre) {
+  if (confirm(`⚠️ ¿Estás seguro de que deseas eliminar permanentemente la cuenta de "${nombre}" de Clever Cloud?`)) {
+    fetch(`${URL_API_LOCAL}/admin/usuarios/${id}`, { method: 'DELETE' })
+      .then(res => res.json())
+      .then(data => {
+        if (data.exito) {
+          alert("✅ Cuenta de cliente removida con éxito de la nube.");
+          window.cargarDashboardCompleto();
+        } else {
+          alert(`Error: ${data.mensaje}`);
+        }
+      })
+      .catch(() => alert("❌ Error de red al intentar dar de baja el usuario."));
+  }
+};
+
 window.abrirModalRol = function(id, rolActual, nombreUsuario) {
   const overlay = document.getElementById("modalRolOverlay");
   const txtUsuario = document.getElementById("modalRolInputTitle");

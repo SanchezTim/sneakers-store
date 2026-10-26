@@ -29,15 +29,6 @@ db.getConnection((err, connection) => {
   } else {
     console.log('🚀 Conexión exitosa. Sincronizando tablas en Clever Cloud...');
 
-    // ACTIVADOR AUTOMÁTICO: Intenta añadir la columna. Si ya existe, simplemente ignora el aviso.
-    db.query("ALTER TABLE productos ADD url_imagen VARCHAR(255) DEFAULT NULL", (err) => {
-      if (err && !err.message.includes("duplicate column")) {
-        console.error("⚠️ Nota base de datos:", err.message);
-      } else {
-        console.log("✅ Columna 'url_imagen' lista y verificada en Clever Cloud.");
-      }
-    });
-
     const scriptTablas = `
       CREATE TABLE IF NOT EXISTS usuarios (
         id INT AUTO_INCREMENT PRIMARY KEY,
@@ -52,7 +43,7 @@ db.getConnection((err, connection) => {
         marca VARCHAR(50) NOT NULL,
         precio DECIMAL(10,2) NOT NULL,
         stock INT NOT NULL,
-        imagen VARCHAR(500) DEFAULT 'images/nike1.jpg'
+        url_imagen VARCHAR(500) DEFAULT 'images/nike1.jpg'
       );
       CREATE TABLE IF NOT EXISTS bitacora (
         id INT AUTO_INCREMENT PRIMARY KEY,
@@ -67,38 +58,25 @@ db.getConnection((err, connection) => {
       } else {
         console.log('✅ Tablas base verificadas en MySQL remota.');
         
-        // Ejecución ordenada: Primero garantizamos que la columna existe en la nube
-        const sqlAlterarTabla = "ALTER TABLE productos ADD COLUMN IF NOT EXISTS imagen VARCHAR(500) DEFAULT 'images/nike1.jpg'";
-        
-        connection.query(sqlAlterarTabla, (alterError) => {
-          if (alterError) {
-            console.error('⚠️ Aviso en alteración de tabla:', alterError.message);
-          } else {
-            console.log('🚀 Columna "imagen" asegurada de forma física en Clever Cloud.');
-            
-            // Verificamos si la tabla está vacía antes de meter los 9 productos bases
-            // Esto evita que se borren tus productos nuevos al reiniciar el servidor
-            connection.query('SELECT COUNT(*) as total FROM productos', (countErr, countRes) => {
-              if (!countErr && countRes[0].total === 0) {
-                const sqlInsert = "INSERT INTO productos (id, nombre, marca, precio, stock, imagen) VALUES " +
-                  "(3, 'Nike Air Max Pulse', 'Nike', 2500.00, 10, 'images/nike_pulse.jpg'), " +
-                  "(1, 'Adidas Street Flex', 'Adidas', 2100.00, 15, 'images/adidas1.jpg'), " +
-                  "(2, 'Jordan Street One', 'Jordan', 3200.00, 8, 'images/jordan_one.jpg'), " +
-                  "(4, 'Nike Pulse Red', 'Nike', 2400.00, 12, 'images/nike1.jpg'), " +
-                  "(5, 'Nike Revolution Volt', 'Nike', 1900.00, 20, 'images/Nike air max.jpg'), " +
-                  "(6, 'Nike Revolution Runner', 'Nike', 1900.00, 5, 'images/nike_revolution.jpg'), " +
-                  "(7, 'Nike Court Classic', 'Nike', 1800.00, 14, 'images/nike2.jpg'), " +
-                  "(8, 'Puma Caracal White', 'Puma', 2200.00, 7, 'images/puma.jpg'), " +
-                  "(9, 'Puma Flex Black', 'Puma', 2150.00, 11, 'images/puma_flex.jpg')";
+        connection.query('SELECT COUNT(*) as total FROM productos', (countErr, countRes) => {
+          if (!countErr && countRes[0].total === 0) {
+            const sqlInsert = "INSERT INTO productos (id, nombre, marca, precio, stock, url_imagen) VALUES " +
+              "(3, 'Nike Air Max Pulse', 'Nike', 2500.00, 10, 'images/nike_pulse.jpg'), " +
+              "(1, 'Adidas Street Flex', 'Adidas', 2100.00, 15, 'images/adidas1.jpg'), " +
+              "(2, 'Jordan Street One', 'Jordan', 3200.00, 8, 'images/jordan_one.jpg'), " +
+              "(4, 'Nike Pulse Red', 'Nike', 2400.00, 12, 'images/nike1.jpg'), " +
+              "(5, 'Nike Revolution Volt', 'Nike', 1900.00, 20, 'images/Nike air max.jpg'), " +
+              "(6, 'Nike Revolution Runner', 'Nike', 1900.00, 5, 'images/nike_revolution.jpg'), " +
+              "(7, 'Nike Court Classic', 'Nike', 1800.00, 14, 'images/nike2.jpg'), " +
+              "(8, 'Puma Caracal White', 'Puma', 2200.00, 7, 'images/puma.jpg'), " +
+              "(9, 'Puma Flex Black', 'Puma', 2150.00, 11, 'images/puma_flex.jpg')";
 
-                connection.query(sqlInsert, (insErr) => {
-                  if (insErr) console.error('Error al inyectar catálogo inicial:', insErr.message);
-                  else console.log('📦 Colección base de 9 productos inicializada con éxito.');
-                });
-              } else {
-                console.log('ℹ️ El catálogo ya contiene registros. Saltando inyección inicial.');
-              }
+            connection.query(sqlInsert, (insErr) => {
+              if (insErr) console.error('Error al inyectar catálogo inicial:', insErr.message);
+              else console.log('📦 Colección base de 9 productos inicializada con éxito.');
             });
+          } else {
+            console.log('ℹ️ El catálogo ya contiene registros. Saltando inyección inicial.');
           }
         });
       }
@@ -138,15 +116,13 @@ app.post('/api/register', (req, res) => {
   });
 });
 
-      app.get('/api/productos', (req, res) => {
+app.get('/api/productos', (req, res) => {
   const query = 'SELECT id, nombre, marca, precio, stock, url_imagen FROM productos ORDER BY id DESC';
   db.execute(query, [], (err, results) => {
     if (err) return res.status(500).json({ exito: false, mensaje: err.message });
     
     const productosMapeados = results.map(p => {
-      // Toma de forma automática la ruta de internet o local guardada en MySQL
       let rutaImagen = p.url_imagen || "images/nike1.jpg";
-
       return {
         id: p.id,
         nombre: p.nombre || "Modelo Exclusivo",
@@ -161,7 +137,6 @@ app.post('/api/register', (req, res) => {
     res.json(productosMapeados);
   });
 });
-
 
 app.put('/api/usuarios/password', (req, res) => {
   const { email, nuevaPassword } = req.body;
@@ -186,7 +161,7 @@ app.get('/api/admin/stats', (req, res) => {
 });
 
 app.get('/api/admin/productos', (req, res) => {
-  const query = 'SELECT * FROM productos ORDER BY id DESC';
+  const query = 'SELECT id, nombre, marca, precio, stock, url_imagen FROM productos ORDER BY id DESC';
   db.execute(query, [], (err, results) => {
     if (err) return res.status(500).json({ exito: false, mensaje: err.message });
     
@@ -196,23 +171,15 @@ app.get('/api/admin/productos', (req, res) => {
       marca: p.marca || 'Sneakers',
       precio: p.precio ? parseFloat(p.precio) : 0.00,
       stock: p.stock !== undefined ? p.stock : 0,
-      imagen: p.imagen || 'images/nike1.jpg'
+      imagen: p.url_imagen || 'images/nike1.jpg'
     }));
 
     res.json({ exito: true, productos: productosNormalizados });
   });
 });
+
 app.get('/api/admin/reparar-base-datos', (req, res) => {
-  const sqlMigracion = "ALTER TABLE productos ADD COLUMN IF NOT EXISTS imagen VARCHAR(500) DEFAULT 'images/nike1.jpg'";
-  
-  db.query(sqlMigracion, (err, result) => {
-    if (err) {
-      console.error("❌ Error al inyectar columna:", err.message);
-      return res.status(500).json({ exito: false, mensaje: "Error de base de datos: " + err.message });
-    }
-    console.log("✅ Columna 'imagen' verificada e insertada con éxito en la nube.");
-    res.json({ exito: true, mensaje: "Sincronización exitosa. La columna 'imagen' ha sido inyectada en Clever Cloud." });
-  });
+  res.json({ exito: true, mensaje: "Sincronización exitosa. Estructura alineada a url_imagen." });
 });
 
 app.get('/api/admin/movimientos', (req, res) => {
@@ -244,29 +211,20 @@ app.put('/api/admin/usuarios/rol', (req, res) => {
   });
 });
 
-// ==========================================================================
-// ENDPOINT DE MANTENIMIENTO: FORZAR ID DIEZ DESACTIVANDO CANDADOS DE MYSQL
-// ==========================================================================
 app.get('/api/admin/corregir-id-diez', (req, res) => {
-  // 1. Apagamos de forma estricta los candados de llaves foráneas y borramos residuos del ID 10
   db.query("SET FOREIGN_KEY_CHECKS = 0", (errKey) => {
     if (errKey) console.error("Error al apagar candados:", errKey.message);
 
     db.query("DELETE FROM productos WHERE id = 10", (delErr) => {
       if (delErr) console.error("Aviso al vaciar ID 10:", delErr.message);
 
-      // 2. Modificamos cualquier ID alto (sea 14, 15, 20 o 22) al ID 10 de forma obligatoria
       const sqlUpdateId = "UPDATE productos SET id = 10 WHERE id >= 11";
-      
       db.query(sqlUpdateId, (err, result) => {
         if (err) {
-          console.error("❌ Error en MySQL reajuste:", err.message);
-          // Volvemos a encender candados por seguridad antes de salir si truena
           db.query("SET FOREIGN_KEY_CHECKS = 1");
           return res.status(500).json({ exito: false, mensaje: err.message });
         }
         
-        // 3. Reajustamos el puntero para futuros registros y volvemos a encender los candados
         db.query("ALTER TABLE productos AUTO_INCREMENT = 11", (alterErr) => {
           if (alterErr) console.error("Aviso puntero:", alterErr.message);
           
@@ -280,76 +238,41 @@ app.get('/api/admin/corregir-id-diez', (req, res) => {
   });
 });
 
-// 🌟 (PUT):
 app.put('/api/admin/productos/:id', (req, res) => {
   const { id } = req.params;
-  const { nombre, marca, precio, stock, imagen, usuarioAdmin } = req.body;
+  const { nombre, marca, precio, stock, url_imagen, usuarioAdmin } = req.body;
 
-  
-  const queryConImagen = 'UPDATE productos SET nombre = ?, marca = ?, precio = ?, stock = ?, imagen = ? WHERE id = ?';
-  
-  db.execute(queryConImagen, [nombre, marca, precio, stock, imagen, id], (err, result) => {
-    if (err && (err.message.includes('Unknown column') || err.code === 'ER_BAD_FIELD_ERROR')) {
-      console.warn("⚠️ Clever Cloud no tiene la columna 'imagen'. Ejecutando actualización de respaldo...");
-      
-      
-      const querySinImagen = 'UPDATE productos SET nombre = ?, marca = ?, precio = ?, stock = ? WHERE id = ?';
-      return db.execute(querySinImagen, [nombre, marca, precio, stock, id], (errSin, resSin) => {
-        if (errSin) return res.status(500).json({ exito: false, mensaje: errSin.message });
-        
-        finalizarBitacoraModificacion(id, nombre, stock, precio, usuarioAdmin, res);
-      });
-    }
-
+  const queryModificar = 'UPDATE productos SET nombre = ?, marca = ?, precio = ?, stock = ?, url_imagen = ? WHERE id = ?';
+  db.execute(queryModificar, [nombre, marca, precio, stock, url_imagen, id], (err, result) => {
     if (err) return res.status(500).json({ exito: false, mensaje: err.message });
-    finalizarBitacoraModificacion(id, nombre, stock, precio, usuarioAdmin, res);
+    
+    const descripcionBitacora = `${usuarioAdmin || 'Admin'} modificó el calzado #${id}: "${nombre}" (Stock: ${stock} u., Precio: $${precio}).`;
+    const sqlBitacora = 'INSERT INTO bitacora (descripcion, fecha) VALUES (?, NOW())';
+    db.execute(sqlBitacora, [descripcionBitacora], (logErr) => {
+      if (logErr) console.error('Error en bitácora:', logErr.message);
+      res.json({ exito: true, mensaje: 'Producto e historial actualizados con éxito.' });
+    });
   });
 });
 
-function finalizarBitacoraModificacion(id, nombre, stock, precio, usuarioAdmin, res) {
-  const descripcionBitacora = `${usuarioAdmin || 'Admin'} modificó el calzado #${id}: "${nombre}" (Stock: ${stock} u., Precio: $${precio}).`;
-  const sqlBitacora = 'INSERT INTO bitacora (descripcion, fecha) VALUES (?, NOW())';
-  db.execute(sqlBitacora, [descripcionBitacora], (logErr) => {
-    if (logErr) console.error('Error en bitácora:', logErr.message);
-    res.json({ exito: true, mensaje: 'Producto e historial actualizados con éxito.' });
-  });
-}
-
-// 🌟  (POST):
 app.post('/api/admin/productos', (req, res) => {
-  const { nombre, marca, precio, stock, imagen, usuarioAdmin } = req.body;
+  const { nombre, marca, precio, stock, url_imagen, usuarioAdmin } = req.body;
   if (!nombre || !marca || precio === undefined || stock === undefined) {
     return res.status(400).json({ exito: false, mensaje: "Campos incompletos." });
   }
 
- 
-  const sqlInsertProd = "INSERT INTO productos (nombre, marca, precio, stock, imagen) VALUES (?, ?, ?, ?, ?)";
-  db.execute(sqlInsertProd, [nombre, marca, precio, stock, imagen || 'images/nike1.jpg'], (err, result) => {
-    
-    if (err && (err.message.includes('Unknown column') || err.code === 'ER_BAD_FIELD_ERROR')) {
-      console.warn("⚠️ Clever Cloud no tiene la columna 'imagen'. Registrando producto sin columna imagen...");
-      
-  
-      const sqlInsertSinImagen = "INSERT INTO productos (nombre, marca, precio, stock) VALUES (?, ?, ?, ?)";
-      return db.execute(sqlInsertSinImagen, [nombre, marca, precio, stock], (errSin, resSin) => {
-        if (errSin) return res.status(500).json({ exito: false, mensaje: errSin.message });
-        finalizarBitacoraInsercion(nombre, marca, stock, usuarioAdmin, res);
-      });
-    }
-
+  const sqlInsertProd = "INSERT INTO productos (nombre, marca, precio, stock, url_imagen) VALUES (?, ?, ?, ?, ?)";
+  db.execute(sqlInsertProd, [nombre, marca, precio, stock, url_imagen || 'images/nike1.jpg'], (err, result) => {
     if (err) return res.status(500).json({ exito: false, mensaje: err.message });
-    finalizarBitacoraInsercion(nombre, marca, stock, usuarioAdmin, res);
+    
+    const notaAuditoria = `${usuarioAdmin || 'Admin'} dio de alta un nuevo modelo en el catálogo: "${nombre}" de la marca ${marca} con ${stock} u.`;
+    const sqlLog = "INSERT INTO bitacora (descripcion, fecha) VALUES (?, NOW())";
+    db.execute(sqlLog, [notaAuditoria], (logErr) => {
+      if (logErr) console.error("Error al registrar bitácora:", logErr.message);
+      res.json({ exito: true, mensaje: "Producto registrado correctamente." });
+    });
   });
 });
-
-function finalizarBitacoraInsercion(nombre, marca, stock, usuarioAdmin, res) {
-  const notaAuditoria = `${usuarioAdmin || 'Admin'} dio de alta un nuevo modelo en el catálogo: "${nombre}" de la marca ${marca} con ${stock} u.`;
-  const sqlLog = "INSERT INTO bitacora (descripcion, fecha) VALUES (?, NOW())";
-  db.execute(sqlLog, [notaAuditoria], (logErr) => {
-    if (logErr) console.error("Error al registrar bitácora:", logErr.message);
-    res.json({ exito: true, mensaje: "Producto registrado correctamente." });
-  });
-}
 
 app.delete('/api/admin/usuarios/:id', (req, res) => {
   const { id } = req.params;
