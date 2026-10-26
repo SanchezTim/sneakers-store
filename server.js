@@ -111,7 +111,7 @@ app.post('/api/register', (req, res) => {
   });
 });
 // ==========================================================================
-// RUTA PÚBLICA: DETECTA EL MODELO Y MARCA PARA ASIGNAR IMÁGENES CORRECTAS
+// RUTA PÚBLICA CORREGIDA: COINCIDENCIA CON EXTENSIONES .JPG REALES
 // ==========================================================================
 app.get('/api/productos', (req, res) => {
   const query = 'SELECT id, nombre, marca, precio, stock FROM productos ORDER BY id DESC';
@@ -119,38 +119,40 @@ app.get('/api/productos', (req, res) => {
     if (err) return res.status(500).json({ exito: false, mensaje: err.message });
     
     const productosMapeados = results.map(p => {
-      // 1. Limpiamos y formateamos el nombre y la marca para compararlos sin errores
       let nombreLimpio = p.nombre ? String(p.nombre).toLowerCase().trim() : "";
       let marcaLimpia = p.marca ? String(p.marca).toLowerCase().trim() : "";
       
-      // Imagen de respaldo por defecto si nada coincide
+      // Imagen base por defecto si nada coincide
       let rutaImagen = "images/nike1.jpg"; 
 
-      // 2. REGLAS ESPECÍFICAS POR MODELO (Basado en tus archivos reales)
-      if (nombreLimpio.includes("pulse")) {
-        rutaImagen = "images/nike_pulse.png";
+      // VALIDACIÓN QUIRÚRGICA USANDO TUS ARCHIVOS .JPG DE TU CARPETA
+      if (nombreLimpio === "puma") {
+        rutaImagen = "images/puma.jpg"; // Si el modelo se llama textualmente "puma"
+      } else if (nombreLimpio.includes("pulse")) {
+        rutaImagen = "images/nike_pulse.jpg";
       } else if (nombreLimpio.includes("revolution")) {
-        rutaImagen = "images/nike_revolution.png";
+        rutaImagen = "images/nike_revolution.jpg";
       } else if (nombreLimpio.includes("air max")) {
-        rutaImagen = "images/Nike air max.png";
+        rutaImagen = "images/Nike air max.jpg";
       } else if (nombreLimpio.includes("flex black") || nombreLimpio.includes("flex")) {
-        rutaImagen = "images/puma_flex.png";
-      } else if (nombreLimpio.includes("caracal") || nombreLimpio.includes("puma")) {
-        rutaImagen = "images/puma.png";
+        rutaImagen = "images/puma_flex.jpg";
+      } else if (nombreLimpio.includes("caracal")) {
+        rutaImagen = "images/puma.jpg";
       } else if (nombreLimpio.includes("street flex") || marcaLimpia.includes("adidas")) {
-        rutaImagen = "images/adidas1.png";
+        rutaImagen = "images/adidas1.jpg";
       } else if (nombreLimpio.includes("street one") || marcaLimpia.includes("jordan")) {
-        rutaImagen = "images/jordan_one.png";
+        rutaImagen = "images/jordan_one.jpg";
       } else if (nombreLimpio.includes("court classic")) {
         rutaImagen = "images/nike2.jpg";
+      } else if (marcaLimpia.includes("puma")) {
+        rutaImagen = "images/puma.jpg";
       }
 
-      // 3. Estructura final para tu tienda.js
       return {
         id: p.id,
         nombre: p.nombre || "Modelo Exclusivo",
         precio: p.precio ? parseFloat(p.precio) : 0.00,
-        imagen: rutaImagen, // <-- Aquí viaja la imagen correspondiente sin repetirse
+        imagen: rutaImagen, // Envía la ruta con la extensión .jpg correcta
         categoria: "Lifestyle",
         descripcion: `Modelo de la marca ${p.marca || 'Sneakers'}. Stock en bodega: ${p.stock || 0} u.`,
         etiqueta: (p.stock && p.stock <= 3) ? "¡ÚLTIMOS PARES!" : "SNEAKERS"
