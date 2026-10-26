@@ -448,6 +448,14 @@ document.addEventListener("DOMContentLoaded", () => {
       }, 100);
     }
   });
+  
+  document.addEventListener("mousemove", (e) => {
+    // Solo se mueve si la configuración de lectura está activa y la barra existe
+    if (config.reading && readingGuide) {
+      // Sigue la coordenada Y del cursor en la pantalla
+      readingGuide.style.top = `${e.clientY}px`;
+    }
+  });
 
   aplicarConfiguracion();
 });
