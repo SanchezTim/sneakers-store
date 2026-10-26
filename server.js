@@ -257,28 +257,29 @@ app.put('/api/admin/usuarios/rol', (req, res) => {
     res.json({ exito: true, mensaje: 'Rango de cuenta actualizado correctamente.' });
   });
 });
-// ==========================================================================
-// ENDPOINT DE MANTENIMIENTO: FORZAR ID DIEZ DESDE CUALQUIER NÚMERO ALTO
-// ==========================================================================
+
 app.get('/api/admin/corregir-id-diez', (req, res) => {
-  // Captura cualquier id generado por encima de los 9 básicos (como el 17, 18 o 19) y lo acomoda en el hueco del 10
-  const sqlUpdateId = "UPDATE productos SET id = 10 WHERE id >= 11";
-  
-  db.query(sqlUpdateId, (err, result) => {
-    if (err) {
-      console.error("❌ Error en MySQL reajuste:", err.message);
-      return res.status(500).json({ exito: false, mensaje: err.message });
-    }
+  // 1. Eliminamos cualquier rastro o intento fallido previo que use el ID 10
+  db.query("DELETE FROM productos WHERE id = 10", (delErr) => {
+    if (delErr) console.error("Aviso al limpiar ID 10:", delErr.message);
+
+    // 2. Ahora sí, movemos de forma segura tu producto ID #20 (o cualquier número alto nuevo) al ID 10
+    const sqlUpdateId = "UPDATE productos SET id = 10 WHERE id >= 11";
     
-    // Dejamos el autoincrementable listo para cuando decidas meter el calzado número #11
-    db.query("ALTER TABLE productos AUTO_INCREMENT = 11", (alterErr) => {
-      if (alterErr) console.error("Aviso puntero:", alterErr.message);
-      res.json({ exito: true, mensaje: "¡Alineación completada! El producto ahora ocupa el ID #10 real." });
+    db.query(sqlUpdateId, (err, result) => {
+      if (err) {
+        console.error("❌ Error en MySQL reajuste:", err.message);
+        return res.status(500).json({ exito: false, mensaje: err.message });
+      }
+      
+      // 3. Reajustamos el puntero para que el modelo número 11 sea el siguiente en la secuencia
+      db.query("ALTER TABLE productos AUTO_INCREMENT = 11", (alterErr) => {
+        if (alterErr) console.error("Aviso puntero:", alterErr.message);
+        res.json({ exito: true, mensaje: "¡Alineación completada! Tu calzado ahora ocupa el ID #10 real en Clever Cloud." });
+      });
     });
   });
 });
-
-
 
 // 🌟 (PUT):
 app.put('/api/admin/productos/:id', (req, res) => {
