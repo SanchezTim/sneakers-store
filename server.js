@@ -259,19 +259,39 @@ app.put('/api/admin/usuarios/rol', (req, res) => {
   });
 });
 
-// // 🌟 RUTA UNIFICADA (PUT): MODIFICA UN CALZADO COMPLETO CON TOLERANCIA A ERRORES
+// ==========================================================================
+// ENDPOINT DE MANTENIMIENTO: REORGANIZAR CONTADOR DE IDS EN PRODUCCIÓN
+// ==========================================================================
+app.get('/api/admin/reajustar-contador-ids', (req, res) => {
+  const sqlReset = "ALTER TABLE productos AUTO_INCREMENT = 1";
+  
+  db.query(sqlReset, (err, result) => {
+    if (err) {
+      console.error("❌ Error al reajustar contador:", err.message);
+      return res.status(500).json({ exito: false, mensaje: err.message });
+    }
+    console.log("✅ Contador AUTO_INCREMENT optimizado en Clever Cloud.");
+    res.json({ 
+      exito: true, 
+      mensaje: "Contador reajustado con éxito. Los próximos productos tomarán el número consecutivo exacto." 
+    });
+  });
+});
+
+
+// 🌟 (PUT):
 app.put('/api/admin/productos/:id', (req, res) => {
   const { id } = req.params;
   const { nombre, marca, precio, stock, imagen, usuarioAdmin } = req.body;
 
-  // Intento 1: Intentamos actualizar incluyendo la columna 'imagen'
+  
   const queryConImagen = 'UPDATE productos SET nombre = ?, marca = ?, precio = ?, stock = ?, imagen = ? WHERE id = ?';
   
   db.execute(queryConImagen, [nombre, marca, precio, stock, imagen, id], (err, result) => {
     if (err && (err.message.includes('Unknown column') || err.code === 'ER_BAD_FIELD_ERROR')) {
       console.warn("⚠️ Clever Cloud no tiene la columna 'imagen'. Ejecutando actualización de respaldo...");
       
-      // Intento 2: Si MySQL dice que la columna no existe, actualizamos solo los campos seguros para que no falle la edición
+      
       const querySinImagen = 'UPDATE productos SET nombre = ?, marca = ?, precio = ?, stock = ? WHERE id = ?';
       return db.execute(querySinImagen, [nombre, marca, precio, stock, id], (errSin, resSin) => {
         if (errSin) return res.status(500).json({ exito: false, mensaje: errSin.message });
@@ -294,21 +314,21 @@ function finalizarBitacoraModificacion(id, nombre, stock, precio, usuarioAdmin, 
   });
 }
 
-// 🌟 RUTA UNIFICADA (POST): CREA UN CALZADO DESDE CERO CON TOLERANCIA A ERRORES
+// 🌟  (POST):
 app.post('/api/admin/productos', (req, res) => {
   const { nombre, marca, precio, stock, imagen, usuarioAdmin } = req.body;
   if (!nombre || !marca || precio === undefined || stock === undefined) {
     return res.status(400).json({ exito: false, mensaje: "Campos incompletos." });
   }
 
-  // Intento 1: Insertar con la columna imagen normal
+ 
   const sqlInsertProd = "INSERT INTO productos (nombre, marca, precio, stock, imagen) VALUES (?, ?, ?, ?, ?)";
   db.execute(sqlInsertProd, [nombre, marca, precio, stock, imagen || 'images/nike1.jpg'], (err, result) => {
     
     if (err && (err.message.includes('Unknown column') || err.code === 'ER_BAD_FIELD_ERROR')) {
       console.warn("⚠️ Clever Cloud no tiene la columna 'imagen'. Registrando producto sin columna imagen...");
       
-      // Intento 2: Respuesta tolerante si la base de datos de Clever Cloud rechaza la imagen
+  
       const sqlInsertSinImagen = "INSERT INTO productos (nombre, marca, precio, stock) VALUES (?, ?, ?, ?)";
       return db.execute(sqlInsertSinImagen, [nombre, marca, precio, stock], (errSin, resSin) => {
         if (errSin) return res.status(500).json({ exito: false, mensaje: errSin.message });

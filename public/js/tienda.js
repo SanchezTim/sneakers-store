@@ -72,9 +72,18 @@ function mostrarProductos() {
   if (!contenedor) return;
   const items = filtrarProductos();
   contenedor.innerHTML = items.length ? items.map(crearTarjeta).join("") : `<div class="empty-state">No se encontraron modelos.</div>`;
+  
+  // Contador lateral que ya tenías
   const cuenta = document.getElementById("resultCount");
   if (cuenta) cuenta.textContent = `${items.length} modelos`;
+
+  // NUEVO: Sincroniza dinámicamente el título principal de la tienda
+  const tituloPrincipal = document.getElementById("titulo-catalogo-tienda");
+  if (tituloPrincipal) {
+    tituloPrincipal.textContent = `Nuestro Catálogo (${items.length} modelos)`;
+  }
 }
+
 
 function buscar(texto) { terminoBusqueda = texto.trim(); mostrarProductos(); }
 function ordenarProductos(valor) { ordenarPor = valor; mostrarProductos(); }
