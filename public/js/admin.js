@@ -43,21 +43,20 @@ window.cambiarPestañaAdmin = function(identificadorPane) {
 // 3. Función Coordinadora: Sincroniza datos con la base de datos real
 window.cargarDashboardCompleto = function() {
   console.log("🔄 Sincronizando datos con el panel de administración...");
-  
+
+    // ==========================================================================
+  // TABLA FÍSICA DE INVENTARIO CORREGIDA CON SELECTOR POR ORDEN DE APARICIÓN
+  // ==========================================================================
   fetch(`${URL_API_LOCAL}/admin/productos`)
     .then(res => res.json())
     .then(res => {
-      // Intentamos capturar el ID de la tabla dinámica o el de inventario de respaldo
-      let tbody = document.getElementById("tabla-admin-productos") || document.getElementById("tabla-admin-inventario");
-      
-      if (!tbody) {
-        // Si aún no lo encuentra, busca el cuerpo de la primera tabla del panel
-        const primeraTabla = document.querySelector("#pane-inventario table tbody") || document.querySelector("table tbody");
-        if (primeraTabla) tbody = primeraTabla;
-      }
+      // Forzamos a buscar de manera ultra-precisa la primera tabla del documento (Inventario)
+      // para evitar que se confunda con la tabla de usuarios de abajo.
+      const todasLasTablas = document.querySelectorAll("table tbody");
+      let tbody = todasLasTablas[0]; // La primera tabla siempre es el inventario de tenis
 
       if (!tbody) {
-        console.error("❌ Error Crítico: No se encontró ningún contenedor <tbody> en el HTML para renderizar los tenis.");
+        console.error("❌ Error Crítico: No se encontró la tabla de inventario en el HTML.");
         return;
       }
       
@@ -127,7 +126,8 @@ window.cargarDashboardCompleto = function() {
   fetch(`${URL_API_LOCAL}/admin/usuarios`)
     .then(res => res.json())
     .then(res => {
-      const tbodyUsuarios = document.getElementById("tabla-admin-usuarios");
+      const todasLasTablas = document.querySelectorAll("table tbody");
+      let tbodyUsuarios = todasLasTablas[1];
       if (!tbodyUsuarios) return;
       tbodyUsuarios.innerHTML = "";
 
