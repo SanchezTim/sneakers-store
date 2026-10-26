@@ -276,6 +276,21 @@ app.delete('/api/admin/usuarios/:id', (req, res) => {
   });
 });
 
+// ==========================================================================
+// RUTA ADMINISTRATIVA: ELIMINA UN PRODUCTO FÍSICAMENTE DE MYSQL
+// ==========================================================================
+app.delete('/api/admin/productos/:id', (req, res) => {
+  const { id } = req.params;
+  const queryDelete = 'DELETE FROM productos WHERE id = ?';
+  
+  db.execute(queryDelete, [id], (err, result) => {
+    if (err) return res.status(500).json({ exito: false, mensaje: err.message });
+    
+    // Si la fila se eliminó con éxito de la base de datos remota
+    res.json({ exito: true, mensaje: "Producto eliminado correctamente de MySQL." });
+  });
+});
+
 app.use((req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
@@ -283,3 +298,4 @@ app.use((req, res) => {
 app.listen(PORT, () => {
   console.log(`🎯 Servidor corriendo en el puerto dinámico ${PORT}`);
 });
+

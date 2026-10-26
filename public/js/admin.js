@@ -156,18 +156,24 @@ window.cargarDashboardCompleto = function() {
             ? 'background:#fff2e9; color:var(--orange); font-weight:800; padding:2px 8px; border-radius:12px; font-size:11px;' 
             : 'background:#f0efea; color:var(--muted); font-weight:600; padding:2px 8px; border-radius:12px; font-size:11px;';
           
-          tbodyUsuarios.innerHTML += `
+          tbody.innerHTML += `
             <tr style="border-bottom: 1px solid var(--line);">
-              <td style="padding:12px 8px; color:var(--muted);">#${user.id}</td>
-              <td style="padding:12px 8px; font-weight:700; color:var(--ink);">${String(user.nombre)}</td>
-              <td style="padding:12px 8px; font-weight:500;">${String(user.email)}</td>
-              <td style="padding:12px 8px;"><span style="${rolBadge}">${String(user.rol).toUpperCase()}</span></td>
-              <td style="padding:12px 8px; text-align:center; display:flex; justify-content:center; gap:8px;">
-                <button onclick="abrirModalRol(${user.id}, '${String(user.rol)}', '${String(user.nombre).replace(/'/g, "\\'")}')" class="btn-table-action edit" title="Cambiar Privilegios de Cuenta">👤</button>
-                <button onclick="eliminarUsuarioSistema(${user.id}, '${String(user.nombre).replace(/'/g, "\\'")}')" class="btn-table-action delete" title="Eliminar permanentemente de los registros" style="color:#d93838; background:none; border:none; cursor:pointer; font-size:16px;">🗑️</button>
-              </td>
-            </tr>
-          `;
+            <td style="padding:12px 8px;">#${tenis.id}</td>
+            <td style="padding:12px 8px; font-weight:600;">${String(tenis.nombre)}</td>
+            <td style="padding:12px 8px;">${String(tenis.marca || 'Sneakers')}</td>
+            <td style="padding:12px 8px;">$${precioBase.toLocaleString('es-MX')}</td>
+            <td style="padding:12px 8px;"><span style="${alertaStyle}">${tenis.stock} u.</span></td>
+            <td style="padding:12px 8px; text-align:center;">
+              <div style="display: flex; gap: 6px; justify-content: center;">
+                <!-- BOTÓN EDITAR: Llama a tu función original abrirModalStock -->
+                <button onclick="window.abrirModalStock(${tenis.id}, ${tenis.stock}, '${nombreEscapado}', ${precioBase})" style="background-color: #2196F3; color: white; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 0.85rem;" title="Editar Existencias">✏️</button>
+                
+                <!-- BOTÓN ELIMINAR: Llama a la función eliminadora pasando el ID correcto -->
+                <button onclick="window.ejecutarEliminarProducto(${tenis.id}, '${nombreEscapado}')" style="background-color: #f44336; color: white; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 0.85rem;" title="Eliminar Producto">🗑️</button>
+              </div>
+            </td>
+          </tr>
+        `;
         });
       }
     })
