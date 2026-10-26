@@ -188,11 +188,25 @@ app.get('/api/admin/stats', (req, res) => {
 });
 
 app.get('/api/admin/productos', (req, res) => {
-  // Solicitamos correctamente la columna 'imagen' en el select administrativo
-  const query = 'SELECT id, nombre, marca, precio, stock, imagen FROM productos ORDER BY id DESC';
+  // 1. Usamos SELECT * para traer todas las columnas (incluyendo NOMBRE, precio, stock, etc.)
+  // Esto evita que falle si la columna 'imagen' no está lista en la nube.
+  const query = 'SELECT * FROM productos ORDER BY id DESC';
+  
   db.execute(query, [], (err, results) => {
     if (err) return res.status(500).json({ exito: false, mensaje: err.message });
-    res.json({ exito: true, productos: results });
+    
+    // 2. Mapeamos de forma estricta asegurando que todas las propiedades que necesita tu admin.js existan
+    const productosNormalizados = results.map(p => ({
+      id: p.id,
+      nombre: p.nombre, // <-- Aquí viene el nombre comercial del calzado
+      marca: p.marca || 'Sneakers',
+      precio: p.precio ? parseFloat(p.precio) : 0.00,
+      stock: p.stock !== undefined ? p.stock : 0,
+      imagen: p.imagen || 'images/nike1.jpg' // <-- Si la columna no existe en MySQL, le pone este respaldo para que no truene el frontend
+    }));
+
+    // 3. Enviamos la respuesta estructurada tal como la espera tu admin.js en el frontend
+    res.json({ exito: true, productos: productosNormalizados });
   });
 });
 
