@@ -190,13 +190,14 @@ window.procesarGuardarProducto = function() {
   const adminName = sesion ? sesion.nombre : "Administrador";
 
   const payload = {
-    nombre: document.getElementById("modNombre").value.trim(),
-    marca: document.getElementById("modMarca").value,
-    precio: parseFloat(document.getElementById("modPrecio").value),
-    stock: parseInt(document.getElementById("modStock").value, 10),
-    imagen: document.getElementById("modImagen").value.trim() || "images/nike1.jpg",
-    usuarioAdmin: adminName
-  };
+     nombre: document.getElementById("modNombre").value.trim(),
+     marca: document.getElementById("modMarca").value,
+     precio: parseFloat(document.getElementById("modPrecio").value),
+     stock: parseInt(document.getElementById("modStock").value, 10),
+     url_imagen: document.getElementById("modImagen").value.trim() || "images/nike1.jpg",
+     usuarioAdmin: adminName
+    };
+
 
   if (!payload.nombre || isNaN(payload.precio) || payload.precio <= 0 || isNaN(payload.stock) || payload.stock < 0) {
     return alert("❌ Por favor, llena todos los campos con valores numéricos y de texto lógicos.");
