@@ -111,6 +111,40 @@ app.post('/api/register', (req, res) => {
   });
 });
 
+// ==========================================================================
+// RUTA PÚBLICA EXCLUSIVA PARA EL CATÁLOGO DE LA TIENDA (SNEAKERS STORE)
+// ==========================================================================
+app.get('/api/productos', (req, res) => {
+  const query = 'SELECT id, nombre, marca, precio, stock FROM productos ORDER BY id DESC';
+  db.execute(query, [], (err, results) => {
+    if (err) return res.status(500).json({ exito: false, mensaje: err.message });
+    
+    // Mapeamos el resultado plano de MySQL al formato visual exacto que requiere tu tienda.js
+    const productosMapeados = results.map(p => {
+      let marcaLimpia = p.marca ? String(p.marca).toLowerCase().trim() : "";
+      let rutaImagen = "images/nike1.jpg"; // Respaldo por defecto
+
+      if (marcaLimpia.includes("adidas")) rutaImagen = "images/adidas1.jpg";
+      if (marcaLimpia.includes("jordan")) rutaImagen = "images/jordan_one.jpg";
+      if (marcaLimpia.includes("puma")) rutaImagen = "images/puma.jpg";
+
+      return {
+        id: p.id,
+        nombre: p.nombre || "Modelo Exclusivo",
+        precio: p.precio ? parseFloat(p.precio) : 0.00,
+        imagen: rutaImagen,
+        categoria: "Lifestyle",
+        descripcion: `Modelo de la marca ${p.marca || 'Sneakers'}. Stock en bodega: ${p.stock || 0} u.`,
+        etiqueta: (p.stock && p.stock <= 3) ? "¡ÚLTIMOS PARES!" : "SNEAKERS"
+      };
+    });
+    
+    // Enviamos el arreglo directo [] para que tienda.js lo lea perfectamente
+    res.json(productosMapeados);
+  });
+});
+
+
 app.get('/api/admin/stats', (req, res) => {
   const query = `SELECT COUNT(*) as total_modelos, SUM(stock) as stock_total, SUM(CASE WHEN stock <= 3 THEN 1 ELSE 0 END) as stock_bajo FROM productos`;
   db.execute(query, [], (err, results) => {
