@@ -23,7 +23,6 @@
       <nav class="sidebar-menu">
         <button class="menu-tab-btn active" onclick="cambiarPestañaAdmin('kpis')"><span class="btn-icon">📊</span> Resumen General</button>
         <button class="menu-tab-btn" onclick="cambiarPestañaAdmin('inventario')"><span class="btn-icon">👟</span> Control de Inventario</button>
-        <button class="menu-tab-btn" onclick="cambiarPestañaAdmin('nuevo-producto')"><span class="btn-icon">➕</span> Añadir Producto</button>
         <button class="menu-tab-btn" onclick="cambiarPestañaAdmin('usuarios')"><span class="btn-icon">👥</span> Gestión de Clientes</button>
       </nav>
 
@@ -84,7 +83,12 @@
         <!-- PESTAÑA: CONTROL DE INVENTARIO -->
         <section id="pane-inventario" class="dashboard-pane">
           <div class="admin-table-card">
-            <h3 class="pane-subheading">Catálogo de Calzado en Existencia</h3>
+          <div class="inventory-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding-bottom: 5px;">
+          <h3 class="pane-subheading" style="margin: 0;">Catálogo de Calzado en Existencia</h3>
+          <button id="btnAbrirCrearProducto" onclick="abrirModalCrear()" style="background-color: #ff5722; color: white; border: none; padding: 8px 14px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.9rem; display: flex; align-items: center; gap: 6px;">
+            ➕ Añadir Nuevo Producto
+          </button>
+        </div>
             <table class="admin-table">
               <thead>
                 <tr>
@@ -93,7 +97,7 @@
                   <th>Marca</th>
                   <th>Precio</th>
                   <th>Cantidad</th>
-                  <th style="text-align:center;">Gestionar</th>
+                  <th style="text-align:center;">Acciones</th>
                 </tr>
               </thead>
               <tbody id="tabla-admin-productos">

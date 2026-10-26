@@ -41,10 +41,7 @@ window.cambiarPestañaAdmin = function(identificadorPane) {
         titulo: 'Control de Inventario',
         subtitulo: 'Visualiza, edita existencias y gestiona los precios del catálogo base.'
       },
-      'nuevo-producto': {
-        titulo: 'Registrar Lanzamiento',
-        subtitulo: 'Inserta un nuevo par de tenis al catálogo general del negocio.'
-      },
+      
       'usuarios': {
         titulo: 'Gestión de Clientes',
         subtitulo: 'Controla las credenciales del sistema, asigna privilegios o da de baja cuentas.'
@@ -99,16 +96,21 @@ window.cargarDashboardCompleto = function() {
 
           tbody.innerHTML += `
             <tr style="border-bottom: 1px solid var(--line);">
-              <td style="padding:12px 8px;">#${tenis.id}</td>
-              <td style="padding:12px 8px; font-weight:600;">${String(tenis.nombre)}</td>
-              <td style="padding:12px 8px;">${String(tenis.marca || 'Sneakers')}</td>
-              <td style="padding:12px 8px;">$${precioBase.toLocaleString('es-MX')}</td>
-              <td style="padding:12px 8px;"><span style="${alertaStyle}">${tenis.stock} u.</span></td>
-              <td style="padding:12px 8px; text-align:center;">
-                <button onclick="abrirModalStock(${tenis.id}, ${tenis.stock}, '${nombreEscapado}', ${precioBase}, ${precioPromo})" class="btn-table-action edit" title="Modificar datos del producto">⚙️</button>
-              </td>
-            </tr>
-          `;
+            <td style="padding:12px 8px;">#${tenis.id}</td>
+            <td style="padding:12px 8px; font-weight:600;">${String(tenis.nombre)}</td>
+            <td style="padding:12px 8px;">${String(tenis.marca || 'Sneakers')}</td>
+            <td style="padding:12px 8px;">$${precioBase.toLocaleString('es-MX')}</td>
+            <td style="padding:12px 8px;"><span style="${alertaStyle}">${tenis.stock} u.</span></td>
+            <td style="padding:12px 8px; text-align:center;">
+              <div style="display: flex; gap: 6px; justify-content: center;">
+                <!-- Botón Editar (Lápiz Azul) -->
+                <button onclick="abrirModalEditar(${tenis.id}, '${nombreEscapado}', '${String(tenis.marca).replace(/'/g, "\\'")}', ${precioBase}, ${tenis.stock})" style="background-color: #2196F3; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">✏️</button>
+                <!-- Botón Eliminar (Basurero Rojo) -->
+                <button onclick="ejecutarEliminarProducto(${tenis.id}, '${nombreEscapado}')" style="background-color: #f44336; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">🗑️</button>
+              </div>
+            </td>
+          </tr>
+        `;
         });
       }
     })
@@ -302,3 +304,55 @@ window.procesarGuardarRol = function() {
 };
 
 window.cerrarSesionAdmin = function() { localStorage.removeItem("usuario"); window.location.href = "index.html"; };
+// ==========================================================================
+// CONTROLADORES DEL CRUD UNIFICADO (AL FINAL DEL ARCHIVO)
+// ==========================================================================
+window.abrirModalCrear = function() {
+  const modal = document.getElementById("modalModificar");
+  if (!modal) return;
+
+  const titulo = modal.querySelector("h3") || modal.querySelector(".modal-title");
+  if (titulo) titulo.innerText = "Registrar Nuevo Lanzamiento";
+
+  // Dejamos los campos vacíos indicando que es un nuevo registro
+  document.getElementById("modProductoId").value = ""; 
+  document.getElementById("modNombre").value = "";
+  document.getElementById("modMarca").value = "";
+  document.getElementById("modPrecio").value = "";
+  document.getElementById("modStock").value = "";
+
+  modal.style.display = "block";
+};
+
+window.abrirModalEditar = function(id, nombre, marca, precio, stock) {
+  const modal = document.getElementById("modalModificar");
+  if (!modal) return;
+
+  const titulo = modal.querySelector("h3") || modal.querySelector(".modal-title");
+  if (titulo) titulo.innerText = `Modificar Producto: ${nombre}`;
+
+  // Cargamos los datos para editar el calzado existente
+  document.getElementById("modProductoId").value = id;
+  document.getElementById("modNombre").value = nombre;
+  document.getElementById("modMarca").value = marca;
+  document.getElementById("modPrecio").value = precio;
+  document.getElementById("modStock").value = stock;
+
+  modal.style.display = "block";
+};
+
+window.ejecutarEliminarProducto = function(id, nombre) {
+  if (confirm(`¿Estás seguro de que deseas eliminar permanentemente el modelo "${nombre}"?`)) {
+    fetch(`${URL_API_LOCAL}/admin/productos/${id}`, { method: 'DELETE' })
+      .then(res => res.json())
+      .then(data => {
+        if (data.exito) {
+          alert("Producto eliminado del sistema.");
+          window.cargarDashboardCompleto(); // Recarga la tabla y tus contadores dinámicamente
+        } else {
+          alert(`Error: ${data.mensaje}`);
+        }
+      })
+      .catch(err => console.error("❌ Error en DELETE:", err));
+  }
+};
