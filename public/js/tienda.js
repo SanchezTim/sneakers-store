@@ -1,6 +1,6 @@
 "use strict";
 
-const API_URL = "/api";
+const API_URL = "https://cleverapps.io";
 
 const PRODUCTOS_INICIALES = [
   { id: 3, nombre: "Nike Air Max Pulse", precio: 2500, imagen: "images/Nike air max.jpg", categoria: "Running", descripcion: "Estilo retro icónico con el soporte del mañana.", etiqueta: "NUEVO" },
@@ -344,15 +344,13 @@ function enviarMensajeManual() {
 
 Object.assign(window, { responderChatbot, enviarMensajeManual, cambiarVista, buscar, ordenarProductos, agregar, eliminarDelCarrito, procesarLoginForm, procesarRegistroForm, procesarPago, procesarPagoFinal, alternarChatbot, ejecutarCerrarSesionCliente, mostrarVistaMiCuenta, procesarActualizarContrasena });
 function descargarCatalogoServidor() {
-  // Cambiamos a la ruta raíz absoluta '/' para saltar errores de subdirectorios
-  fetch('/api/productos')
+  fetch('https://cleverapps.io')
     .then(res => res.json())
     .then(data => {
       if (!data || data.length === 0) {
         console.warn("⚠️ MySQL regresó 0 productos. Cargando respaldo estático...");
         productos = PRODUCTOS_INICIALES;
       } else {
-        // Al conectar correctamente a Clever Cloud, productos tendrá tus 10 modelos reales
         productos = data;
       }
       mostrarProductos(); 
