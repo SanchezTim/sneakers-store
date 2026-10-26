@@ -335,15 +335,23 @@ function enviarMensajeManual() {
 
 Object.assign(window, { responderChatbot, enviarMensajeManual, cambiarVista, buscar, ordenarProductos, agregar, eliminarDelCarrito, procesarLoginForm, procesarRegistroForm, procesarPago, procesarPagoFinal, alternarChatbot, ejecutarCerrarSesionCliente, mostrarVistaMiCuenta, procesarActualizarContrasena });
 function descargarCatalogoServidor() {
-  fetch('/api/productos')
+  fetch(`${API_URL}/productos`)
     .then(res => res.json())
     .then(data => {
-      productos = data;
+      if (!data || data.length === 0) {
+        console.warn("⚠️ MySQL regresó 0 productos. Cargando respaldo estático...");
+        productos = PRODUCTOS_INICIALES;
+      } else {
+        productos = data;
+      }
       mostrarProductos(); 
     })
-    .catch(err => console.error("Error al sincronizar el catálogo público:", err));
+    .catch(err => {
+      console.error("❌ Error de red, cargando respaldo estático:", err);
+      productos = PRODUCTOS_INICIALES;
+      mostrarProductos();
+    });
 }
-
 window.cerrarMenuMovil = (vista) => {
   const nav = document.getElementById("mainNav"), toggle = document.getElementById("menuToggleBtn");
   if (nav) nav.classList.remove("open"); if (toggle) toggle.textContent = "☰"; cambiarVista(vista);
