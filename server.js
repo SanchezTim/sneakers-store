@@ -169,12 +169,15 @@ app.get('/api/admin/stats', (req, res) => {
 
 app.get('/api/admin/productos', (req, res) => {
   const query = 'SELECT id, nombre, marca, precio, stock, url_imagen, categoria, descripcion FROM productos ORDER BY id DESC';
-  db.execute(query, [], (err, results) => {
+  
+  // 🛑 CORRECCIÓN CRÍTICA: Cambiado db.execute por db.query
+  db.query(query, (err, results) => {
     if (err) {
+      console.error("❌ Error interno en la consulta de inventario:", err.message);
       return res.status(500).json({ exito: false, mensaje: err.message });
     }
     
-    // Aseguramos de que results sea un arreglo válido antes de usar map
+    // Aseguramos que results sea un arreglo válido antes de usar .map()
     const listaProductos = Array.isArray(results) ? results : [];
     
     const productosNormalizados = listaProductos.map(p => ({
@@ -191,6 +194,7 @@ app.get('/api/admin/productos', (req, res) => {
     res.json({ exito: true, productos: productosNormalizados });
   });
 });
+
 
 app.get('/api/admin/reparar-base-datos', (req, res) => {
   res.json({ exito: true, mensaje: "Sincronización exitosa. Estructura alineada a url_imagen." });
