@@ -419,16 +419,21 @@
 }
 .acc-floating-trigger:hover { transform: scale(1.1); }
 
+/* ========================================================================== */
+/* ANCLAJE ABSOLUTO E INMUTABLE DEL PANEL DE ACCESIBILIDAD                    */
+/* ========================================================================== */
 .acc-window {
   position: fixed !important;
   bottom: 160px !important;
   right: 24px !important;
+  left: auto !important;
+  top: auto !important;
   width: 340px !important;
   background: white !important;
   border-radius: 16px !important;
   border: 1px solid #e9e7e1 !important;
   box-shadow: 0 12px 40px rgba(0,0,0,0.15) !important;
-  z-index: 200000 !important; 
+  z-index: 200005 !important; 
   overflow: hidden !important;
   font-family: sans-serif !important;
   color: #20201e !important;
@@ -452,7 +457,7 @@
 .acc-option-stack select { padding: 6px; border-radius: 6px; border: 1px solid #ccc; font-size: 12px; }
 .acc-btn-group { display: flex; gap: 6px; }
 
-/* CORRECCIÓN: Botones de tamaño admiten clics explícitos en computadoras y móviles */
+/* Botones de tamaño admiten clics explícitos en computadoras y móviles */
 .acc-btn, #btn-font-100, #btn-font-150, #btn-font-200 { 
   flex: 1; 
   padding: 6px; 
@@ -476,7 +481,7 @@ body[data-acc-dark="true"] .cart-sidebar-summary { background: #1e1e1e !importan
 body[data-acc-dark="true"] h1, body[data-acc-dark="true"] h2, body[data-acc-dark="true"] h3, body[data-acc-dark="true"] td, body[data-acc-dark="true"] strong { color: #ffffff !important; }
 body[data-acc-dark="true"] .hero { background: #1a1a18 !important; }
 
-/* CORRECCIÓN GLOBAL: Forzar escalado tipográfico proporcional de elementos hijos en Laptop y Computadoras */
+/* Forzar escalado tipográfico proporcional de elementos hijos en Laptop y Computadoras */
 body[data-acc-font="100"] { font-size: 15px !important; }
 body[data-acc-font="150"] { font-size: 21px !important; }
 body[data-acc-font="200"] { font-size: 27px !important; }
@@ -486,11 +491,6 @@ body[data-acc-font="200"] h1, body[data-acc-font="200"] h2, body[data-acc-font="
 
 body[data-acc-contrast="true"] { background: #000000 !important; color: #ffff00 !important; }
 body[data-acc-contrast="true"] a, body[data-acc-contrast="true"] button { background: #ffff00 !important; color: #000000 !important; border: 2px solid #ffffff !important; font-weight: 900 !important; }
-
-body[data-acc-mises="protanopia"]    { filter: url('#protanopia-filter') !important; }
-body[data-acc-mises="deuteranopia"]  { filter: url('#deuteranopia-filter') !important; }
-body[data-acc-mises="tritanopia"]    { filter: url('#tritanopia-filter') !important; }
-body[data-acc-mises="achromatopsia"] { filter: grayscale(100%) !important; }
 
 body[data-acc-cursor="true"], 
 body[data-acc-cursor="true"] * { 
@@ -515,16 +515,13 @@ body[data-acc-cursor="true"] a * {
     text-align: center !important;
     gap: 32px !important;
   }
-
   .hero-copy {
     flex: 1 1 100% !important;
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
   }
-
   .hero p { margin-left: auto !important; margin-right: auto !important; }
-
   .hero-image {
     flex: 1 1 100% !important;
     width: 100% !important;
@@ -534,7 +531,6 @@ body[data-acc-cursor="true"] a * {
     justify-content: center !important;
     align-items: center !important;
   }
-
   .hero-shoe-render {
     position: relative !important;
     right: 0 !important;
@@ -544,7 +540,6 @@ body[data-acc-cursor="true"] a * {
     height: 280px !important;
     margin-bottom: 20px !important;
   }
-
   .hero-featured-card {
     position: relative !important;
     left: 0 !important;
@@ -555,7 +550,6 @@ body[data-acc-cursor="true"] a * {
     margin: 0 auto !important;
     box-sizing: border-box !important;
   }
-
   .payment-layout-wrapper {
     display: flex !important;
     flex-direction: column !important;
@@ -564,7 +558,6 @@ body[data-acc-cursor="true"] a * {
     box-sizing: border-box !important;
     gap: 24px !important;
   }
-
   .payment-form-card, .invoice-summary-card {
     width: 100% !important;
     max-width: calc(100% - 8px) !important;
@@ -572,14 +565,12 @@ body[data-acc-cursor="true"] a * {
     box-sizing: border-box !important;
     gap: 24px !important;
   }
-
   .checkout-container, .cart-container-layout {
     display: flex !important;
     flex-direction: column !important;
     gap: 20px !important;
     width: 100% !important;
   }
-  
   html body #acc-toggle-btn,
   html body .acc-floating-trigger {
     left: 16px !important;
@@ -588,84 +579,16 @@ body[data-acc-cursor="true"] a * {
     position: fixed !important;
     z-index: 100005 !important;
   }
-
-  html body #acc-menu-window, 
-  html body .acc-window {
-    left: 16px !important;
-    right: auto !important;
-    bottom: 85px !important;
-    width: calc(100vw - 32px) !important;
-    max-width: 320px !important;
-    position: fixed !important;
-    z-index: 100006 !important;
-  }
-
-  html body #chatbotTriggerBtn,
-  html body .chatbot-toggle-trigger {
-    right: 16px !important;
-    left: auto !important;
-    bottom: 16px !important;
-    position: fixed !important;
-    z-index: 100003 !important;
-  }
-
-  html body #chatbotWindow,
-  html body .chatbot-window {
-    right: 16px !important;
-    left: auto !important;
-    bottom: 85px !important;
-    width: calc(100vw - 32px) !important;
-    max-width: 340px !important;
-    height: 440px !important;
-    position: fixed !important;
-    z-index: 100004 !important;
-    background: #fff !important;
-    border-radius: 12px !important;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.15) !important;
-    overflow: hidden !important;
-  }
-
-  #resumenCarrito, .cart-sidebar-summary {
-    display: flex !important;
-    flex-direction: column !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    position: static !important;
-    margin: 20px auto 120px auto !important;
-    padding: 16px !important;
-    box-sizing: border-box !important;
-    gap: 12px !important;
-  }
-
-  .summary-row {
-    display: flex !important;
-    justify-content: space-between !important;
-    width: 100% !important;
-    flex-wrap: wrap !important;
-    gap: 8px;
-  }
-
-  .btn-checkout {
-    display: block !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    margin-top: 16px !important;
-    position: relative !important;
-    z-index: 99999 !important;
-  }
-}
-/* AJUSTE OPCIONAL DE ESPACIADO EN MODOS DE ACCESIBILIDAD MÁXIMA */
-body[data-acc-font="150"] .hero-image, 
-body[data-acc-font="200"] .hero-image {
-    height: auto !important;          /* Permite que el contenedor crezca con el texto */
-    min-height: 480px !important;    /* Le da un margen extra para que no choque */
-}
-/* ========================================================================== */
-/* CORRECCIÓN INTEGRAL: POSICIONAMIENTO COMPATIBLE DE ACCESIBILIDAD            */
+ /* ========================================================================== */
+/* ANCLAJE INMUTABLE DE LA VENTANA DE ACCESIBILIDAD                           */
 /* ========================================================================== */
 
-/* Mantiene el panel fijo en su lugar original sin bloquear que JS lo oculte */
-html body #acc-menu-window.acc-window {
+/* Forzamos que la ventana se mantenga fija en su esquina sin importar las clases del body */
+html body #acc-menu-window,
+html body .acc-window,
+body[data-acc-mises="grises"] #acc-menu-window,
+body[data-acc-dark="true"] #acc-menu-window,
+body[data-acc-contrast="true"] #acc-menu-window {
     position: fixed !important;
     bottom: 160px !important;
     right: 24px !important;
@@ -680,7 +603,13 @@ html body #acc-menu-window.acc-window {
     overflow: hidden !important;
 }
 
-/* EFECTO DE BLANCO Y NEGRO DIRECTO PARA ACCESIBILIDAD */
-body[data-acc-mises="grises"] {
+/* EFECTO DE BLANCO Y NEGRO GLOBAL EXCLUSIVO PARA LOS ELEMENTOS DE LA TIENDA */
+/* Al aplicar el filtro a las secciones y no al body completo, el menú no se rompe ni se mueve */
+body[data-acc-mises="grises"] .site-header,
+body[data-acc-mises="grises"] .hero,
+body[data-acc-mises="grises"] .product-grid,
+body[data-acc-mises="grises"] main,
+body[data-acc-mises="grises"] footer {
     filter: grayscale(100%) !important;
+}
 }
