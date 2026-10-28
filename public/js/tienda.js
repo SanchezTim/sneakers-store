@@ -12,7 +12,7 @@ const PRODUCTOS_INICIALES = [
   { id: 7, nombre: "Nike Court Classic", precio: 1800, imagen: "images/nike2.jpg", categoria: "Training", descripcion: "Diseño clásico para la cancha y la calle.", etiqueta: "Clásico" },
   { id: 8, nombre: "Puma Caracal White", precio: 2200, imagen: "images/puma.jpg", categoria: "Lifestyle", descripcion: "Limpio, atemporal y sumamente versátil.", etiqueta: "Favorito" },
   { id: 9, nombre: "Puma Flex Black", precio: 2150, imagen: "images/puma_flex.jpg", categoria: "Lifestyle", descripcion: "Contraste audaz para un look urbano unique.", etiqueta: "NUEVO" },
-  { id: 10, nombre: "Adidas Jabbar DDMLM", precio: 2800, imagen: "images/banner_temporada.jpg", categoria: "Lifestyle", descripcion: "Edición especial que rinde homenaje a la tradición del Día de Muertos.", etiqueta: "NUEVO" }
+  { id: 10, nombre: "Adidas Jabbar DDMLM", precio: 2800, precio_oferta: 2400, imagen: "images/banner_temporada.jpg", categoria: "Lifestyle", descripcion: "Edición especial que rinde homenaje a la tradición del Día de Muertos.", etiqueta: "NUEVO" }
 ];
 
 const leerJSON = (clave, alternativa) => {
@@ -33,26 +33,43 @@ let ordenarPor = "featured";
 
 const escapar = valor => String(valor ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "'" })[c]);
 const precioMXN = valor => Number(valor || 0).toLocaleString("es-MX");
-
 function cambiarVista(vista) {
   document.querySelectorAll(".view").forEach(seccion => { seccion.hidden = seccion.id !== vista; });
   if (vista === "productos") mostrarProductos();
   if (vista === "carrito") verCarrito();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
+
 function crearTarjeta(p) {
+  const precioOriginal = Number(p.precio || 0);
+  const precioDescuento = Number(p.precio_oferta || 0);
+  
+  // Condición lógica analítica: Existe una oferta si es mayor a cero y menor al precio base
+  const tieneDescuento = precioDescuento > 0 && precioDescuento < precioOriginal;
+  
+  let contenedorPrecioHTML = `<span class="price">$${precioMXN(precioOriginal)} <small>MXN</small></span>`;
+  let etiquetaOfertaHTML = escapar(p.etiqueta || "SNEAKERS");
+  
+  if (tieneDescuento) {
+    contenedorPrecioHTML = `
+      <span class="price-old" style="text-decoration: line-through; color: #d93838; font-size: 0.85rem; margin-right: 8px;">$${precioMXN(precioOriginal)}</span>
+      <span class="price" style="font-weight: 800; color: #111;">$${precioMXN(precioDescuento)} <small>MXN</small></span>
+    `;
+    etiquetaOfertaHTML = "🔥 ¡OFERTA!";
+  }
+
   return `
     <article class="product-card">
       <div class="product-image">
-        <img src="${escapar(p.imagen)}" alt="${escapar(p.nombre)}" onerror="this.style.opacity='.12'">
-        <span class="product-tag">${escapar(p.etiqueta || "SNEAKERS")}</span>
+        <img src="${escapar(p.url_imagen || p.imagen)}" alt="${escapar(p.nombre)}" onerror="this.style.opacity='.12'">
+        <span class="product-tag">${etiquetaOfertaHTML}</span>
       </div>
       <div class="product-info">
         <span class="product-category">${escapar(p.categoria || "Lifestyle")}</span>
         <h3>${escapar(p.nombre)}</h3>
         <p class="product-description">${escapar(p.descripcion)}</p>
         <div class="product-bottom-store">
-          <span class="price">$${precioMXN(p.precio)} <small>MXN</small></span>
+          <div style="display:flex; flex-direction:column;">${contenedorPrecioHTML}</div>
           <button class="btn-add-to-cart" onclick="agregar(${Number(p.id)})">🛒 Agregar al carrito</button>
         </div>
       </div>
@@ -74,21 +91,17 @@ function mostrarProductos() {
   const items = filtrarProductos();
   contenedor.innerHTML = items.length ? items.map(crearTarjeta).join("") : `<div class="empty-state">No se encontraron modelos.</div>`;
   
-  // Contador lateral que ya tenías
   const cuenta = document.getElementById("resultCount");
   if (cuenta) cuenta.textContent = `${items.length} modelos`;
 
-  // NUEVO: Sincroniza dinámicamente el título principal de la tienda
   const tituloPrincipal = document.getElementById("titulo-catalogo-tienda");
   if (tituloPrincipal) {
     tituloPrincipal.textContent = `Nuestro Catálogo (${items.length} modelos)`;
   }
 }
 
-
 function buscar(texto) { terminoBusqueda = texto.trim(); mostrarProductos(); }
 function ordenarProductos(valor) { ordenarPor = valor; mostrarProductos(); }
-
 function agregar(id) {
   const producto = productos.find(p => Number(p.id) === Number(id));
   if (!producto) return;
@@ -112,6 +125,7 @@ function eliminarDelCarrito(id) {
     escribirJSON("carrito", carrito); verCarrito(); actualizarContadorCarrito();
   }
 }
+
 function verCarrito() {
   const lista = document.getElementById("listaCarrito"); 
   if (!lista) return;
@@ -129,8 +143,8 @@ function verCarrito() {
     lista.innerHTML = carrito.map(p => `
       <li class="cart-item">
         <div style="display: flex; align-items: center; gap: 16px;">
-          <img src="${escapar(p.imagen)}" style="width: 64px; height: 64px; object-fit: cover; border-radius: 8px;">
-          <div><strong>${escapar(p.nombre)}</strong><br><small>$${precioMXN(p.precio)} MXN</small></div>
+          <img src="${escapar(p.url_imagen || p.imagen)}" style="width: 64px; height: 64px; object-fit: cover; border-radius: 8px;">
+          <div><strong>${escapar(p.nombre)}</strong><br><small>$${precioMXN(p.precio_oferta && p.precio_oferta > 0 ? p.precio_oferta : p.precio)} MXN</small></div>
         </div>
         <div>
           <span>Cant: <b>${p.cantidad}</b></span>
@@ -138,7 +152,10 @@ function verCarrito() {
         </div>
       </li>`).join("");
 
-    const subtotal = carrito.reduce((suma, p) => suma + (p.precio * p.cantidad), 0);
+    const subtotal = carrito.reduce((suma, p) => {
+      const precioEfectivo = p.precio_oferta && p.precio_oferta > 0 ? p.precio_oferta : p.precio;
+      return suma + (precioEfectivo * p.cantidad);
+    }, 0);
     const envio = subtotal >= 4500 ? 0 : 250;
     const total = subtotal + envio;
 
@@ -160,7 +177,6 @@ function verCarrito() {
     }
   }
 }
-
 function procesarLoginForm(event) {
   event.preventDefault();
   const email = document.getElementById("loginUsername")?.value.trim();
@@ -224,6 +240,7 @@ function mostrarVistaMiCuenta() {
   if (elEmail) elEmail.value = sesion.email || "";
   cambiarVista("mi-cuenta");
 }
+
 function procesarActualizarContrasena(event) {
   event.preventDefault();
   const pass = document.getElementById("perfil-cliente-pass").value;
@@ -264,7 +281,6 @@ function procesarRegistroForm(event) {
     }
   }).catch(() => Swal.fire({ title: 'Error de Red', text: 'Fallo de comunicación con el servidor.', icon: 'error', confirmButtonColor: '#20201e' }));
 }
-
 function procesarPago() {
   if (!carrito.length) {
     return Swal.fire({ title: 'Carrito Vacío', text: 'Agrega algunos modelos antes de proceder al pago.', icon: 'info', confirmButtonColor: '#20201e' });
@@ -274,8 +290,9 @@ function procesarPago() {
   if (txtFecha) txtFecha.textContent = `Fecha: ${f.toLocaleDateString()} | Hora: ${f.toLocaleTimeString()}`;
   let htmlStr = "", sub = 0;
   carrito.forEach(i => {
-    htmlStr += `<div style="display:flex; justify-content:space-between;"><span>${i.cantidad}x ${i.nombre}</span><span>$${(i.precio * i.cantidad).toLocaleString()} MXN</span></div>`;
-    sub += i.precio * i.cantidad;
+    const precioEfectivo = i.precio_oferta && i.precio_oferta > 0 ? i.precio_oferta : i.precio;
+    htmlStr += `<div style="display:flex; justify-content:space-between;"><span>${i.cantidad}x ${i.nombre}</span><span>$${(precioEfectivo * i.cantidad).toLocaleString()} MXN</span></div>`;
+    sub += precioEfectivo * i.cantidad;
   });
   const env = sub >= 4500 ? 0 : 250;
   htmlStr += `<div style="display:flex; justify-content:space-between; font-size:11px; color:#555;"><span>+ Envío</span><span>$${env} MXN</span></div>`;
@@ -301,7 +318,7 @@ function procesarPagoFinal(event) {
     return fetch(`${API_URL}/admin/productos/stock`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: idBuscar, nuevoStock, usuarioAdmin: usuario ? `Cliente: ${usuario.nombre}` : "Anónima" }) }).then(res => res.json());
   });
 
-      Promise.all(peticiones).then(() => {
+  Promise.all(peticiones).then(() => {
     escribirJSON("productos", productos);
     carrito = [];
     escribirJSON("carrito", []);
@@ -314,15 +331,32 @@ function procesarPagoFinal(event) {
           .set({ margin: 12, filename: 'Ticket_SneakersStore.pdf', jsPDF: { format: 'a4' } })
           .from(element)
           .save()
-          .then(() => {
-              cambiarVista("compraExitosa");
-          });
+          .then(() => { cambiarVista("compraExitosa"); });
     } else {
         cambiarVista("compraExitosa");
     }
   });
 }
 
+function descargarCatalogoServidor() {
+  fetch(`${API_URL}/productos`)
+    .then(res => res.json())
+    .then(data => {
+      if (!data || data.length === 0) {
+        console.warn("⚠️ MySQL regresó 0 productos. Cargando respaldo estático...");
+        productos = PRODUCTOS_INICIALES;
+      } else {
+        productos = data;
+        escribirJSON("productos", data); 
+      }
+      mostrarProductos(); 
+    })
+    .catch(err => {
+      console.error("❌ Error de red, cargando respaldo estático:", err);
+      productos = PRODUCTOS_INICIALES;
+      mostrarProductos();
+    });
+}
 function alternarChatbot() { const ch = document.getElementById("chatbotWindow"); if (ch) ch.style.display = ch.style.display === "flex" ? "none" : "flex"; }
 
 function responderChatbot(opc) {
@@ -344,26 +378,6 @@ function enviarMensajeManual() {
 }
 
 Object.assign(window, { responderChatbot, enviarMensajeManual, cambiarVista, buscar, ordenarProductos, agregar, eliminarDelCarrito, procesarLoginForm, procesarRegistroForm, procesarPago, procesarPagoFinal, alternarChatbot, ejecutarCerrarSesionCliente, mostrarVistaMiCuenta, procesarActualizarContrasena });
-function descargarCatalogoServidor() {
-  fetch(`${API_URL}/productos`)
-    .then(res => res.json())
-    .then(data => {
-      if (!data || data.length === 0) {
-        console.warn("⚠️ MySQL regresó 0 productos. Cargando respaldo estático...");
-        productos = PRODUCTOS_INICIALES;
-      } else {
-        // Asignación directa en tiempo real omitiendo bloqueos de memoria vieja
-        productos = data;
-        escribirJSON("productos", data); // <--- ESTO ACTUALIZA TU CACHÉ CON EL ID #25
-      }
-      mostrarProductos(); 
-    })
-    .catch(err => {
-      console.error("❌ Error de red, cargando respaldo estático:", err);
-      productos = PRODUCTOS_INICIALES;
-      mostrarProductos();
-    });
-}
 
 window.cerrarMenuMovil = (vista) => {
   const nav = document.getElementById("mainNav"), toggle = document.getElementById("menuToggleBtn");
@@ -371,10 +385,7 @@ window.cerrarMenuMovil = (vista) => {
 };
 
 document.addEventListener("DOMContentLoaded", () => {
-  // 1. Descargamos los tenis directamente desde MySQL en Clever Cloud
   descargarCatalogoServidor(); 
-  
-  // 2. Cargamos configuraciones de carrito, sesión y menú móvil
   actualizarContadorCarrito(); 
   cambiarVista("inicio");
   
@@ -390,7 +401,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // 3. Inicialización del módulo de Accesibilidad existente
   const body = document.body;
   const toggleBtn = document.getElementById("acc-toggle-btn");
   const menuWindow = document.getElementById("acc-menu-window");
@@ -435,12 +445,10 @@ document.addEventListener("DOMContentLoaded", () => {
   if (selectMises) selectMises.addEventListener("change", (e) => { config.mises = e.target.value; aplicarConfiguracion(); });
   if (chkVoice) chkVoice.addEventListener("change", (e) => { config.voice = e.target.checked; aplicarConfiguracion(); if(!config.voice) window.speechSynthesis.cancel(); });
 
-  // NUEVO DETECTOR DE VOZ OPTIMIZADO CONTRA ERRORES DE SINTESIS
   document.addEventListener("mouseover", (e) => {
     if (!config.voice) return;
     const el = e.target.closest("h1, h2, h3, p, a, button, span, label, strong"); 
     if (!el) return;
-    
     if (window.lastSpokenElement === el) return;
     window.lastSpokenElement = el;
 
@@ -449,25 +457,15 @@ document.addEventListener("DOMContentLoaded", () => {
       setTimeout(() => {
         if (window.lastSpokenElement !== el) return; 
         window.speechSynthesis.cancel(); 
-        
-        let textoFiltrado = txt.trim()
-          .replace(/nike/gi, "Naiki")
-          .replace(/adidas/gi, "Adídas");
-
+        let textoFiltrado = txt.trim().replace(/nike/gi, "Naiki").replace(/adidas/gi, "Adídas");
         const u = new SpeechSynthesisUtterance(textoFiltrado); 
-        u.lang = "es-MX"; 
-        u.rate = 1.0; 
-        window.speechSynthesis.speak(u); 
+        u.lang = "es-MX"; u.rate = 1.0; window.speechSynthesis.speak(u); 
       }, 100);
     }
   });
   
   document.addEventListener("mousemove", (e) => {
-    // Solo se mueve si la configuración de lectura está activa y la barra existe
-    if (config.reading && readingGuide) {
-      // Sigue la coordenada Y del cursor en la pantalla
-      readingGuide.style.top = `${e.clientY}px`;
-    }
+    if (config.reading && readingGuide) { readingGuide.style.top = `${e.clientY}px`; }
   });
 
   aplicarConfiguracion();

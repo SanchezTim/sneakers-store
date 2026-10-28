@@ -61,39 +61,40 @@ db.getConnection((err, connection) => {
 
       console.log('✅ Tablas base verificadas en MySQL remota.');
         
-      // Inyección incremental de columnas a la tabla productos
+      // Inyección incremental segura de columnas dinámicas requeridas
       connection.query("ALTER TABLE productos ADD COLUMN IF NOT EXISTS url_imagen VARCHAR(500) DEFAULT 'images/nike1.jpg'", () => {
         connection.query("ALTER TABLE productos ADD COLUMN IF NOT EXISTS categoria VARCHAR(50) DEFAULT 'Lifestyle'", () => {
           connection.query("ALTER TABLE productos ADD COLUMN IF NOT EXISTS descripcion TEXT", () => {
+            connection.query("ALTER TABLE productos ADD COLUMN IF NOT EXISTS precio_oferta DECIMAL(10,2) DEFAULT 0.00", () => {
               
-            // Verificación de registros existentes para evitar duplicar catálogo
-            connection.query('SELECT COUNT(*) as total FROM productos', (countErr, countRes) => {
-              const totalRegistros = (!countErr && countRes && countRes[0]) ? (countRes[0].total ?? 0) : -1;
+              connection.query('SELECT COUNT(*) as total FROM productos', (countErr, countRes) => {
+                const totalRegistros = (!countErr && countRes && countRes[0]) ? (countRes[0].total ?? 0) : -1;
 
-              if (totalRegistros === 0) {
-                // CORRECCIÓN: Nombres de imágenes alineados al 100% con tu carpeta de Windows
-                const sqlInsert = "INSERT INTO productos (id, nombre, marca, precio, stock, url_imagen, categoria, descripcion) VALUES " +
-                  "(1, 'Adidas Street Flex', 'Adidas', 2100.00, 15, 'images/adidas1.jpg', 'Lifestyle', 'Amortiguación cómoda para tu ritmo diario.'), " +
-                  "(2, 'Jordan Street One', 'Jordan', 3200.00, 8, 'images/jordan_one.jpg', 'Lifestyle', 'Un clásico urbano con mucha personalidad.'), " +
-                  "(3, 'Nike Air Max Pulse', 'Nike', 2500.00, 10, 'images/Nike air max.jpg', 'Running', 'Estilo retro icónico con el soporte de siempre.'), " +
-                  "(4, 'Nike Pulse Red', 'Nike', 2400.00, 12, 'images/nike_pulse.jpg', 'Running', 'Energía pura y ligereza en cada una de tus pisadas.'), " +
-                  "(5, 'Nike Revolution Volt', 'Nike', 1900.00, 20, 'images/nike_revolution.jpg', 'Running', 'Ligereza absoluta y soporte continuo.'), " +
-                  "(6, 'Nike Revolution Runner', 'Nike', 1900.00, 5, 'images/nike1.jpg', 'Running', 'Diseñado para dominar la pista o el asfalto.'), " +
-                  "(7, 'Nike Court Classic', 'Nike', 1800.00, 14, 'images/nike2.jpg', 'Training', 'Diseño clásico ideal para la cancha y la calle.'), " +
-                  "(8, 'Puma Caracal White', 'Puma', 2200.00, 7, 'images/puma.jpg', 'Lifestyle', 'Limpio, atemporal y sumamente versátil en el día.'), " +
-                  "(9, 'Puma Flex Black', 'Puma', 2150.00, 11, 'images/puma_flex.jpg', 'Lifestyle', 'Contraste audaz y corte ligero para un look urbano.')";
-                  "(10, 'Adidas Jabbar DDMLM', 'Adidas', 2800.00, 15, 'images/banner_temporada.jpg', 'Lifestyle', 'Edición especial que rinde homenaje a la tradición del Día de Muertos.')";
-                connection.query(sqlInsert, (insErr) => {
-                  if (insErr) console.error('Error al poblar catálogo base:', insErr.message);
-                  else console.log('📦 Catálogo comercial inicializado dinámicamente.');
+                if (totalRegistros === 0) {
+                  const sqlInsert = "INSERT INTO productos (id, nombre, marca, precio, precio_oferta, stock, url_imagen, categoria, descripcion) VALUES " +
+                    "(1, 'Adidas Street Flex', 'Adidas', 2100.00, 0.00, 15, 'images/adidas1.jpg', 'Lifestyle', 'Amortiguación cómoda para tu ritmo diario.'), " +
+                    "(2, 'Jordan Street One', 'Jordan', 3200.00, 0.00, 8, 'images/jordan_one.jpg', 'Lifestyle', 'Un clásico urbano con mucha personalidad.'), " +
+                    "(3, 'Nike Air Max Pulse', 'Nike', 2500.00, 0.00, 10, 'images/Nike air max.jpg', 'Running', 'Estilo retro icónico con el soporte de siempre.'), " +
+                    "(4, 'Nike Pulse Red', 'Nike', 2400.00, 0.00, 12, 'images/nike_pulse.jpg', 'Running', 'Energía pura y ligereza en cada una de tus pisadas.'), " +
+                    "(5, 'Nike Revolution Volt', 'Nike', 1900.00, 0.00, 20, 'images/nike_revolution.jpg', 'Running', 'Ligereza absoluta y soporte continuo.'), " +
+                    "(6, 'Nike Revolution Runner', 'Nike', 1900.00, 0.00, 5, 'images/nike1.jpg', 'Running', 'Diseñado para dominar la pista o el asfalto.'), " +
+                    "(7, 'Nike Court Classic', 'Nike', 1800.00, 0.00, 14, 'images/nike2.jpg', 'Training', 'Diseño clásico ideal para la cancha y la calle.'), " +
+                    "(8, 'Puma Caracal White', 'Puma', 2200.00, 0.00, 7, 'images/puma.jpg', 'Lifestyle', 'Limpio, atemporal y sumamente versátil en el día.'), " +
+                    "(9, 'Puma Flex Black', 'Puma', 2150.00, 0.00, 11, 'images/puma_flex.jpg', 'Lifestyle', 'Contraste audaz y corte ligero para un look urbano.'), " +
+                    "(10, 'Adidas Jabbar DDMLM', 'Adidas', 2800.00, 2400.00, 15, 'images/banner_temporada.jpg', 'Lifestyle', 'Edición especial que rinde homenaje a la tradición del Día de Muertos.')";
+
+                  connection.query(sqlInsert, (insErr) => {
+                    if (insErr) console.error('Error al poblar catálogo base:', insErr.message);
+                    else console.log('📦 Catálogo comercial inicializado dinámicamente con 10 modelos.');
+                    connection.release();
+                  });
+                } else {
+                  console.log('ℹ️ Base de datos activa. Manteniendo los registros de Clever Cloud.');
                   connection.release();
-                });
-              } else {
-                console.log('ℹ️ Base de datos activa. Manteniendo los registros de Clever Cloud.');
-                connection.release();
-              }
-            });
+                }
+              });
 
+            });
           });
         });
       });
@@ -133,18 +134,18 @@ app.post('/api/register', (req, res) => {
 });
 
 app.get('/api/productos', (req, res) => {
-  const query = 'SELECT id, nombre, marca, precio, stock, url_imagen, categoria, descripcion FROM productos ORDER BY id DESC';
+  const query = 'SELECT id, nombre, marca, precio, precio_oferta, stock, url_imagen, categoria, descripcion FROM productos ORDER BY id DESC';
   db.execute(query, [], (err, results) => {
     if (err) return res.status(500).json({ exito: false, mensaje: err.message });
     
-    // Mapeo seguro tolerante a nulos para la vista del cliente
     const productosMapeados = results.map(p => ({
       id: p.id,
       nombre: p.nombre || "Modelo Exclusivo",
       marca: p.marca || "Sneakers",
       precio: p.precio ? parseFloat(p.precio) : 0.00,
+      precio_oferta: p.precio_oferta ? parseFloat(p.precio_oferta) : 0.00,
       url_imagen: p.url_imagen || "images/nike1.jpg", 
-      imagen: p.url_imagen || "images/nike1.jpg", // Doble compatibilidad por si acaso
+      imagen: p.url_imagen || "images/nike1.jpg",
       categoria: p.categoria || "Lifestyle", 
       descripcion: p.descripcion || `Modelo exclusivo de la marca ${p.marca || 'Sneakers'}.`,
       etiqueta: (p.stock && p.stock <= 3) ? "¡ÚLTIMOS PARES!" : "SNEAKERS"
@@ -215,16 +216,12 @@ app.delete('/api/admin/usuarios/:id', (req, res) => {
   });
 });
 // ==========================================================================
-// RUTAS ADMINISTRATIVAS - PARTE 2 (CRUD DE INVENTARIO Y SERVIDOR)
+// RUTAS ADMINISTRATIVAS - PARTE 2 (CRUD DE INVENTARIO E INTEGRACIÓN DE OFERTAS)
 // ==========================================================================
 app.get('/api/admin/productos', (req, res) => {
-  const query = 'SELECT id, nombre, marca, precio, stock, url_imagen, categoria, descripcion FROM productos ORDER BY id DESC';
-  
+  const query = 'SELECT id, nombre, marca, precio, precio_oferta, stock, url_imagen, categoria, descripcion FROM productos ORDER BY id DESC';
   db.query(query, [], (err, results) => {
-    if (err) {
-      console.error("❌ Error interno en la consulta de inventario:", err.message);
-      return res.status(500).json({ exito: false, mensaje: err.message });
-    }
+    if (err) return res.status(500).json({ exito: false, mensaje: err.message });
     
     const listaProductos = Array.isArray(results) ? results : [];
     const productosNormalizados = listaProductos.map(p => ({
@@ -232,30 +229,24 @@ app.get('/api/admin/productos', (req, res) => {
       nombre: p.nombre || 'Modelo Sin Nombre', 
       marca: p.marca || 'Sneakers',
       precio: p.precio ? parseFloat(p.precio) : 0.00,
+      precio_oferta: p.precio_oferta ? parseFloat(p.precio_oferta) : 0.00,
       stock: p.stock !== undefined && p.stock !== null ? parseInt(p.stock, 10) : 0,
       url_imagen: p.url_imagen || 'images/nike1.jpg', 
       categoria: p.categoria || 'Lifestyle',
       descripcion: p.descripcion || ''
     }));
-
     res.json({ exito: true, productos: productosNormalizados });
   });
 });
 
 app.post('/api/admin/productos', (req, res) => {
-  const { nombre, marca, precio, stock, url_imagen, categoria, descripcion, usuarioAdmin } = req.body;
-  if (!nombre || !marca || precio === undefined || stock === undefined) {
-    return res.status(400).json({ exito: false, mensaje: "Campos incompletos." });
-  }
-
-  const sqlInsertProd = "INSERT INTO productos (nombre, marca, precio, stock, url_imagen, categoria, descripcion) VALUES (?, ?, ?, ?, ?, ?, ?)";
-  db.execute(sqlInsertProd, [nombre, marca, precio, stock, url_imagen || 'images/nike1.jpg', categoria || 'Lifestyle', descripcion || ''], (err, result) => {
+  const { nombre, marca, precio, precio_oferta, stock, url_imagen, categoria, descripcion, usuarioAdmin } = req.body;
+  const sqlInsertProd = "INSERT INTO productos (nombre, marca, precio, precio_oferta, stock, url_imagen, categoria, descripcion) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+  db.execute(sqlInsertProd, [nombre, marca, precio, precio_oferta || 0, stock, url_imagen || 'images/nike1.jpg', categoria || 'Lifestyle', descripcion || ''], (err) => {
     if (err) return res.status(500).json({ exito: false, mensaje: err.message });
     
-    const notaAuditoria = `${usuarioAdmin || 'Admin'} dio de alta un nuevo modelo en el catálogo: "${nombre}" de la marca ${marca} con ${stock} u.`;
-    const sqlLog = "INSERT INTO bitacora (descripcion, fecha) VALUES (?, NOW())";
-    db.execute(sqlLog, [notaAuditoria], (logErr) => {
-      if (logErr) console.error("Error al registrar bitácora:", logErr.message);
+    const notaAuditoria = `${usuarioAdmin || 'Admin'} dio de alta un nuevo modelo: "${nombre}" (${marca}) con ${stock} u.`;
+    db.execute("INSERT INTO bitacora (descripcion, fecha) VALUES (?, NOW())", [notaAuditoria], () => {
       res.json({ exito: true, mensaje: "Producto registrado correctamente." });
     });
   });
@@ -263,16 +254,14 @@ app.post('/api/admin/productos', (req, res) => {
 
 app.put('/api/admin/productos/:id', (req, res) => {
   const { id } = req.params;
-  const { nombre, marca, precio, stock, url_imagen, categoria, descripcion, usuarioAdmin } = req.body;
+  const { nombre, marca, precio, precio_oferta, stock, url_imagen, categoria, descripcion, usuarioAdmin } = req.body;
 
-  const queryModificar = 'UPDATE productos SET nombre = ?, marca = ?, precio = ?, stock = ?, url_imagen = ?, categoria = ?, descripcion = ? WHERE id = ?';
-  db.execute(queryModificar, [nombre, marca, precio, stock, url_imagen, categoria || 'Lifestyle', descripcion || '', id], (err, result) => {
+  const queryModificar = 'UPDATE productos SET nombre = ?, marca = ?, precio = ?, precio_oferta = ?, stock = ?, url_imagen = ?, categoria = ?, descripcion = ? WHERE id = ?';
+  db.execute(queryModificar, [nombre, marca, precio, precio_oferta || 0, stock, url_imagen, categoria || 'Lifestyle', descripcion || '', id], (err) => {
     if (err) return res.status(500).json({ exito: false, mensaje: err.message });
     
     const descripcionBitacora = `${usuarioAdmin || 'Admin'} modificó el calzado #${id}: "${nombre}" (Stock: ${stock} u.).`;
-    const sqlBitacora = 'INSERT INTO bitacora (descripcion, fecha) VALUES (?, NOW())';
-    db.execute(sqlBitacora, [descripcionBitacora], (logErr) => {
-      if (logErr) console.error('Error en bitácora:', logErr.message);
+    db.execute('INSERT INTO bitacora (descripcion, fecha) VALUES (?, NOW())', [descripcionBitacora], () => {
       res.json({ exito: true, mensaje: 'Producto e historial actualizados con éxito.' });
     });
   });
@@ -281,7 +270,6 @@ app.put('/api/admin/productos/:id', (req, res) => {
 app.delete('/api/admin/productos/:id', (req, res) => {
   const { id } = req.params;
   
-  // 1. Primero obtenemos el nombre del producto antes de borrarlo para poder guardarlo en la bitácora
   const sqlBuscar = 'SELECT nombre FROM productos WHERE id = ?';
   db.execute(sqlBuscar, [id], (err, results) => {
     if (err) return res.status(500).json({ exito: false, mensaje: err.message });
@@ -289,55 +277,43 @@ app.delete('/api/admin/productos/:id', (req, res) => {
     
     const nombreProducto = results[0].nombre;
 
-    // 2. Procedemos a eliminar físicamente el artículo de la base de datos
     const queryDelete = 'DELETE FROM productos WHERE id = ?';
     db.execute(queryDelete, [id], (deleteErr) => {
       if (deleteErr) return res.status(500).json({ exito: false, mensaje: deleteErr.message });
       
-      // 3. Insertamos automáticamente la acción de borrado en la bitácora transaccional
       const notaAuditoria = `Administrador eliminó permanentemente del catálogo el modelo: "${nombreProducto}" (ID #${id})`;
-      const sqlLog = "INSERT INTO bitacora (descripcion, fecha) VALUES (?, NOW())";
-      
-      db.execute(sqlLog, [notaAuditoria], (logErr) => {
-        if (logErr) console.error("Error al registrar bitácora de borrado:", logErr.message);
-        
-        // Respondemos con éxito al cliente
+      db.execute("INSERT INTO bitacora (descripcion, fecha) VALUES (?, NOW())", [notaAuditoria], () => {
         res.json({ exito: true, mensaje: "Producto eliminado correctamente de MySQL e historial actualizado." });
       });
     });
   });
 });
-
 app.get('/api/admin/reparar-base-datos', (req, res) => {
-  // 1. Vaciamos por completo la tabla de productos para forzar la reinyección limpia sin duplicar
   db.query("TRUNCATE TABLE productos", (err) => {
     if (err) return res.status(500).json({ exito: false, mensaje: "Error al limpiar tabla: " + err.message });
 
-    // 2. Insertamos el catálogo base con las rutas de imagen idénticas a tu carpeta local de Windows y comas correctas
-    const sqlInsert = "INSERT INTO productos (id, nombre, marca, precio, stock, url_imagen, categoria, descripcion) VALUES " +
-      "(1, 'Adidas Street Flex', 'Adidas', 2100.00, 15, 'images/adidas1.jpg', 'Lifestyle', 'Amortiguación cómoda para tu ritmo diario.'), " +
-      "(2, 'Jordan Street One', 'Jordan', 3200.00, 8, 'images/jordan_one.jpg', 'Lifestyle', 'Un clásico urbano con mucha personalidad.'), " +
-      "(3, 'Nike Air Max Pulse', 'Nike', 2500.00, 10, 'images/Nike air max.jpg', 'Running', 'Estilo retro icónico con el soporte de siempre.'), " +
-      "(4, 'Nike Pulse Red', 'Nike', 2400.00, 12, 'images/nike_pulse.jpg', 'Running', 'Energía pura y ligereza en cada una de tus pisadas.'), " +
-      "(5, 'Nike Revolution Volt', 'Nike', 1900.00, 20, 'images/nike_revolution.jpg', 'Running', 'Ligereza absoluta y soporte continuo.'), " +
-      "(6, 'Nike Revolution Runner', 'Nike', 1900.00, 5, 'images/nike1.jpg', 'Running', 'Diseñado para dominar la pista o el asfalto.'), " +
-      "(7, 'Nike Court Classic', 'Nike', 1800.00, 14, 'images/nike2.jpg', 'Training', 'Diseño clásico ideal para la cancha y la calle.'), " +
-      "(8, 'Puma Caracal White', 'Puma', 2200.00, 7, 'images/puma.jpg', 'Lifestyle', 'Limpio, atemporal y sumamente versátil en el día.'), " +
-      "(9, 'Puma Flex Black', 'Puma', 2150.00, 11, 'images/puma_flex.jpg', 'Lifestyle', 'Contraste audaz y corte ligero para un look urbano.'), " +
-      "(10, 'Adidas Jabbar DDMLM', 'Adidas', 2800.00, 15, 'images/banner_temporada.jpg', 'Lifestyle', 'Edición especial que rinde homenaje a la tradición del Día de Muertos.')";
+    const sqlInsert = "INSERT INTO productos (id, nombre, marca, precio, precio_oferta, stock, url_imagen, categoria, descripcion) VALUES " +
+      "(1, 'Adidas Street Flex', 'Adidas', 2100.00, 0.00, 15, 'images/adidas1.jpg', 'Lifestyle', 'Amortiguación cómoda para tu ritmo diario.'), " +
+      "(2, 'Jordan Street One', 'Jordan', 3200.00, 0.00, 8, 'images/jordan_one.jpg', 'Lifestyle', 'Un clásico urbano con mucha personalidad.'), " +
+      "(3, 'Nike Air Max Pulse', 'Nike', 2500.00, 0.00, 10, 'images/Nike air max.jpg', 'Running', 'Estilo retro icónico con el soporte de siempre.'), " +
+      "(4, 'Nike Pulse Red', 'Nike', 2400.00, 0.00, 12, 'images/nike_pulse.jpg', 'Running', 'Energía pura y ligereza en cada una de tus pisadas.'), " +
+      "(5, 'Nike Revolution Volt', 'Nike', 1900.00, 0.00, 20, 'images/nike_revolution.jpg', 'Running', 'Ligereza absoluta y soporte continuo.'), " +
+      "(6, 'Nike Revolution Runner', 'Nike', 1900.00, 0.00, 5, 'images/nike1.jpg', 'Running', 'Diseñado para dominar la pista o el asfalto.'), " +
+      "(7, 'Nike Court Classic', 'Nike', 1800.00, 0.00, 14, 'images/nike2.jpg', 'Training', 'Diseño clásico ideal para la cancha y la calle.'), " +
+      "(8, 'Puma Caracal White', 'Puma', 2200.00, 0.00, 7, 'images/puma.jpg', 'Lifestyle', 'Limpio, atemporal y sumamente versátil en el día.'), " +
+      "(9, 'Puma Flex Black', 'Puma', 2150.00, 0.00, 11, 'images/puma_flex.jpg', 'Lifestyle', 'Contraste audaz y corte ligero para un look urbano.'), " +
+      "(10, 'Adidas Jabbar DDMLM', 'Adidas', 2800.00, 2400.00, 15, 'images/banner_temporada.jpg', 'Lifestyle', 'Edición especial que rinde homenaje a la tradición del Día de Muertos.')";
 
     db.query(sqlInsert, (insErr) => {
-      if (insErr) return res.status(500).json({ exito: false, mensaje: "Error al poblar catálogo: " + insErr.message });
-      
-      // 3. Dejamos constancia en el historial de que el inventario fue restablecido
-      db.query("INSERT INTO bitacora (descripcion, fecha) VALUES ('El sistema restauró exitosamente el catálogo comercial base a 10 modelos.', NOW())", () => {
+      if (insErr) return res.status(500).json({ exito: false, mensaje: "Error al poblar: " + insErr.message });
+      db.query("INSERT INTO bitacora (descripcion, fecha) VALUES ('El sistema restableció de forma limpia el inventario global a 10 modelos activos.', NOW())", () => {
         res.json({ exito: true, mensaje: "¡Base de datos restaurada! Catálogo alineado a 10 modelos con éxito." });
       });
     });
   });
 });
 
-// Manejo del Home (Bypass de Caché) y comodín SPA para redirección a index.html
+// Redirecciones dinámicas seguras contra caché
 app.get('/', (req, res) => {
   res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
@@ -347,7 +323,6 @@ app.use((req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-// Inicialización de la escucha en puerto activo
 app.listen(PORT, () => {
   console.log(`🎯 Servidor corriendo en el puerto dinámico ${PORT}`);
 });

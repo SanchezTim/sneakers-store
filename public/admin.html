@@ -264,6 +264,12 @@
           <label for="modPrecio">Precio de Venta ($)</label>
           <input type="number" id="modPrecio" required step="0.01" placeholder="0.00">
         </div>
+        <!-- Campo: Precio Oferta / Descuento (Añadido para rebajas de temporada) -->
+        <div class="modal-form-group">
+          <label for="modPrecioOferta">Precio de Oferta / Descuento ($)</label>
+          <input type="number" id="modPrecioOferta" step="0.01" value="0" placeholder="0.00">
+          <small style="color: #777; display: block; margin-top: 4px; font-size: 11px;">Dejar en 0 si el modelo no tiene rebaja</small>
+        </div>
 
         <!-- Campo: Stock (Ancho Completo) -->
         <div class="modal-form-group full-width-field">

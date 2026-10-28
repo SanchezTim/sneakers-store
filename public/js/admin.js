@@ -52,7 +52,6 @@ window.cargarDashboardCompleto = function() {
       
       tbody.innerHTML = ""; 
 
-      // CORRECCIÓN TOLERANTE: Obtenemos el arreglo de productos sin importar cómo responda el backend
       const arrProductos = res.productos || (Array.isArray(res) ? res : []);
 
       if (arrProductos.length > 0) {
@@ -67,6 +66,7 @@ window.cargarDashboardCompleto = function() {
           const categoriaEscapada = String(tenis.categoria || 'Lifestyle').replace(/'/g, "\\'");
           const descEscapada = String(tenis.descripcion || '').replace(/'/g, "\\'");
           const precioBase = Number(tenis.precio || 0);
+          const precioOfertaBase = Number(tenis.precio_oferta || 0);
           const stockReal = Number(tenis.stock || 0);
 
           tbody.innerHTML += `
@@ -78,7 +78,7 @@ window.cargarDashboardCompleto = function() {
               <td style="padding:12px 8px;"><span style="${alertaStyle}">${stockReal} u.</span></td>
               <td style="padding:12px 8px; text-align:center;">
                 <div style="display: flex; gap: 6px; justify-content: center;">
-                  <button onclick="window.abrirModalStock(${tenis.id}, ${stockReal}, '${nombreEscapado}', ${precioBase}, '${marcaEscapada}', '${imagenEscapada}', '${categoriaEscapada}', '${descEscapada}')" style="background-color: #2196F3; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">✏️</button>
+                  <button onclick="window.abrirModalStock(${tenis.id}, ${stockReal}, '${nombreEscapado}', ${precioBase}, '${marcaEscapada}', '${imagenEscapada}', '${categoriaEscapada}', '${descEscapada}', ${precioOfertaBase})" style="background-color: #2196F3; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">✏️</button>
                   <button onclick="window.ejecutarEliminarProducto(${tenis.id}, '${nombreEscapado}')" style="background-color: #f44336; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">🗑️</button>
                 </div>
               </td>
@@ -90,7 +90,6 @@ window.cargarDashboardCompleto = function() {
       }
     })
     .catch(err => console.error("Error al descargar inventario:", err));
-
   // 2. CARGAR E INYECTAR BITÁCORA
   fetch(`${URL_API_LOCAL}/admin/movimientos`)
     .then(res => res.json())
@@ -114,13 +113,12 @@ window.cargarDashboardCompleto = function() {
         logBox.innerHTML = `<div style="text-align:center; color:var(--muted); font-size:12px; padding:20px 0;">Sin registros históricos.</div>`;
       }
     }).catch(err => console.error("Error al mapear bitácora:", err));
-  // 3. CARGAR E INYECTAR USUARIOS (CON VALIDACIÓN DE SEGURIDAD ANTICAÍDAS)
+
+  // 3. CARGAR E INYECTAR USUARIOS
   fetch(`${URL_API_LOCAL}/admin/usuarios`)
     .then(res => res.json())
     .then(res => {
       const todasLasTablas = document.querySelectorAll("table tbody");
-      
-      // CORRECCIÓN MINUCIOSA: Si la tabla no está en el DOM actual, salimos sin interrumpir el flujo
       if (!todasLasTablas || todasLasTablas.length < 2) {
         console.log("ℹ️ La tabla de usuarios no está renderizada en la sección activa actualmente.");
         return;
@@ -147,26 +145,30 @@ window.cargarDashboardCompleto = function() {
       }
     }).catch(err => console.error("Error al descargar listado de usuarios:", err));
 };
-window.abrirModalStock = function(id, stockActual, nombreProducto, precioActual, marcaActual, imagenActual, categoriaActual, descripcionActual) {
+window.abrirModalStock = function(id, stockActual, nombreProducto, precioActual, marcaActual, imagenActual, categoriaActual, descripcionActual, precioOfertaActual) {
   const overlay = document.getElementById("modalStockOverlay");
   const titulo = document.getElementById("modalProductoTitulo");
   if (!overlay) return;
 
   if (!id) {
     if (titulo) titulo.innerText = "Registrar Nuevo Calzado";
+    if (document.getElementById("modProductoId")) document.getElementById("modProductoId").value = "";
     document.getElementById("modNombre").value = "";
     document.getElementById("modMarca").value = "Nike";
     document.getElementById("modPrecio").value = "";
+    document.getElementById("modPrecioOferta").value = "0";
     document.getElementById("modStock").value = "";
     document.getElementById("modImagen").value = "";
     if(document.getElementById("modCategoria")) document.getElementById("modCategoria").value = "Lifestyle";
     if(document.getElementById("modDescripcion")) document.getElementById("modDescripcion").value = "";
   } else {
     if (titulo) titulo.innerText = `Modificar Calzado: ${nombreProducto}`;
-    document.getElementById("modProductoId").value = id;
+    if (document.getElementById("modProductoId")) document.getElementById("modProductoId").value = id;
+    
     document.getElementById("modNombre").value = nombreProducto;
     document.getElementById("modMarca").value = marcaActual || "Nike";
     document.getElementById("modPrecio").value = precioActual;
+    document.getElementById("modPrecioOferta").value = precioOfertaActual || 0;
     document.getElementById("modStock").value = stockActual;
     document.getElementById("modImagen").value = imagenActual || "";
     if(document.getElementById("modCategoria")) document.getElementById("modCategoria").value = categoriaActual || "Lifestyle";
@@ -180,50 +182,26 @@ window.cerrarModalStock = function() {
   const overlay = document.getElementById("modalStockOverlay");
   if (overlay) overlay.style.display = "none"; 
 };
-
 window.procesarGuardarProducto = function() {
-  // 1. Detectamos de forma estricta si el modal flotante está visible en pantalla
-  const overlay = document.getElementById("modalStockOverlay");
-  const esModalAbierto = overlay && (overlay.style.display === "flex" || overlay.style.display === "block");
-
-  // 2. Si el modal está abierto, leemos el ID oculto para saber si es edición
-  const id = esModalAbierto ? (document.getElementById("modProductoId") ? document.getElementById("modProductoId").value : "") : "";
-  
+  const id = document.getElementById("modProductoId") ? document.getElementById("modProductoId").value : "";
   const sesion = JSON.parse(localStorage.getItem("usuario"));
   const adminName = sesion ? sesion.nombre : "Administrador";
 
-  let payload = {};
-
-  if (esModalAbierto) {
-    // ✏️ MODO EDICIÓN (Captura exclusiva de la ventana flotante)
-    payload = {
-      nombre: document.getElementById("modNombre") ? document.getElementById("modNombre").value.trim() : "",
-      marca: document.getElementById("modMarca") ? document.getElementById("modMarca").value : "Nike",
-      precio: document.getElementById("modPrecio") ? parseFloat(document.getElementById("modPrecio").value) : NaN,
-      stock: document.getElementById("modStock") ? parseInt(document.getElementById("modStock").value, 10) : NaN,
-      url_imagen: (document.getElementById("modImagen") && document.getElementById("modImagen").value.trim()) ? document.getElementById("modImagen").value.trim() : "images/nike1.jpg",
-      categoria: document.getElementById("modCategoria") ? document.getElementById("modCategoria").value.trim() : "Lifestyle",
-      descripcion: document.getElementById("modDescripcion") ? document.getElementById("modDescripcion").value.trim() : "",
-      usuarioAdmin: adminName
-    };
-  } else {
-    // ➕ MODO REGISTRO (Captura exclusiva del formulario estático de fondo)
-    payload = {
-      nombre: document.getElementById("nombre") ? document.getElementById("nombre").value.trim() : "",
-      marca: document.getElementById("marca") ? document.getElementById("marca").value : "Nike",
-      precio: document.getElementById("precio") ? parseFloat(document.getElementById("precio").value) : NaN,
-      stock: document.getElementById("stock") ? parseInt(document.getElementById("stock").value, 10) : NaN,
-      url_imagen: (document.getElementById("imagen") && document.getElementById("imagen").value.trim()) ? document.getElementById("imagen").value.trim() : "images/nike1.jpg",
-      categoria: document.getElementById("categoria") ? document.getElementById("categoria").value.trim() : "Lifestyle",
-      descripcion: document.getElementById("descripcion") ? document.getElementById("descripcion").value.trim() : "",
-      usuarioAdmin: adminName
-    };
-  }
+  const payload = {
+     nombre: document.getElementById("modNombre") ? document.getElementById("modNombre").value.trim() : "",
+     marca: document.getElementById("modMarca") ? document.getElementById("modMarca").value : "Nike",
+     precio: document.getElementById("modPrecio") ? parseFloat(document.getElementById("modPrecio").value) : NaN,
+     precio_oferta: document.getElementById("modPrecioOferta") ? parseFloat(document.getElementById("modPrecioOferta").value) : 0,
+     stock: document.getElementById("modStock") ? parseInt(document.getElementById("modStock").value, 10) : NaN,
+     url_imagen: (document.getElementById("modImagen") && document.getElementById("modImagen").value.trim()) ? document.getElementById("modImagen").value.trim() : "images/nike1.jpg",
+     categoria: document.getElementById("modCategoria") ? document.getElementById("modCategoria").value.trim() : "Lifestyle",
+     descripcion: document.getElementById("modDescripcion") ? document.getElementById("modDescripcion").value.trim() : "",
+     usuarioAdmin: adminName
+  };
 
   console.log("Datos direccionados correctamente para enviar a Clever Cloud:", payload);
 
-  // Validación de seguridad para evitar campos vacíos o corruptos
-  if (!payload.nombre || isNaN(payload.precio) || payload.precio <= 0 || isNaN(payload.stock) || payload.stock < 0) {
+  if (!payload.nombre || isNaN(payload.precio) || payload.precio <= 0 || isNaN(payload.stock) || payload.stock < 0 || isNaN(payload.precio_oferta) || payload.precio_oferta < 0) {
     return alert("❌ Por favor, llena todos los campos con valores numéricos y de texto lógicos.");
   }
 
@@ -239,18 +217,7 @@ window.procesarGuardarProducto = function() {
   .then(data => {
     if (data.exito) {
       alert(id ? "✅ ¡Cambios guardados correctamente en MySQL!" : "✅ ¡Nuevo calzado añadido al catálogo!");
-      
-      // Limpieza inteligente de campos según el formulario utilizado
-      if (esModalAbierto) {
-        window.cerrarModalStock();
-      } else {
-        if(document.getElementById("nombre")) document.getElementById("nombre").value = "";
-        if(document.getElementById("precio")) document.getElementById("precio").value = "";
-        if(document.getElementById("stock")) document.getElementById("stock").value = "";
-        if(document.getElementById("imagen")) document.getElementById("imagen").value = "";
-        if(document.getElementById("descripcion")) document.getElementById("descripcion").value = "";
-      }
-      
+      window.cerrarModalStock();
       if(window.cambiarPestañaAdmin) window.cambiarPestañaAdmin('inventario');
       window.cargarDashboardCompleto();
     } else {
@@ -259,8 +226,6 @@ window.procesarGuardarProducto = function() {
   })
   .catch(() => alert("❌ Fallo de red al conectar con los servicios de Clever Cloud."));
 };
-
-
 window.ejecutarEliminarProducto = function(id, nombre) {
   if (confirm(`⚠️ ¿Estás seguro de que deseas eliminar permanentemente el modelo "${nombre}" del catálogo comercial de Clever Cloud?`)) {
     fetch(`${URL_API_LOCAL}/admin/productos/${id}`, { method: 'DELETE' })
