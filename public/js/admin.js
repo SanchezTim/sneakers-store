@@ -181,20 +181,32 @@ window.cerrarModalStock = function() {
   if (overlay) overlay.style.display = "none"; 
 };
 window.procesarGuardarProducto = function() {
-  const id = document.getElementById("modProductoId").value;
+  const id = document.getElementById("modProductoId") ? document.getElementById("modProductoId").value : "";
   const sesion = JSON.parse(localStorage.getItem("usuario"));
   const adminName = sesion ? sesion.nombre : "Administrador";
 
+  // CORRECCIÓN FLEXIBLE: Intentamos leer tanto el ID 'modNombre' como el ID 'nombre' por si acaso
+  const inputNombre = document.getElementById("modNombre") || document.getElementById("nombre");
+  const inputPrecio = document.getElementById("modPrecio") || document.getElementById("precio");
+  const inputStock = document.getElementById("modStock") || document.getElementById("stock");
+  const inputImagen = document.getElementById("modImagen") || document.getElementById("imagen");
+  const inputCategoria = document.getElementById("modCategoria") || document.getElementById("categoria");
+  const inputDescripcion = document.getElementById("modDescripcion") || document.getElementById("descripcion");
+  const inputMarca = document.getElementById("modMarca") || document.getElementById("marca");
+
   const payload = {
-     nombre: document.getElementById("modNombre").value.trim(),
-     marca: document.getElementById("modMarca").value,
-     precio: parseFloat(document.getElementById("modPrecio").value),
-     stock: parseInt(document.getElementById("modStock").value, 10),
-     url_imagen: document.getElementById("modImagen").value.trim() || "images/nike1.jpg",
-     categoria: document.getElementById("modCategoria") ? document.getElementById("modCategoria").value.trim() : "Lifestyle",
-     descripcion: document.getElementById("modDescripcion") ? document.getElementById("modDescripcion").value.trim() : "",
+     nombre: inputNombre ? inputNombre.value.trim() : "",
+     marca: inputMarca ? inputMarca.value : "Nike",
+     precio: inputPrecio ? parseFloat(inputPrecio.value) : NaN,
+     stock: inputStock ? parseInt(inputStock.value, 10) : NaN,
+     url_imagen: (inputImagen && inputImagen.value.trim()) ? inputImagen.value.trim() : "images/nike1.jpg",
+     categoria: inputCategoria ? inputCategoria.value.trim() : "Lifestyle",
+     descripcion: inputDescripcion ? inputDescripcion.value.trim() : "",
      usuarioAdmin: adminName
   };
+
+  // Validación limpia en consola para que veas qué campo está fallando si persiste
+  console.log("Datos capturados para enviar a Clever Cloud:", payload);
 
   if (!payload.nombre || isNaN(payload.precio) || payload.precio <= 0 || isNaN(payload.stock) || payload.stock < 0) {
     return alert("❌ Por favor, llena todos los campos con valores numéricos y de texto lógicos.");
@@ -212,7 +224,16 @@ window.procesarGuardarProducto = function() {
   .then(data => {
     if (data.exito) {
       alert(id ? "✅ ¡Cambios guardados correctamente en MySQL!" : "✅ ¡Nuevo calzado añadido al catálogo!");
-      window.cerrarModalStock();
+      
+      // Limpiamos los campos del formulario tras un registro exitoso
+      if(inputNombre) inputNombre.value = "";
+      if(inputPrecio) inputPrecio.value = "";
+      if(inputStock) inputStock.value = "";
+      if(inputImagen) inputImagen.value = "";
+      if(inputDescripcion) inputDescripcion.value = "";
+      
+      // Regresamos a la pestaña de inventario y recargamos
+      if(window.cambiarPestañaAdmin) window.cambiarPestañaAdmin('inventario');
       window.cargarDashboardCompleto();
     } else {
       alert(`Error al guardar: ${data.mensaje}`);
