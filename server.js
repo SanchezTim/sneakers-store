@@ -177,14 +177,14 @@ app.get('/api/admin/productos', (req, res) => {
   // Consulta limpia con ordenamiento descriptivo
   const query = 'SELECT id, nombre, marca, precio, stock, url_imagen, categoria, descripcion FROM productos ORDER BY id DESC';
   
-  // 🛑 USAMOS DIRECTAMENTE .query() PARA LECTURAS COMPLEJAS CON ORDER BY
-  db.query(query, (err, results) => {
+  // 🛑 CORRECCIÓN CRÍTICA: Añadido el arreglo de parámetros [] obligatorio antes del callback
+  db.query(query, [], (err, results) => {
     if (err) {
       console.error("❌ Error interno en la consulta de inventario:", err.message);
       return res.status(500).json({ exito: false, mensaje: err.message });
     }
     
-    // Validamos de forma estricta que venga un array de datos de la base de datos
+    // Validamos de forma estricta que venga un array válido de la base de datos
     const listaProductos = Array.isArray(results) ? results : [];
     
     // Mapeo seguro a prueba de valores nulos (NULL) de MySQL
@@ -199,6 +199,7 @@ app.get('/api/admin/productos', (req, res) => {
       descripcion: p.descripcion || ''
     }));
 
+    // Enviamos la respuesta limpia al frontend
     res.json({ exito: true, productos: productosNormalizados });
   });
 });
