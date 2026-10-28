@@ -82,7 +82,7 @@ db.getConnection((err, connection) => {
                   "(7, 'Nike Court Classic', 'Nike', 1800.00, 14, 'images/nike2.jpg', 'Training', 'Diseño clásico ideal para la cancha y la calle.'), " +
                   "(8, 'Puma Caracal White', 'Puma', 2200.00, 7, 'images/puma.jpg', 'Lifestyle', 'Limpio, atemporal y sumamente versátil en el día.'), " +
                   "(9, 'Puma Flex Black', 'Puma', 2150.00, 11, 'images/puma_flex.jpg', 'Lifestyle', 'Contraste audaz y corte ligero para un look urbano.')";
-
+                  "(10, 'Adidas Jabbar DDMLM', 'Adidas', 2800.00, 15, 'images/banner_temporada.jpg', 'Lifestyle', 'Edición especial que rinde homenaje a la tradición del Día de Muertos.')";
                 connection.query(sqlInsert, (insErr) => {
                   if (insErr) console.error('Error al poblar catálogo base:', insErr.message);
                   else console.log('📦 Catálogo comercial inicializado dinámicamente.');
@@ -280,16 +280,62 @@ app.put('/api/admin/productos/:id', (req, res) => {
 
 app.delete('/api/admin/productos/:id', (req, res) => {
   const { id } = req.params;
-  const queryDelete = 'DELETE FROM productos WHERE id = ?';
-  db.execute(queryDelete, [id], (err, result) => {
+  
+  // 1. Primero obtenemos el nombre del producto antes de borrarlo para poder guardarlo en la bitácora
+  const sqlBuscar = 'SELECT nombre FROM productos WHERE id = ?';
+  db.execute(sqlBuscar, [id], (err, results) => {
     if (err) return res.status(500).json({ exito: false, mensaje: err.message });
-    res.json({ exito: true, mensaje: "Producto eliminado correctamente de MySQL." });
+    if (results.length === 0) return res.status(404).json({ exito: false, mensaje: "Producto no encontrado." });
+    
+    const nombreProducto = results[0].nombre;
+
+    // 2. Procedemos a eliminar físicamente el artículo de la base de datos
+    const queryDelete = 'DELETE FROM productos WHERE id = ?';
+    db.execute(queryDelete, [id], (deleteErr) => {
+      if (deleteErr) return res.status(500).json({ exito: false, mensaje: deleteErr.message });
+      
+      // 3. Insertamos automáticamente la acción de borrado en la bitácora transaccional
+      const notaAuditoria = `Administrador eliminó permanentemente del catálogo el modelo: "${nombreProducto}" (ID #${id})`;
+      const sqlLog = "INSERT INTO bitacora (descripcion, fecha) VALUES (?, NOW())";
+      
+      db.execute(sqlLog, [notaAuditoria], (logErr) => {
+        if (logErr) console.error("Error al registrar bitácora de borrado:", logErr.message);
+        
+        // Respondemos con éxito al cliente
+        res.json({ exito: true, mensaje: "Producto eliminado correctamente de MySQL e historial actualizado." });
+      });
+    });
   });
 });
 
 app.get('/api/admin/reparar-base-datos', (req, res) => {
-  res.json({ exito: true, mensaje: "Sincronización exitosa. Estructura alineada a url_imagen." });
+  // 1. Vaciamos por completo la tabla de productos para forzar la reinyección limpia sin duplicar
+  db.query("TRUNCATE TABLE productos", (err) => {
+    if (err) return res.status(500).json({ exito: false, mensaje: "Error al limpiar tabla: " + err.message });
+
+    // 2. Insertamos el catálogo base con las rutas de imagen idénticas a tu carpeta local de Windows
+    const sqlInsert = "INSERT INTO productos (id, nombre, marca, precio, stock, url_imagen, categoria, descripcion) VALUES " +
+      "(1, 'Adidas Street Flex', 'Adidas', 2100.00, 15, 'images/adidas1.jpg', 'Lifestyle', 'Amortiguación cómoda para tu ritmo diario.'), " +
+      "(2, 'Jordan Street One', 'Jordan', 3200.00, 8, 'images/jordan_one.jpg', 'Lifestyle', 'Un clásico urbano con mucha personalidad.'), " +
+      "(3, 'Nike Air Max Pulse', 'Nike', 2500.00, 10, 'images/Nike air max.jpg', 'Running', 'Estilo retro icónico con el soporte de siempre.'), " +
+      "(4, 'Nike Pulse Red', 'Nike', 2400.00, 12, 'images/nike_pulse.jpg', 'Running', 'Energía pura y ligereza en cada una de tus pisadas.'), " +
+      "(5, 'Nike Revolution Volt', 'Nike', 1900.00, 20, 'images/nike_revolution.jpg', 'Running', 'Ligereza absoluta y soporte continuo.'), " +
+      "(6, 'Nike Revolution Runner', 'Nike', 1900.00, 5, 'images/nike1.jpg', 'Running', 'Diseñado para dominar la pista o el asfalto.'), " +
+      "(7, 'Nike Court Classic', 'Nike', 1800.00, 14, 'images/nike2.jpg', 'Training', 'Diseño clásico ideal para la cancha y la calle.'), " +
+      "(8, 'Puma Caracal White', 'Puma', 2200.00, 7, 'images/puma.jpg', 'Lifestyle', 'Limpio, atemporal y sumamente versátil en el día.'), " +
+      "(9, 'Puma Flex Black', 'Puma', 2150.00, 11, 'images/puma_flex.jpg', 'Lifestyle', 'Contraste audaz y corte ligero para un look urbano.'), " +
+      "(10, 'Adidas Jabbar DDMLM', 'Adidas', 2800.00, 15, 'images/banner_temporada.jpg', 'Lifestyle', 'Edición especial que rinde homenaje a la tradición del Día de Muertos.')";
+    db.query(sqlInsert, (insErr) => {
+      if (insErr) return res.status(500).json({ exito: false, mensaje: "Error al poblar catálogo: " + insErr.message });
+      
+      // 3. Dejamos constancia en el historial de que el inventario fue restablecido
+      db.query("INSERT INTO bitacora (descripcion, fecha) VALUES ('El sistema restauró exitosamente el catálogo comercial base a 9 modelos.', NOW())", () => {
+        res.json({ exito: true, mensaje: "¡Base de datos restaurada! Catálogo alineado a 9 modelos con éxito." });
+      });
+    });
+  });
 });
+
 
 // Manejo del Home (Bypass de Caché) y comodín SPA para redirección a index.html
 app.get('/', (req, res) => {
