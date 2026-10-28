@@ -661,12 +661,11 @@ body[data-acc-font="200"] .hero-image {
     min-height: 480px !important;    /* Le da un margen extra para que no choque */
 }
 /* ========================================================================== */
-/* CORRECCIÓN INTEGRAL: ANCLAJE DEL PANEL DE ACCESIBILIDAD                    */
+/* CORRECCIÓN INTEGRAL: POSICIONAMIENTO COMPATIBLE DE ACCESIBILIDAD            */
 /* ========================================================================== */
 
-/* Bloque universal que domina sobre cualquier filtro de daltonismo o modo oscuro */
-html body #acc-menu-window,
-html body .acc-window {
+/* Mantiene el panel fijo en su lugar original sin bloquear que JS lo oculte */
+html body #acc-menu-window.acc-window {
     position: fixed !important;
     bottom: 160px !important;
     right: 24px !important;
@@ -679,15 +678,6 @@ html body .acc-window {
     box-shadow: 0 12px 40px rgba(0,0,0,0.15) !important;
     z-index: 200005 !important;
     overflow: hidden !important;
-    display: block;
-}
-
-/* Evita que al activar filtros se altere el diseño de los botones internos */
-#acc-menu-window button, 
-#acc-menu-window select, 
-#acc-menu-window input {
-    position: relative !important;
-    z-index: 200006 !important;
 }
 
 /* EFECTO DE BLANCO Y NEGRO DIRECTO PARA ACCESIBILIDAD */

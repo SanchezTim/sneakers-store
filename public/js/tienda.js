@@ -410,7 +410,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const chkContrast = document.getElementById("acc-contrast");
   const chkCursor = document.getElementById("acc-cursor");
   const chkReading = document.getElementById("acc-reading-line");
-  const selectMises = document.getElementById("acc-mises");
+  const chkGrises = document.getElementById("acc-mises-grises");
   const readingGuide = document.getElementById("reading-guide-bar");
   const chkVoice = document.getElementById("acc-voice-reader");
   
@@ -427,7 +427,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if(chkDark) { body.setAttribute("data-acc-dark", config.dark); chkDark.checked = config.dark; }
     if(chkContrast) { body.setAttribute("data-acc-contrast", config.contrast); chkContrast.checked = config.contrast; }
     body.setAttribute("data-acc-font", config.font);
-    if(selectMises) { body.setAttribute("data-acc-mises", config.mises); selectMises.value = config.mises; }
+    if (chkGrises) { body.setAttribute("data-acc-mises", config.mises); chkGrises.checked = (config.mises === "grises"); }
     if(chkCursor) { body.setAttribute("data-acc-cursor", config.cursor); chkCursor.checked = config.cursor; }
     if(readingGuide && chkReading) { readingGuide.hidden = !config.reading; chkReading.checked = config.reading; }
     if(chkVoice) { chkVoice.checked = config.voice; body.setAttribute("data-acc-voice", config.voice); }
@@ -442,7 +442,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (chkContrast) chkContrast.addEventListener("change", (e) => { config.contrast = e.target.checked; aplicarConfiguracion(); });
   if (chkCursor) chkCursor.addEventListener("change", (e) => { config.cursor = e.target.checked; aplicarConfiguracion(); });
   if (chkReading) chkReading.addEventListener("change", (e) => { config.reading = e.target.checked; aplicarConfiguracion(); });
-  if (selectMises) selectMises.addEventListener("change", (e) => { config.mises = e.target.value; aplicarConfiguracion(); });
+  if (chkGrises) chkGrises.addEventListener("change", (e) => { config.mises = e.target.checked ? "grises" : "normal"; aplicarConfiguracion(); });
   if (chkVoice) chkVoice.addEventListener("change", (e) => { config.voice = e.target.checked; aplicarConfiguracion(); if(!config.voice) window.speechSynthesis.cancel(); });
 
   document.addEventListener("mouseover", (e) => {
