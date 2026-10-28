@@ -178,7 +178,7 @@ app.get('/api/admin/productos', (req, res) => {
       marca: p.marca || 'Sneakers',
       precio: p.precio ? parseFloat(p.precio) : 0.00,
       stock: p.stock !== undefined ? p.stock : 0,
-      url_imagen: p.url_imagen || 'images/nike1.jpg', // 👈 CORRECCIÓN AQUÍ: Mandamos la propiedad nativa original
+      url_imagen: p.url_imagen || 'images/nike1.jpg', 
       categoria: p.categoria || 'Lifestyle',
       descripcion: p.descripcion || ''
     }));
