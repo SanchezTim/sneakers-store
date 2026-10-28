@@ -420,19 +420,20 @@
 .acc-floating-trigger:hover { transform: scale(1.1); }
 
 .acc-window {
-  position: fixed;
-  bottom: 160px;
-  right: 24px;
-  width: 340px;
-  background: white;
-  border-radius: 16px;
-  border: 1px solid #e9e7e1;
-  box-shadow: 0 12px 40px rgba(0,0,0,0.15);
-  z-index: 100001;
-  overflow: hidden;
-  font-family: sans-serif;
-  color: #20201e;
+  position: fixed !important;
+  bottom: 160px !important;
+  right: 24px !important;
+  width: 340px !important;
+  background: white !important;
+  border-radius: 16px !important;
+  border: 1px solid #e9e7e1 !important;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.15) !important;
+  z-index: 200000 !important; 
+  overflow: hidden !important;
+  font-family: sans-serif !important;
+  color: #20201e !important;
 }
+
 .acc-header {
   background: #0056b3;
   color: white;
@@ -658,4 +659,8 @@ body[data-acc-font="150"] .hero-image,
 body[data-acc-font="200"] .hero-image {
     height: auto !important;          /* Permite que el contenedor crezca con el texto */
     min-height: 480px !important;    /* Le da un margen extra para que no choque */
+}
+/* EFECTO DE BLANCO Y NEGRO PARA ACCESIBILIDAD */
+body[data-acc-mises="grises"] {
+    filter: grayscale(100%) !important;
 }
