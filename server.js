@@ -166,20 +166,21 @@ app.get('/api/admin/stats', (req, res) => {
     res.json({ exito: true, data: results });
   });
 });
-
 app.get('/api/admin/productos', (req, res) => {
+  // Consulta limpia con ordenamiento descriptivo
   const query = 'SELECT id, nombre, marca, precio, stock, url_imagen, categoria, descripcion FROM productos ORDER BY id DESC';
   
-  // 🛑 CORRECCIÓN CRÍTICA: Cambiado db.execute por db.query
+  // 🛑 USAMOS DIRECTAMENTE .query() PARA LECTURAS COMPLEJAS CON ORDER BY
   db.query(query, (err, results) => {
     if (err) {
       console.error("❌ Error interno en la consulta de inventario:", err.message);
       return res.status(500).json({ exito: false, mensaje: err.message });
     }
     
-    // Aseguramos que results sea un arreglo válido antes de usar .map()
+    // Validamos de forma estricta que venga un array de datos de la base de datos
     const listaProductos = Array.isArray(results) ? results : [];
     
+    // Mapeo seguro a prueba de valores nulos (NULL) de MySQL
     const productosNormalizados = listaProductos.map(p => ({
       id: p.id,
       nombre: p.nombre || 'Modelo Sin Nombre', 
@@ -194,7 +195,6 @@ app.get('/api/admin/productos', (req, res) => {
     res.json({ exito: true, productos: productosNormalizados });
   });
 });
-
 
 app.get('/api/admin/reparar-base-datos', (req, res) => {
   res.json({ exito: true, mensaje: "Sincronización exitosa. Estructura alineada a url_imagen." });
