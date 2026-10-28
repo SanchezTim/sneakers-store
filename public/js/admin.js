@@ -46,13 +46,34 @@ window.cargarDashboardCompleto = function() {
     .then(res => {
       const tbody = document.getElementById("tabla-admin-productos");
       if (!tbody) {
-        console.warn("⚠️ Nota: No se encontró el elemento 'tabla-admin-productos' en esta vista.");
+        console.warn(" Nota: No se encontró el elemento 'tabla-admin-productos' en esta vista.");
         return;
       }
-      
-      tbody.innerHTML = ""; 
+          tbody.innerHTML = "";
 
-      const arrProductos = res.productos || (Array.isArray(res) ? res : []);
+    const arrProductos = res.productos || (Array.isArray(res) ? res : []);
+
+    // >>> EMPIEZA EL CÓDIGO NUEVO A AGREGAR <<<
+    let totalModelos = arrProductos.length;
+    let existenciaTotalPares = 0;
+    let modelosAlertaStock = 0;
+
+    arrProductos.forEach(tenis => {
+        const cantidad = Number(tenis.stock) || 0;
+        existenciaTotalPares += cantidad;
+
+        // Si el calzado tiene 3 unidades o menos, cuenta como alerta (según tu línea 59)
+        if (cantidad <= 3) {
+            modelosAlertaStock++;
+        }
+    });
+
+    if (document.getElementById("kpi-modelos")) document.getElementById("kpi-modelos").innerText = totalModelos;
+    if (document.getElementById("kpi-stock")) document.getElementById("kpi-stock").innerText = `${existenciaTotalPares} pares`;
+    if (document.getElementById("kpi-alertas")) {
+        document.getElementById("kpi-alertas").innerText = `${modelosAlertaStock} modelos`;
+        document.getElementById("kpi-alertas").style.color = modelosAlertaStock > 0 ? "#d93838" : "";
+    }
 
       if (arrProductos.length > 0) {
         arrProductos.forEach(tenis => {
