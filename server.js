@@ -313,7 +313,7 @@ app.get('/api/admin/reparar-base-datos', (req, res) => {
   db.query("TRUNCATE TABLE productos", (err) => {
     if (err) return res.status(500).json({ exito: false, mensaje: "Error al limpiar tabla: " + err.message });
 
-    // 2. Insertamos el catálogo base con las rutas de imagen idénticas a tu carpeta local de Windows
+    // 2. Insertamos el catálogo base con las rutas de imagen idénticas a tu carpeta local de Windows y comas correctas
     const sqlInsert = "INSERT INTO productos (id, nombre, marca, precio, stock, url_imagen, categoria, descripcion) VALUES " +
       "(1, 'Adidas Street Flex', 'Adidas', 2100.00, 15, 'images/adidas1.jpg', 'Lifestyle', 'Amortiguación cómoda para tu ritmo diario.'), " +
       "(2, 'Jordan Street One', 'Jordan', 3200.00, 8, 'images/jordan_one.jpg', 'Lifestyle', 'Un clásico urbano con mucha personalidad.'), " +
@@ -325,17 +325,17 @@ app.get('/api/admin/reparar-base-datos', (req, res) => {
       "(8, 'Puma Caracal White', 'Puma', 2200.00, 7, 'images/puma.jpg', 'Lifestyle', 'Limpio, atemporal y sumamente versátil en el día.'), " +
       "(9, 'Puma Flex Black', 'Puma', 2150.00, 11, 'images/puma_flex.jpg', 'Lifestyle', 'Contraste audaz y corte ligero para un look urbano.'), " +
       "(10, 'Adidas Jabbar DDMLM', 'Adidas', 2800.00, 15, 'images/banner_temporada.jpg', 'Lifestyle', 'Edición especial que rinde homenaje a la tradición del Día de Muertos.')";
+
     db.query(sqlInsert, (insErr) => {
       if (insErr) return res.status(500).json({ exito: false, mensaje: "Error al poblar catálogo: " + insErr.message });
       
       // 3. Dejamos constancia en el historial de que el inventario fue restablecido
-      db.query("INSERT INTO bitacora (descripcion, fecha) VALUES ('El sistema restauró exitosamente el catálogo comercial base a 9 modelos.', NOW())", () => {
-        res.json({ exito: true, mensaje: "¡Base de datos restaurada! Catálogo alineado a 9 modelos con éxito." });
+      db.query("INSERT INTO bitacora (descripcion, fecha) VALUES ('El sistema restauró exitosamente el catálogo comercial base a 10 modelos.', NOW())", () => {
+        res.json({ exito: true, mensaje: "¡Base de datos restaurada! Catálogo alineado a 10 modelos con éxito." });
       });
     });
   });
 });
-
 
 // Manejo del Home (Bypass de Caché) y comodín SPA para redirección a index.html
 app.get('/', (req, res) => {
