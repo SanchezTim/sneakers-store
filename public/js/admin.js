@@ -37,17 +37,16 @@ window.cambiarPestañaAdmin = function(identificadorPane) {
     }
   }
 };
-
 window.cargarDashboardCompleto = function() {
   console.log("🔄 Sincronizando datos con el panel de administración...");
   
-  // 1. DESCARGAR E INYECTAR PRODUCTOS (INVENTARIO)
+  // 1. CARGAR E INYECTAR PRODUCTOS (INVENTARIO)
   fetch(`${URL_API_LOCAL}/admin/productos`)
     .then(res => res.json())
     .then(res => {
       const tbody = document.getElementById("tabla-admin-productos");
       if (!tbody) {
-        console.warn("⚠️ No se encontró el contenedor 'tabla-admin-productos' en el DOM.");
+        console.warn("⚠️ Nota: No se encontró el elemento 'tabla-admin-productos' en esta vista.");
         return;
       }
       
@@ -86,15 +85,13 @@ window.cargarDashboardCompleto = function() {
       }
     })
     .catch(err => console.error("Error al descargar inventario:", err));
-
-  // 2. DESCARGAR E INYECTAR BITÁCORA
+  // 2. CARGAR E INYECTAR BITÁCORA
   fetch(`${URL_API_LOCAL}/admin/movimientos`)
     .then(res => res.json())
     .then(res => {
       const logBox = document.getElementById("bitacora-movimientos-lista");
       if (!logBox) return;
       logBox.innerHTML = "";
-
       if (res.exito && res.movimientos && res.movimientos.length > 0) {
         res.movimientos.forEach(log => {
           const hora = new Date(log.fecha).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
@@ -105,35 +102,30 @@ window.cargarDashboardCompleto = function() {
                 <span style="font-weight:500; font-size:11px; margin-left:auto;">⏱️ ${hora}</span>
               </div>
               <p style="margin:0; color:var(--ink); font-weight:500;">${String(log.descripcion)}</p>
-            </div>
-          `;
+            </div>`;
         });
       } else {
         logBox.innerHTML = `<div style="text-align:center; color:var(--muted); font-size:12px; padding:20px 0;">Sin registros históricos.</div>`;
       }
-    })
-    .catch(err => console.error("Error al mapear bitácora:", err));
-
-  // 3. DESCARGAR E INYECTAR USUARIOS (CON FILTRO DE SEGURIDAD CONTRA ERRORES CRÍTICOS)
+    }).catch(err => console.error("Error al mapear bitácora:", err));
+  // 3. CARGAR E INYECTAR USUARIOS (CON VALIDACIÓN DE SEGURIDAD ANTICAÍDAS)
   fetch(`${URL_API_LOCAL}/admin/usuarios`)
     .then(res => res.json())
     .then(res => {
       const todasLasTablas = document.querySelectorAll("table tbody");
-      // CORRECCIÓN: Si no existe una segunda tabla en pantalla todavía, salimos limpiamente sin tirar error
+      
+      // CORRECCIÓN MINUCIOSA: Si la tabla no está en el DOM actual, salimos sin interrumpir el flujo
       if (!todasLasTablas || todasLasTablas.length < 2) {
-        console.log("La tabla de usuarios no está visible en esta sección actualmente.");
-        return; 
+        console.log("ℹ️ La tabla de usuarios no está renderizada en la sección activa actualmente.");
+        return;
       }
       
       let tbodyUsuarios = todasLasTablas[1];
       tbodyUsuarios.innerHTML = "";
-
+      
       if (res.exito && res.usuarios) {
         res.usuarios.forEach(user => {
-          const rolBadge = user.rol === 'admin' 
-            ? 'background:#fff2e9; color:var(--orange); font-weight:800; padding:2px 8px; border-radius:12px; font-size:11px;' 
-            : 'background:#f0efea; color:var(--muted); font-weight:600; padding:2px 8px; border-radius:12px; font-size:11px;';
-          
+          const rolBadge = user.rol === 'admin' ? 'background:#fff2e9; color:var(--orange); font-weight:800; padding:2px 8px; border-radius:12px; font-size:11px;' : 'background:#f0efea; color:var(--muted); font-weight:600; padding:2px 8px; border-radius:12px; font-size:11px;';
           tbodyUsuarios.innerHTML += `
             <tr style="border-bottom: 1px solid var(--line);">
               <td style="padding:12px 8px; color:var(--muted);">#${user.id}</td>
@@ -144,14 +136,11 @@ window.cargarDashboardCompleto = function() {
                 <button onclick="window.abrirModalRol(${user.id}, '${String(user.rol)}', '${String(user.nombre).replace(/'/g, "\\'")}')" style="background:none; border:none; cursor:pointer; font-size:1.1rem;">⚙️</button>
                 <button onclick="window.ejecutarEliminarUsuario(${user.id}, '${String(user.nombre).replace(/'/g, "\\'")}')" style="background:none; border:none; color:#f44336; cursor:pointer; font-size:1.1rem; margin-left:6px;">🗑️</button>
               </td>
-            </tr>
-          `;
+            </tr>`;
         });
       }
-    })
-    .catch(err => console.error("Error al descargar listado de usuarios:", err));
+    }).catch(err => console.error("Error al descargar listado de usuarios:", err));
 };
-
 window.abrirModalStock = function(id, stockActual, nombreProducto, precioActual, marcaActual, imagenActual, categoriaActual, descripcionActual) {
   const overlay = document.getElementById("modalStockOverlay");
   const titulo = document.getElementById("modalProductoTitulo");
@@ -159,7 +148,6 @@ window.abrirModalStock = function(id, stockActual, nombreProducto, precioActual,
 
   if (!id) {
     if (titulo) titulo.innerText = "Registrar Nuevo Calzado";
-    document.getElementById("modProductoId").value = "";
     document.getElementById("modNombre").value = "";
     document.getElementById("modMarca").value = "Nike";
     document.getElementById("modPrecio").value = "";
@@ -186,7 +174,6 @@ window.cerrarModalStock = function() {
   const overlay = document.getElementById("modalStockOverlay");
   if (overlay) overlay.style.display = "none"; 
 };
-
 window.procesarGuardarProducto = function() {
   const id = document.getElementById("modProductoId").value;
   const sesion = JSON.parse(localStorage.getItem("usuario"));
