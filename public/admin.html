@@ -85,9 +85,11 @@
           <div class="admin-table-card">
           <div class="inventory-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding-bottom: 5px;">
           <h3 class="pane-subheading" style="margin: 0;">Catálogo de Calzado en Existencia</h3>
-          <button id="btnAbrirCrearProducto" onclick="window.abrirModalStock('', '', '', '')" style="background-color: #ff5722; color: white; border: none; padding: 8px 14px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.9rem; display: flex; align-items: center; gap: 6px;">
-            ➕ Añadir Nuevo Producto
-          </button>
+          <!-- CORRECCIÓN DEL BOTÓN AÑADIR (Líneas 88-90): -->
+          <button id="btnAbrirCrearProducto" onclick="window.abrirModalStock(); window.cambiarPestañaAdmin('nuevo-producto');" style="background-color: #ff6b00; color: white; border: none; padding: 10px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+          ➕ Añadir Nuevo Producto
+        </button>
+
         </div>
             <table class="admin-table">
               <thead>
@@ -108,41 +110,78 @@
         </section>
 
         <!-- PESTAÑA: AÑADIR PRODUCTO -->
-        <section id="pane-nuevo-producto" class="dashboard-pane">
-          <div class="admin-table-card" style="max-width: 600px;">
-            <h3 class="pane-subheading">Registrar Nuevo Modelo al Catálogo</h3>
-            <form id="form-nuevo-producto-admin" onsubmit="procesarCrearProducto(event)">
-              <div class="modal-form-group" style="margin-bottom: 16px;">
-                <label for="new-prod-nombre">Nombre Comercial del Calzado</label>
-                <input type="text" id="new-prod-nombre" placeholder="Ej. Nike Air Jordan Retro" required>
-              </div>
-              <div class="modal-form-group" style="margin-bottom: 16px;">
-                <label for="new-prod-marca">Marca / Distribuidor</label>
-                <select id="new-prod-marca">
-                  <option value="Nike">Nike</option>
-                  <option value="Adidas">Adidas</option>
-                  <option value="Puma">Puma</option>
-                  <option value="Jordan">Jordan</option>
-                </select>
-              </div>
-              <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px; margin-bottom: 16px;">
-                <div class="modal-form-group">
-                  <label for="new-prod-precio">Precio Regular ($ MXN)</label>
-                  <input type="number" id="new-prod-precio" placeholder="Ej. 2499" required>
-                </div>
-                <div class="modal-form-group">
-                  <label for="new-prod-oferta">Precio de Oferta</label>
-                  <input type="number" id="new-prod-oferta" placeholder="Ej. 1899">
-                </div>
-              </div>
-              <div class="modal-form-group" style="margin-bottom: 24px;">
-                <label for="new-prod-stock">Stock Físico Inicial</label>
-                <input type="number" id="new-prod-stock" placeholder="Ej. 10" required>
-              </div>
-              <button type="submit" class="btn-sync-database" style="width: 100%; padding: 12px;">Registrar Modelo</button>
-            </form>
-          </div>
-        </section>
+    <section id="pane-nuevo-producto" class="dashboard-pane">
+  <div class="admin-table-card" style="max-width: 600px;">
+    <h3 class="pane-subheading" id="modalProductoTitulo">Registrar Nuevo Modelo al Catálogo</h3>
+    
+    <!-- 🛑 CORRECCIÓN DE LA FUNCIÓN ONSUBMIT -->
+    <form id="form-nuevo-producto-admin" onsubmit="event.preventDefault(); window.procesarGuardarProducto();">
+      
+      <!-- INPUT OCULTO PARA EL ID (Obligatorio para que funcione el script) -->
+      <input type="hidden" id="modProductoId" value="">
+
+      <div class="modal-form-group" style="margin-bottom: 16px;">
+        <label for="modNombre">Nombre Comercial del Calzado</label>
+        <!-- 🛑 CORRECCIÓN DEL ID: Debe ser modNombre -->
+        <input type="text" id="modNombre" placeholder="Ej. Nike Air Jordan Retro" required>
+      </div>
+
+      <div class="modal-form-group" style="margin-bottom: 16px; display: flex; gap: 16px;">
+        <div style="flex: 1;">
+          <label for="modMarca">Marca / Distribuidor</label>
+          <!-- 🛑 CORRECCIÓN DEL ID: Debe ser modMarca -->
+          <select id="modMarca">
+            <option value="Nike">Nike</option>
+            <option value="Adidas">Adidas</option>
+            <option value="Puma">Puma</option>
+            <option value="Jordan">Jordan</option>
+          </select>
+        </div>
+        <div style="flex: 1;">
+          <label for="modCategoria">Categoría / Estilo</label>
+          <!-- 🛑 CORRECCIÓN DEL ID: Debe ser modCategoria -->
+          <select id="modCategoria">
+            <option value="Lifestyle">Lifestyle</option>
+            <option value="Running">Running</option>
+            <option value="Training">Training</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="modal-form-group" style="margin-bottom: 16px;">
+        <label for="modDescripcion">Descripción Comercial del Calzado</label>
+        <!-- 🛑 CORRECCIÓN DEL ID: Debe ser modDescripcion -->
+        <textarea id="modDescripcion" placeholder="Escribe las características clave del modelo..." rows="3"></textarea>
+      </div>
+
+      <div class="modal-form-group" style="margin-bottom: 16px; display: flex; gap: 16px;">
+        <div style="flex: 1;">
+          <label for="modPrecio">Precio de Venta ($)</label>
+          <!-- 🛑 CORRECCIÓN DEL ID: Debe ser modPrecio -->
+          <input type="number" id="modPrecio" step="0.01" placeholder="0.00" required>
+        </div>
+        <div style="flex: 1;">
+          <label for="modStock">Unidades en Existencia (Stock)</label>
+          <!-- 🛑 CORRECCIÓN DEL ID: Debe ser modStock -->
+          <input type="number" id="modStock" placeholder="0" required>
+        </div>
+      </div>
+
+      <div class="modal-form-group" style="margin-bottom: 24px;">
+        <label for="modImagen">Enlace o Ruta de la Imagen (.jpg, .png)</label>
+        <!-- 🛑 CORRECCIÓN DEL ID: Debe ser modImagen -->
+        <input type="text" id="modImagen" placeholder="Ej. images/nike1.jpg">
+      </div>
+
+      <div style="display: flex; gap: 12px; justify-content: flex-end;">
+        <button type="button" onclick="window.cambiarPestañaAdmin('inventario')" style="background-color: #e0e0e0; color: #333; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer;">Cancelar</button>
+        <button type="submit" style="background-color: #ff6b00; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: 600;">Guardar Cambios</button>
+      </div>
+
+    </form>
+  </div>
+</section>
+
 
         <!-- PESTAÑA: GESTIÓN DE CLIENTES -->
         <section id="pane-usuarios" class="dashboard-pane">
