@@ -51,48 +51,55 @@ db.getConnection((err, connection) => {
       );
     `;
 
+    // Ejecución estructurada de tablas base
     connection.query(scriptTablas, (error) => {
       if (error) {
         console.error('⚠️ Error al integrar tablas:', error.message);
-      } else {
-        console.log('✅ Tablas base verified en MySQL remota.');
+        connection.release(); // Solamente liberamos en caso de un error fatal inicial
+        return;
+      }
+
+      console.log('✅ Tablas base verified en MySQL remota.');
         
-        // 1. Sincronización e inyección incremental de columnas a la tabla productos
-        connection.query("ALTER TABLE productos ADD COLUMN IF NOT EXISTS url_imagen VARCHAR(500) DEFAULT 'images/nike1.jpg'", () => {
-          connection.query("ALTER TABLE productos ADD COLUMN IF NOT EXISTS categoria VARCHAR(50) DEFAULT 'Lifestyle'", () => {
-            connection.query("ALTER TABLE productos ADD COLUMN IF NOT EXISTS descripcion TEXT", () => {
+      // 1. Sincronización e inyección incremental de columnas a la tabla productos
+      connection.query("ALTER TABLE productos ADD COLUMN IF NOT EXISTS url_imagen VARCHAR(500) DEFAULT 'images/nike1.jpg'", () => {
+        connection.query("ALTER TABLE productos ADD COLUMN IF NOT EXISTS categoria VARCHAR(50) DEFAULT 'Lifestyle'", () => {
+          connection.query("ALTER TABLE productos ADD COLUMN IF NOT EXISTS descripcion TEXT", () => {
               
-              // 2. Verificación de registros existentes para evitar truncar datos manuales del usuario
-              connection.query('SELECT COUNT(*) as total FROM productos', (countErr, countRes) => {
-                if (!countErr && countRes[0] && countRes[0].total === 0) {
-                  const sqlInsert = "INSERT INTO productos (id, nombre, marca, precio, stock, url_imagen, categoria, descripcion) VALUES " +
-                    "(1, 'Adidas Street Flex', 'Adidas', 2100.00, 15, 'images/adidas1.jpg', 'Lifestyle', 'Amortiguación cómoda para tu ritmo diario.'), " +
-                    "(2, 'Jordan Street One', 'Jordan', 3200.00, 8, 'images/jordan_one.jpg', 'Lifestyle', 'Un clásico urbano con mucha personalidad.'), " +
-                    "(3, 'Nike Air Max Pulse', 'Nike', 2500.00, 10, 'images/Nike air max.jpg', 'Running', 'Estilo retro icónico con el soporte de siempre.'), " +
-                    "(4, 'Nike Pulse Red', 'Nike', 2400.00, 12, 'images/nike_pulse.jpg', 'Running', 'Energía pura y ligereza en cada una de tus pisadas.'), " +
-                    "(5, 'Nike Revolution Volt', 'Nike', 1900.00, 20, 'images/nike_revolution.jpg', 'Running', 'Ligereza absoluta y soporte continuo.'), " +
-                    "(6, 'Nike Revolution Runner', 'Nike', 1900.00, 5, 'images/nike1.jpg', 'Running', 'Diseñado para dominar la pista o el asfalto.'), " +
-                    "(7, 'Nike Court Classic', 'Nike', 1800.00, 14, 'images/nike2.jpg', 'Training', 'Diseño clásico ideal para la cancha y la calle.'), " +
-                    "(8, 'Puma Caracal White', 'Puma', 2200.00, 7, 'images/puma.jpg', 'Lifestyle', 'Limpio, atemporal y sumamente versátil en el día.'), " +
-                    "(9, 'Puma Flex Black', 'Puma', 2150.00, 11, 'images/puma_flex.jpg', 'Lifestyle', 'Contraste audaz y corte ligero para un look urbano.')";
+            // 2. Verificación de registros existentes para evitar duplicar catálogo base
+            connection.query('SELECT COUNT(*) as total FROM productos', (countErr, countRes) => {
+              const totalRegistros = (!countErr && countRes && countRes[0]) ? (countRes[0].total ?? 0) : -1;
 
-                  connection.query(sqlInsert, (insErr) => {
-                    if (insErr) console.error('Error al poblar catálogo base:', insErr.message);
-                    else console.log('📦 Catálogo comercial inicializado dinámicamente.');
-                  });
-                } else {
-                  console.log('ℹ️ Base de datos activa. Manteniendo los registros y URLs existentes.');
-                }
-              });
+              if (totalRegistros === 0) {
+                const sqlInsert = "INSERT INTO productos (id, nombre, marca, precio, stock, url_imagen, categoria, descripcion) VALUES " +
+                  "(1, 'Adidas Street Flex', 'Adidas', 2100.00, 15, 'images/adidas1.jpg', 'Lifestyle', 'Amortiguación cómoda para tu ritmo diario.'), " +
+                  "(2, 'Jordan Street One', 'Jordan', 3200.00, 8, 'images/jordan_one.jpg', 'Lifestyle', 'Un clásico urbano con mucha personalidad.'), " +
+                  "(3, 'Nike Air Max Pulse', 'Nike', 2500.00, 10, 'images/Nike air max.jpg', 'Running', 'Estilo retro icónico con el soporte de siempre.'), " +
+                  "(4, 'Nike Pulse Red', 'Nike', 2400.00, 12, 'images/nike_pulse.jpg', 'Running', 'Energía pura y ligereza en cada una de tus pisadas.'), " +
+                  "(5, 'Nike Revolution Volt', 'Nike', 1900.00, 20, 'images/nike_revolution.jpg', 'Running', 'Ligereza absoluta y soporte continuo.'), " +
+                  "(6, 'Nike Revolution Runner', 'Nike', 1900.00, 5, 'images/nike1.jpg', 'Running', 'Diseñado para dominar la pista o el asfalto.'), " +
+                  "(7, 'Nike Court Classic', 'Nike', 1800.00, 14, 'images/nike2.jpg', 'Training', 'Diseño clásico ideal para la cancha y la calle.'), " +
+                  "(8, 'Puma Caracal White', 'Puma', 2200.00, 7, 'images/puma.jpg', 'Lifestyle', 'Limpio, atemporal y sumamente versátil en el día.'), " +
+                  "(9, 'Puma Flex Black', 'Puma', 2150.00, 11, 'images/puma_flex.jpg', 'Lifestyle', 'Contraste audaz y corte ligero para un look urbano.')";
 
+                connection.query(sqlInsert, (insErr) => {
+                  if (insErr) console.error('Error al poblar catálogo base:', insErr.message);
+                  else console.log('📦 Catálogo comercial inicializado dinámicamente.');
+                  connection.release(); // 💎 CORRECCIÓN: Liberamos la conexión HASTA QUE TODO TERMINÓ
+                });
+              } else {
+                console.log('ℹ️ Base de datos activa. Manteniendo los registros y dejas las conexiones abiertas de respaldo.');
+                connection.release(); // 💎 CORRECCIÓN: Liberamos la conexión HASTA QUE TODO TERMINÓ
+              }
             });
+
           });
         });
-      }
-      connection.release();
+      });
     });
   }
 });
+
 // ==========================================================================
 // RUTAS PÚBLICAS (AUTENTICACIÓN Y CATÁLOGO DE LA TIENDA CLIENTE)
 // ==========================================================================
