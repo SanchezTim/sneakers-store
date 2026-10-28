@@ -52,8 +52,11 @@ window.cargarDashboardCompleto = function() {
       
       tbody.innerHTML = ""; 
 
-      if (res.exito && res.productos) {
-        res.productos.forEach(tenis => {
+      // CORRECCIÓN TOLERANTE: Obtenemos el arreglo de productos sin importar cómo responda el backend
+      const arrProductos = res.productos || (Array.isArray(res) ? res : []);
+
+      if (arrProductos.length > 0) {
+        arrProductos.forEach(tenis => {
           const alertaStyle = Number(tenis.stock || 0) <= 3 
             ? 'color:#d93838; font-weight:800; background:#fff0f0; padding:2px 6px; border-radius:4px;' 
             : 'font-weight:700;';
@@ -82,9 +85,12 @@ window.cargarDashboardCompleto = function() {
             </tr>
           `;
         });
+      } else {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:20px; color:var(--muted);">No se encontraron productos en el inventario.</td></tr>`;
       }
     })
     .catch(err => console.error("Error al descargar inventario:", err));
+
   // 2. CARGAR E INYECTAR BITÁCORA
   fetch(`${URL_API_LOCAL}/admin/movimientos`)
     .then(res => res.json())

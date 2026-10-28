@@ -170,14 +170,19 @@ app.get('/api/admin/stats', (req, res) => {
 app.get('/api/admin/productos', (req, res) => {
   const query = 'SELECT id, nombre, marca, precio, stock, url_imagen, categoria, descripcion FROM productos ORDER BY id DESC';
   db.execute(query, [], (err, results) => {
-    if (err) return res.status(500).json({ exito: false, mensaje: err.message });
+    if (err) {
+      return res.status(500).json({ exito: false, mensaje: err.message });
+    }
     
-    const productosNormalizados = results.map(p => ({
+    // Aseguramos de que results sea un arreglo válido antes de usar map
+    const listaProductos = Array.isArray(results) ? results : [];
+    
+    const productosNormalizados = listaProductos.map(p => ({
       id: p.id,
-      nombre: p.nombre, 
+      nombre: p.nombre || 'Modelo Sin Nombre', 
       marca: p.marca || 'Sneakers',
       precio: p.precio ? parseFloat(p.precio) : 0.00,
-      stock: p.stock !== undefined ? p.stock : 0,
+      stock: p.stock !== undefined && p.stock !== null ? parseInt(p.stock, 10) : 0,
       url_imagen: p.url_imagen || 'images/nike1.jpg', 
       categoria: p.categoria || 'Lifestyle',
       descripcion: p.descripcion || ''
