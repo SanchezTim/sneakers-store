@@ -9,8 +9,10 @@ const PORT = process.env.PORT || 3000;
 app.use(cors());
 app.use(express.json());
 
+// Servir archivos estáticos de la carpeta public
 app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
 
+// Configuración del pool de conexiones para MySQL en Clever Cloud
 const db = mysql.createPool({
   multipleStatements: true,
   host: process.env.MYSQL_ADDON_HOST || 'localhost',
@@ -22,7 +24,6 @@ const db = mysql.createPool({
   connectionLimit: 10,
   queueLimit: 0
 });
-
 db.getConnection((err, connection) => {
   if (err) {
     console.error('❌ Error crítico al conectar con MySQL:', err.message);
@@ -51,26 +52,26 @@ db.getConnection((err, connection) => {
       );
     `;
 
-    // Ejecución estructurada de tablas base
     connection.query(scriptTablas, (error) => {
       if (error) {
         console.error('⚠️ Error al integrar tablas:', error.message);
-        connection.release(); // Solamente liberamos en caso de un error fatal inicial
+        connection.release();
         return;
       }
 
-      console.log('✅ Tablas base verified en MySQL remota.');
+      console.log('✅ Tablas base verificadas en MySQL remota.');
         
-      // 1. Sincronización e inyección incremental de columnas a la tabla productos
+      // Inyección incremental de columnas a la tabla productos
       connection.query("ALTER TABLE productos ADD COLUMN IF NOT EXISTS url_imagen VARCHAR(500) DEFAULT 'images/nike1.jpg'", () => {
         connection.query("ALTER TABLE productos ADD COLUMN IF NOT EXISTS categoria VARCHAR(50) DEFAULT 'Lifestyle'", () => {
           connection.query("ALTER TABLE productos ADD COLUMN IF NOT EXISTS descripcion TEXT", () => {
               
-            // 2. Verificación de registros existentes para evitar duplicar catálogo base
+            // Verificación de registros existentes para evitar duplicar catálogo
             connection.query('SELECT COUNT(*) as total FROM productos', (countErr, countRes) => {
               const totalRegistros = (!countErr && countRes && countRes[0]) ? (countRes[0].total ?? 0) : -1;
 
               if (totalRegistros === 0) {
+                // CORRECCIÓN: Nombres de imágenes alineados al 100% con tu carpeta de Windows
                 const sqlInsert = "INSERT INTO productos (id, nombre, marca, precio, stock, url_imagen, categoria, descripcion) VALUES " +
                   "(1, 'Adidas Street Flex', 'Adidas', 2100.00, 15, 'images/adidas1.jpg', 'Lifestyle', 'Amortiguación cómoda para tu ritmo diario.'), " +
                   "(2, 'Jordan Street One', 'Jordan', 3200.00, 8, 'images/jordan_one.jpg', 'Lifestyle', 'Un clásico urbano con mucha personalidad.'), " +
@@ -85,11 +86,11 @@ db.getConnection((err, connection) => {
                 connection.query(sqlInsert, (insErr) => {
                   if (insErr) console.error('Error al poblar catálogo base:', insErr.message);
                   else console.log('📦 Catálogo comercial inicializado dinámicamente.');
-                  connection.release(); // 💎 CORRECCIÓN: Liberamos la conexión HASTA QUE TODO TERMINÓ
+                  connection.release();
                 });
               } else {
-                console.log('ℹ️ Base de datos activa. Manteniendo los registros y dejas las conexiones abiertas de respaldo.');
-                connection.release(); // 💎 CORRECCIÓN: Liberamos la conexión HASTA QUE TODO TERMINÓ
+                console.log('ℹ️ Base de datos activa. Manteniendo los registros de Clever Cloud.');
+                connection.release();
               }
             });
 
@@ -99,9 +100,8 @@ db.getConnection((err, connection) => {
     });
   }
 });
-
 // ==========================================================================
-// RUTAS PÚBLICAS (AUTENTICACIÓN Y CATÁLOGO DE LA TIENDA CLIENTE)
+// RUTAS PÚBLICAS
 // ==========================================================================
 app.post('/api/login', (req, res) => {
   const { email, password } = req.body;
@@ -133,16 +133,18 @@ app.post('/api/register', (req, res) => {
 });
 
 app.get('/api/productos', (req, res) => {
-  // CORRECCIÓN: Leemos explícitamente las columnas reales de la base de datos remota
   const query = 'SELECT id, nombre, marca, precio, stock, url_imagen, categoria, descripcion FROM productos ORDER BY id DESC';
   db.execute(query, [], (err, results) => {
     if (err) return res.status(500).json({ exito: false, mensaje: err.message });
     
+    // Mapeo seguro tolerante a nulos para la vista del cliente
     const productosMapeados = results.map(p => ({
       id: p.id,
       nombre: p.nombre || "Modelo Exclusivo",
+      marca: p.marca || "Sneakers",
       precio: p.precio ? parseFloat(p.precio) : 0.00,
-      imagen: p.url_imagen || "images/nike1.jpg", 
+      url_imagen: p.url_imagen || "images/nike1.jpg", 
+      imagen: p.url_imagen || "images/nike1.jpg", // Doble compatibilidad por si acaso
       categoria: p.categoria || "Lifestyle", 
       descripcion: p.descripcion || `Modelo exclusivo de la marca ${p.marca || 'Sneakers'}.`,
       etiqueta: (p.stock && p.stock <= 3) ? "¡ÚLTIMOS PARES!" : "SNEAKERS"
@@ -164,7 +166,7 @@ app.put('/api/usuarios/password', (req, res) => {
   });
 });
 // ==========================================================================
-// RUTAS ADMINISTRATIVAS (KPIS, SECCIONES Y GESTIÓN CRUD PRO UNIFICADO)
+// RUTAS ADMINISTRATIVAS - PARTE 1 (ESTADÍSTICAS, BITÁCORA Y USUARIOS)
 // ==========================================================================
 app.get('/api/admin/stats', (req, res) => {
   const query = `SELECT COUNT(*) as total_modelos, SUM(stock) as stock_total, SUM(CASE WHEN stock <= 3 THEN 1 ELSE 0 END) as stock_bajo FROM productos`;
@@ -172,40 +174,6 @@ app.get('/api/admin/stats', (req, res) => {
     if (err) return res.status(500).json({ exito: false, mensaje: err.message });
     res.json({ exito: true, data: results });
   });
-});
-app.get('/api/admin/productos', (req, res) => {
-  // Consulta limpia con ordenamiento descriptivo
-  const query = 'SELECT id, nombre, marca, precio, stock, url_imagen, categoria, descripcion FROM productos ORDER BY id DESC';
-  
-  // 🛑 CORRECCIÓN CRÍTICA: Añadido el arreglo de parámetros [] obligatorio antes del callback
-  db.query(query, [], (err, results) => {
-    if (err) {
-      console.error("❌ Error interno en la consulta de inventario:", err.message);
-      return res.status(500).json({ exito: false, mensaje: err.message });
-    }
-    
-    // Validamos de forma estricta que venga un array válido de la base de datos
-    const listaProductos = Array.isArray(results) ? results : [];
-    
-    // Mapeo seguro a prueba de valores nulos (NULL) de MySQL
-    const productosNormalizados = listaProductos.map(p => ({
-      id: p.id,
-      nombre: p.nombre || 'Modelo Sin Nombre', 
-      marca: p.marca || 'Sneakers',
-      precio: p.precio ? parseFloat(p.precio) : 0.00,
-      stock: p.stock !== undefined && p.stock !== null ? parseInt(p.stock, 10) : 0,
-      url_imagen: p.url_imagen || 'images/nike1.jpg', 
-      categoria: p.categoria || 'Lifestyle',
-      descripcion: p.descripcion || ''
-    }));
-
-    // Enviamos la respuesta limpia al frontend
-    res.json({ exito: true, productos: productosNormalizados });
-  });
-});
-
-app.get('/api/admin/reparar-base-datos', (req, res) => {
-  res.json({ exito: true, mensaje: "Sincronización exitosa. Estructura alineada a url_imagen." });
 });
 
 app.get('/api/admin/movimientos', (req, res) => {
@@ -237,47 +205,40 @@ app.put('/api/admin/usuarios/rol', (req, res) => {
   });
 });
 
-app.get('/api/admin/corregir-id-diez', (req, res) => {
-  db.query("SET FOREIGN_KEY_CHECKS = 0", (errKey) => {
-    if (errKey) console.error("Error al apagar candados:", errKey.message);
-
-    db.query("DELETE FROM productos WHERE id = 10", (delErr) => {
-      if (delErr) console.error("Aviso al vaciar ID 10:", delErr.message);
-
-      const sqlUpdateId = "UPDATE productos SET id = 10 WHERE id >= 11";
-      db.query(sqlUpdateId, (err, result) => {
-        if (err) {
-          db.query("SET FOREIGN_KEY_CHECKS = 1");
-          return res.status(500).json({ exito: false, mensaje: err.message });
-        }
-        
-        db.query("ALTER TABLE productos AUTO_INCREMENT = 11", (alterErr) => {
-          if (alterErr) console.error("Aviso puntero:", alterErr.message);
-          
-          db.query("SET FOREIGN_KEY_CHECKS = 1", (errKeyOn) => {
-            console.log("✅ Base de datos de Clever Cloud alineada al 100%.");
-            res.json({ exito: true, mensaje: "¡Éxito rotundo! Los candados fueron saltados y el producto se alineó físicamente al ID #10." });
-          });
-        });
-      });
-    });
+app.delete('/api/admin/usuarios/:id', (req, res) => {
+  const { id } = req.params;
+  const sqlDeleteUser = "DELETE FROM usuarios WHERE id = ?";
+  db.execute(sqlDeleteUser, [id], (err, result) => {
+    if (err) return res.status(500).json({ exito: false, mensaje: err.message });
+    if (result.affectedRows === 0) return res.status(404).json({ exito: false, mensaje: "El registro no existe." });
+    res.json({ exito: true, mensaje: "Cuenta de cliente removida con éxito de la nube." });
   });
 });
-
-app.put('/api/admin/productos/:id', (req, res) => {
-  const { id } = req.params;
-  const { nombre, marca, precio, stock, url_imagen, categoria, descripcion, usuarioAdmin } = req.body;
-
-  const queryModificar = 'UPDATE productos SET nombre = ?, marca = ?, precio = ?, stock = ?, url_imagen = ?, categoria = ?, descripcion = ? WHERE id = ?';
-  db.execute(queryModificar, [nombre, marca, precio, stock, url_imagen, categoria || 'Lifestyle', descripcion || '', id], (err, result) => {
-    if (err) return res.status(500).json({ exito: false, mensaje: err.message });
+// ==========================================================================
+// RUTAS ADMINISTRATIVAS - PARTE 2 (CRUD DE INVENTARIO Y SERVIDOR)
+// ==========================================================================
+app.get('/api/admin/productos', (req, res) => {
+  const query = 'SELECT id, nombre, marca, precio, stock, url_imagen, categoria, descripcion FROM productos ORDER BY id DESC';
+  
+  db.query(query, [], (err, results) => {
+    if (err) {
+      console.error("❌ Error interno en la consulta de inventario:", err.message);
+      return res.status(500).json({ exito: false, mensaje: err.message });
+    }
     
-    const descripcionBitacora = `${usuarioAdmin || 'Admin'} modificó el calzado #${id}: "${nombre}" (Stock: ${stock} u.).`;
-    const sqlBitacora = 'INSERT INTO bitacora (descripcion, fecha) VALUES (?, NOW())';
-    db.execute(sqlBitacora, [descripcionBitacora], (logErr) => {
-      if (logErr) console.error('Error en bitácora:', logErr.message);
-      res.json({ exito: true, mensaje: 'Producto e historial actualizados con éxito.' });
-    });
+    const listaProductos = Array.isArray(results) ? results : [];
+    const productosNormalizados = listaProductos.map(p => ({
+      id: p.id,
+      nombre: p.nombre || 'Modelo Sin Nombre', 
+      marca: p.marca || 'Sneakers',
+      precio: p.precio ? parseFloat(p.precio) : 0.00,
+      stock: p.stock !== undefined && p.stock !== null ? parseInt(p.stock, 10) : 0,
+      url_imagen: p.url_imagen || 'images/nike1.jpg', 
+      categoria: p.categoria || 'Lifestyle',
+      descripcion: p.descripcion || ''
+    }));
+
+    res.json({ exito: true, productos: productosNormalizados });
   });
 });
 
@@ -300,13 +261,20 @@ app.post('/api/admin/productos', (req, res) => {
   });
 });
 
-app.delete('/api/admin/usuarios/:id', (req, res) => {
+app.put('/api/admin/productos/:id', (req, res) => {
   const { id } = req.params;
-  const sqlDeleteUser = "DELETE FROM usuarios WHERE id = ?";
-  db.execute(sqlDeleteUser, [id], (err, result) => {
+  const { nombre, marca, precio, stock, url_imagen, categoria, descripcion, usuarioAdmin } = req.body;
+
+  const queryModificar = 'UPDATE productos SET nombre = ?, marca = ?, precio = ?, stock = ?, url_imagen = ?, categoria = ?, descripcion = ? WHERE id = ?';
+  db.execute(queryModificar, [nombre, marca, precio, stock, url_imagen, categoria || 'Lifestyle', descripcion || '', id], (err, result) => {
     if (err) return res.status(500).json({ exito: false, mensaje: err.message });
-    if (result.affectedRows === 0) return res.status(404).json({ exito: false, mensaje: "El registro no existe." });
-    res.json({ exito: true, mensaje: "Cuenta de cliente removida con éxito de la nube." });
+    
+    const descripcionBitacora = `${usuarioAdmin || 'Admin'} modificó el calzado #${id}: "${nombre}" (Stock: ${stock} u.).`;
+    const sqlBitacora = 'INSERT INTO bitacora (descripcion, fecha) VALUES (?, NOW())';
+    db.execute(sqlBitacora, [descripcionBitacora], (logErr) => {
+      if (logErr) console.error('Error en bitácora:', logErr.message);
+      res.json({ exito: true, mensaje: 'Producto e historial actualizados con éxito.' });
+    });
   });
 });
 
@@ -319,7 +287,11 @@ app.delete('/api/admin/productos/:id', (req, res) => {
   });
 });
 
-// BYPASS DE CACHÉ DE EXPRESS: Fuerza al Home a servir el archivo real del disco
+app.get('/api/admin/reparar-base-datos', (req, res) => {
+  res.json({ exito: true, mensaje: "Sincronización exitosa. Estructura alineada a url_imagen." });
+});
+
+// Manejo del Home (Bypass de Caché) y comodín SPA para redirección a index.html
 app.get('/', (req, res) => {
   res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
@@ -329,6 +301,7 @@ app.use((req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
+// Inicialización de la escucha en puerto activo
 app.listen(PORT, () => {
   console.log(`🎯 Servidor corriendo en el puerto dinámico ${PORT}`);
 });

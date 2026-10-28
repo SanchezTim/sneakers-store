@@ -180,34 +180,49 @@ window.cerrarModalStock = function() {
   const overlay = document.getElementById("modalStockOverlay");
   if (overlay) overlay.style.display = "none"; 
 };
+
 window.procesarGuardarProducto = function() {
-  const id = document.getElementById("modProductoId") ? document.getElementById("modProductoId").value : "";
+  // 1. Detectamos de forma estricta si el modal flotante está visible en pantalla
+  const overlay = document.getElementById("modalStockOverlay");
+  const esModalAbierto = overlay && (overlay.style.display === "flex" || overlay.style.display === "block");
+
+  // 2. Si el modal está abierto, leemos el ID oculto para saber si es edición
+  const id = esModalAbierto ? (document.getElementById("modProductoId") ? document.getElementById("modProductoId").value : "") : "";
+  
   const sesion = JSON.parse(localStorage.getItem("usuario"));
   const adminName = sesion ? sesion.nombre : "Administrador";
 
-  // CORRECCIÓN FLEXIBLE: Intentamos leer tanto el ID 'modNombre' como el ID 'nombre' por si acaso
-  const inputNombre = document.getElementById("modNombre") || document.getElementById("nombre");
-  const inputPrecio = document.getElementById("modPrecio") || document.getElementById("precio");
-  const inputStock = document.getElementById("modStock") || document.getElementById("stock");
-  const inputImagen = document.getElementById("modImagen") || document.getElementById("imagen");
-  const inputCategoria = document.getElementById("modCategoria") || document.getElementById("categoria");
-  const inputDescripcion = document.getElementById("modDescripcion") || document.getElementById("descripcion");
-  const inputMarca = document.getElementById("modMarca") || document.getElementById("marca");
+  let payload = {};
 
-  const payload = {
-     nombre: inputNombre ? inputNombre.value.trim() : "",
-     marca: inputMarca ? inputMarca.value : "Nike",
-     precio: inputPrecio ? parseFloat(inputPrecio.value) : NaN,
-     stock: inputStock ? parseInt(inputStock.value, 10) : NaN,
-     url_imagen: (inputImagen && inputImagen.value.trim()) ? inputImagen.value.trim() : "images/nike1.jpg",
-     categoria: inputCategoria ? inputCategoria.value.trim() : "Lifestyle",
-     descripcion: inputDescripcion ? inputDescripcion.value.trim() : "",
-     usuarioAdmin: adminName
-  };
+  if (esModalAbierto) {
+    // ✏️ MODO EDICIÓN (Captura exclusiva de la ventana flotante)
+    payload = {
+      nombre: document.getElementById("modNombre") ? document.getElementById("modNombre").value.trim() : "",
+      marca: document.getElementById("modMarca") ? document.getElementById("modMarca").value : "Nike",
+      precio: document.getElementById("modPrecio") ? parseFloat(document.getElementById("modPrecio").value) : NaN,
+      stock: document.getElementById("modStock") ? parseInt(document.getElementById("modStock").value, 10) : NaN,
+      url_imagen: (document.getElementById("modImagen") && document.getElementById("modImagen").value.trim()) ? document.getElementById("modImagen").value.trim() : "images/nike1.jpg",
+      categoria: document.getElementById("modCategoria") ? document.getElementById("modCategoria").value.trim() : "Lifestyle",
+      descripcion: document.getElementById("modDescripcion") ? document.getElementById("modDescripcion").value.trim() : "",
+      usuarioAdmin: adminName
+    };
+  } else {
+    // ➕ MODO REGISTRO (Captura exclusiva del formulario estático de fondo)
+    payload = {
+      nombre: document.getElementById("nombre") ? document.getElementById("nombre").value.trim() : "",
+      marca: document.getElementById("marca") ? document.getElementById("marca").value : "Nike",
+      precio: document.getElementById("precio") ? parseFloat(document.getElementById("precio").value) : NaN,
+      stock: document.getElementById("stock") ? parseInt(document.getElementById("stock").value, 10) : NaN,
+      url_imagen: (document.getElementById("imagen") && document.getElementById("imagen").value.trim()) ? document.getElementById("imagen").value.trim() : "images/nike1.jpg",
+      categoria: document.getElementById("categoria") ? document.getElementById("categoria").value.trim() : "Lifestyle",
+      descripcion: document.getElementById("descripcion") ? document.getElementById("descripcion").value.trim() : "",
+      usuarioAdmin: adminName
+    };
+  }
 
-  // Validación limpia en consola para que veas qué campo está fallando si persiste
-  console.log("Datos capturados para enviar a Clever Cloud:", payload);
+  console.log("Datos direccionados correctamente para enviar a Clever Cloud:", payload);
 
+  // Validación de seguridad para evitar campos vacíos o corruptos
   if (!payload.nombre || isNaN(payload.precio) || payload.precio <= 0 || isNaN(payload.stock) || payload.stock < 0) {
     return alert("❌ Por favor, llena todos los campos con valores numéricos y de texto lógicos.");
   }
@@ -225,14 +240,17 @@ window.procesarGuardarProducto = function() {
     if (data.exito) {
       alert(id ? "✅ ¡Cambios guardados correctamente en MySQL!" : "✅ ¡Nuevo calzado añadido al catálogo!");
       
-      // Limpiamos los campos del formulario tras un registro exitoso
-      if(inputNombre) inputNombre.value = "";
-      if(inputPrecio) inputPrecio.value = "";
-      if(inputStock) inputStock.value = "";
-      if(inputImagen) inputImagen.value = "";
-      if(inputDescripcion) inputDescripcion.value = "";
+      // Limpieza inteligente de campos según el formulario utilizado
+      if (esModalAbierto) {
+        window.cerrarModalStock();
+      } else {
+        if(document.getElementById("nombre")) document.getElementById("nombre").value = "";
+        if(document.getElementById("precio")) document.getElementById("precio").value = "";
+        if(document.getElementById("stock")) document.getElementById("stock").value = "";
+        if(document.getElementById("imagen")) document.getElementById("imagen").value = "";
+        if(document.getElementById("descripcion")) document.getElementById("descripcion").value = "";
+      }
       
-      // Regresamos a la pestaña de inventario y recargamos
       if(window.cambiarPestañaAdmin) window.cambiarPestañaAdmin('inventario');
       window.cargarDashboardCompleto();
     } else {
@@ -241,6 +259,7 @@ window.procesarGuardarProducto = function() {
   })
   .catch(() => alert("❌ Fallo de red al conectar con los servicios de Clever Cloud."));
 };
+
 
 window.ejecutarEliminarProducto = function(id, nombre) {
   if (confirm(`⚠️ ¿Estás seguro de que deseas eliminar permanentemente el modelo "${nombre}" del catálogo comercial de Clever Cloud?`)) {
