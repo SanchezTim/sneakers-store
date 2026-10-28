@@ -145,43 +145,61 @@ window.cargarDashboardCompleto = function() {
       }
     }).catch(err => console.error("Error al descargar listado de usuarios:", err));
 };
+
 window.abrirModalStock = function(id, stockActual, nombreProducto, precioActual, marcaActual, imagenActual, categoriaActual, descripcionActual, precioOfertaActual) {
-  const overlay = document.getElementById("modalStockOverlay");
   const titulo = document.getElementById("modalProductoTitulo");
-  if (!overlay) return;
+  
+  // En lugar de usar un overlay flotante, activamos tu pestaña nativa "pane-nuevo-producto"
+  if (typeof window.cambiarPestañaAdmin === 'function') {
+    window.cambiarPestañaAdmin('nuevo-producto');
+  } else {
+    // Si tu función de pestañas se maneja de otra forma, forzamos la vista visual de tu sección
+    const pane = document.getElementById("pane-nuevo-producto");
+    if (pane) {
+      document.querySelectorAll(".dashboard-pane").forEach(p => p.classList.remove("active"));
+      pane.classList.add("active");
+    }
+  }
 
   if (!id) {
-    if (titulo) titulo.innerText = "Registrar Nuevo Calzado";
+    if (titulo) titulo.innerText = "Registrar Nuevo Modelo al Catálogo";
     if (document.getElementById("modProductoId")) document.getElementById("modProductoId").value = "";
-    document.getElementById("modNombre").value = "";
-    document.getElementById("modMarca").value = "Nike";
-    document.getElementById("modPrecio").value = "";
-    document.getElementById("modPrecioOferta").value = "0";
-    document.getElementById("modStock").value = "";
-    document.getElementById("modImagen").value = "";
-    if(document.getElementById("modCategoria")) document.getElementById("modCategoria").value = "Lifestyle";
-    if(document.getElementById("modDescripcion")) document.getElementById("modDescripcion").value = "";
+    if (document.getElementById("modNombre")) document.getElementById("modNombre").value = "";
+    if (document.getElementById("modMarca")) document.getElementById("modMarca").value = "Nike";
+    if (document.getElementById("modPrecio")) document.getElementById("modPrecio").value = "";
+    if (document.getElementById("modPrecioOferta")) document.getElementById("modPrecioOferta").value = "0";
+    if (document.getElementById("modStock")) document.getElementById("modStock").value = "";
+    if (document.getElementById("modImagen")) document.getElementById("modImagen").value = "";
+    if (document.getElementById("modCategoria")) document.getElementById("modCategoria").value = "Lifestyle";
+    if (document.getElementById("modDescripcion")) document.getElementById("modDescripcion").value = "";
   } else {
     if (titulo) titulo.innerText = `Modificar Calzado: ${nombreProducto}`;
     if (document.getElementById("modProductoId")) document.getElementById("modProductoId").value = id;
     
-    document.getElementById("modNombre").value = nombreProducto;
-    document.getElementById("modMarca").value = marcaActual || "Nike";
-    document.getElementById("modPrecio").value = precioActual;
-    document.getElementById("modPrecioOferta").value = precioOfertaActual || 0;
-    document.getElementById("modStock").value = stockActual;
-    document.getElementById("modImagen").value = imagenActual || "";
-    if(document.getElementById("modCategoria")) document.getElementById("modCategoria").value = categoriaActual || "Lifestyle";
-    if(document.getElementById("modDescripcion")) document.getElementById("modDescripcion").value = descripcionActual || "";
+    if (document.getElementById("modNombre")) document.getElementById("modNombre").value = nombreProducto;
+    if (document.getElementById("modMarca")) document.getElementById("modMarca").value = marcaActual || "Nike";
+    if (document.getElementById("modPrecio")) document.getElementById("modPrecio").value = precioActual;
+    if (document.getElementById("modPrecioOferta")) document.getElementById("modPrecioOferta").value = precioOfertaActual || 0;
+    if (document.getElementById("modStock")) document.getElementById("modStock").value = stockActual;
+    if (document.getElementById("modImagen")) document.getElementById("modImagen").value = imagenActual || "";
+    if (document.getElementById("modCategoria")) document.getElementById("modCategoria").value = categoriaActual || "Lifestyle";
+    if (document.getElementById("modDescripcion")) document.getElementById("modDescripcion").value = descripcionActual || "";
   }
-
-  overlay.style.display = "flex";
 };
 
-window.cerrarModalStock = function() { 
-  const overlay = document.getElementById("modalStockOverlay");
-  if (overlay) overlay.style.display = "none"; 
+window.cerrarModalStock = function() {
+  // Al cancelar o cerrar, te regresa automáticamente a la lista de inventario principal
+  if (typeof window.cambiarPestañaAdmin === 'function') {
+    window.cambiarPestañaAdmin('inventario');
+  } else {
+    const paneInventario = document.getElementById("pane-inventario");
+    if (paneInventario) {
+      document.querySelectorAll(".dashboard-pane").forEach(p => p.classList.remove("active"));
+      paneInventario.classList.add("active");
+    }
+  }
 };
+
 window.procesarGuardarProducto = function() {
   const id = document.getElementById("modProductoId") ? document.getElementById("modProductoId").value : "";
   const sesion = JSON.parse(localStorage.getItem("usuario"));

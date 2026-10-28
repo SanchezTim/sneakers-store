@@ -289,25 +289,38 @@ app.delete('/api/admin/productos/:id', (req, res) => {
   });
 });
 app.get('/api/admin/reparar-base-datos', (req, res) => {
-  db.query("TRUNCATE TABLE productos", (err) => {
-    if (err) return res.status(500).json({ exito: false, mensaje: "Error al limpiar tabla: " + err.message });
+  // Desactivamos la verificación de llaves foráneas temporalmente
+  db.query("SET FOREIGN_KEY_CHECKS = 0", (err) => {
+    if (err) return res.status(500).json({ exito: false, mensaje: "Error al desactivar FK check: " + err.message });
 
-    const sqlInsert = "INSERT INTO productos (id, nombre, marca, precio, precio_oferta, stock, url_imagen, categoria, descripcion) VALUES " +
-      "(1, 'Adidas Street Flex', 'Adidas', 2100.00, 0.00, 15, 'images/adidas1.jpg', 'Lifestyle', 'Amortiguación cómoda para tu ritmo diario.'), " +
-      "(2, 'Jordan Street One', 'Jordan', 3200.00, 0.00, 8, 'images/jordan_one.jpg', 'Lifestyle', 'Un clásico urbano con mucha personalidad.'), " +
-      "(3, 'Nike Air Max Pulse', 'Nike', 2500.00, 0.00, 10, 'images/Nike air max.jpg', 'Running', 'Estilo retro icónico con el soporte de siempre.'), " +
-      "(4, 'Nike Pulse Red', 'Nike', 2400.00, 0.00, 12, 'images/nike_pulse.jpg', 'Running', 'Energía pura y ligereza en cada una de tus pisadas.'), " +
-      "(5, 'Nike Revolution Volt', 'Nike', 1900.00, 0.00, 20, 'images/nike_revolution.jpg', 'Running', 'Ligereza absoluta y soporte continuo.'), " +
-      "(6, 'Nike Revolution Runner', 'Nike', 1900.00, 0.00, 5, 'images/nike1.jpg', 'Running', 'Diseñado para dominar la pista o el asfalto.'), " +
-      "(7, 'Nike Court Classic', 'Nike', 1800.00, 0.00, 14, 'images/nike2.jpg', 'Training', 'Diseño clásico ideal para la cancha y la calle.'), " +
-      "(8, 'Puma Caracal White', 'Puma', 2200.00, 0.00, 7, 'images/puma.jpg', 'Lifestyle', 'Limpio, atemporal y sumamente versátil en el día.'), " +
-      "(9, 'Puma Flex Black', 'Puma', 2150.00, 0.00, 11, 'images/puma_flex.jpg', 'Lifestyle', 'Contraste audaz y corte ligero para un look urbano.'), " +
-      "(10, 'Adidas Jabbar DDMLM', 'Adidas', 2800.00, 2400.00, 15, 'images/banner_temporada.jpg', 'Lifestyle', 'Edición especial que rinde homenaje a la tradición del Día de Muertos.')";
+    db.query("TRUNCATE TABLE productos", (err) => {
+      if (err) {
+        // Si falla, intentamos reactivar las llaves antes de salir
+        db.query("SET FOREIGN_KEY_CHECKS = 1");
+        return res.status(500).json({ exito: false, mensaje: "Error al limpiar tabla: " + err.message });
+      }
 
-    db.query(sqlInsert, (insErr) => {
-      if (insErr) return res.status(500).json({ exito: false, mensaje: "Error al poblar: " + insErr.message });
-      db.query("INSERT INTO bitacora (descripcion, fecha) VALUES ('El sistema restableció de forma limpia el inventario global a 10 modelos activos.', NOW())", () => {
-        res.json({ exito: true, mensaje: "¡Base de datos restaurada! Catálogo alineado a 10 modelos con éxito." });
+      const sqlInsert = "INSERT INTO productos (id, nombre, marca, precio, precio_oferta, stock, url_imagen, categoria, descripcion) VALUES " +
+        "(1, 'Adidas Street Flex', 'Adidas', 2100.00, 0.00, 15, 'images/adidas1.jpg', 'Lifestyle', 'Amortiguación cómoda para tu ritmo diario.'), " +
+        "(2, 'Jordan Street One', 'Jordan', 3200.00, 0.00, 8, 'images/jordan_one.jpg', 'Lifestyle', 'Un clásico urbano con mucha personalidad.'), " +
+        "(3, 'Nike Air Max Pulse', 'Nike', 2500.00, 0.00, 10, 'images/Nike air max.jpg', 'Running', 'Estilo retro icónico con el soporte de siempre.'), " +
+        "(4, 'Nike Pulse Red', 'Nike', 2400.00, 0.00, 12, 'images/nike_pulse.jpg', 'Running', 'Energía pura y ligereza en cada una de tus pisadas.'), " +
+        "(5, 'Nike Revolution Volt', 'Nike', 1900.00, 0.00, 20, 'images/nike_revolution.jpg', 'Running', 'Ligereza absoluta y soporte continuo.'), " +
+        "(6, 'Nike Revolution Runner', 'Nike', 1900.00, 0.00, 5, 'images/nike1.jpg', 'Running', 'Diseñado para dominar la pista o el asfalto.'), " +
+        "(7, 'Nike Court Classic', 'Nike', 1800.00, 0.00, 14, 'images/nike2.jpg', 'Training', 'Diseño clásico ideal para la cancha y la calle.'), " +
+        "(8, 'Puma Caracal White', 'Puma', 2200.00, 0.00, 7, 'images/puma.jpg', 'Lifestyle', 'Limpio, atemporal y sumamente versátil en el día.'), " +
+        "(9, 'Puma Flex Black', 'Puma', 2150.00, 0.00, 11, 'images/puma_flex.jpg', 'Lifestyle', 'Contraste audaz y corte ligero para un look urbano.'), " +
+        "(10, 'Adidas Jabbar DDMLM', 'Adidas', 2800.00, 2400.00, 15, 'images/banner_temporada.jpg', 'Lifestyle', 'Edición especial que rinde homenaje a la tradición del Día de Muertos.')";
+
+      db.query(sqlInsert, (insErr) => {
+        // Volvemos a activar la verificación de llaves foráneas siempre
+        db.query("SET FOREIGN_KEY_CHECKS = 1", () => {
+          if (insErr) return res.status(500).json({ exito: false, mensaje: "Error al poblar: " + insErr.message });
+          
+          db.query("INSERT INTO bitacora (descripcion, fecha) VALUES ('El sistema restableció de forma limpia el inventario global a 10 modelos activos.', NOW())", () => {
+            res.json({ exito: true, mensaje: "¡Base de datos restaurada! Catálogo alineado a 10 modelos con éxito." });
+          });
+        });
       });
     });
   });
