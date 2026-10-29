@@ -289,7 +289,7 @@ app.delete('/api/admin/productos/:id', (req, res) => {
   });
 });
 // ==========================================================================
-// RUTA ADICIONAL: ACTUALIZACIÓN DE STOCK TRAS COMPRA (SOPORTA ANÓNIMOS)
+// RUTA CORREGIDA: ACTUALIZACIÓN DE STOCK TRAS COMPRA (SOPORTA ANÓNIMOS)
 // ==========================================================================
 app.put('/api/admin/productos/stock', (req, res) => {
   const { id, nuevoStock, usuarioAdmin } = req.body;
@@ -298,15 +298,18 @@ app.put('/api/admin/productos/stock', (req, res) => {
     return res.status(400).json({ exito: false, mensaje: 'Datos incompletos.' });
   }
 
-  // 1. Buscamos el nombre del calzado para armar una bitácora descriptiva
-  db.execute('SELECT nombre FROM productos WHERE id = ?', [id], (err, results) => {
+  // 1. Buscamos el nombre del calzado mapeando correctamente las filas devueltas por MySQL
+  db.query('SELECT nombre FROM productos WHERE id = ?', [id], (err, rows) => {
     if (err) return res.status(500).json({ exito: false, mensaje: err.message });
-    if (!results || results.length === 0) return res.status(404).json({ exito: false, mensaje: 'Producto no encontrado.' });
+    if (!rows || rows.length === 0) return res.status(404).json({ exito: false, mensaje: 'Producto no encontrado.' });
 
-    const nombreProducto = results[0].nombre;
+    // Extraemos de forma segura el nombre desde la primera fila del resultado
+    const nombreProducto = rows[0].nombre || 'Modelo Exclusivo';
     
-    // Si no viene un usuario logueado en la petición, lo registramos como Cliente Anónimo
-    const comprador = (usuarioAdmin && usuarioAdmin.trim() !== "") ? usuarioAdmin : "Cliente Anónimo (Sin Registrar)";
+    // Validamos estrictamente si el usuario no está registrado o es anónimo
+    const comprador = (usuarioAdmin && usuarioAdmin.trim() !== "" && usuarioAdmin !== "Anónima") 
+      ? usuarioAdmin 
+      : "Cliente Anónimo (Sin Registrar)";
 
     // 2. Actualizamos las existencias reales en la base de datos MySQL
     db.execute('UPDATE productos SET stock = ? WHERE id = ?', [nuevoStock, id], (updateErr) => {
