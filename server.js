@@ -167,28 +167,22 @@ app.put('/api/usuarios/password', (req, res) => {
   });
 });
 
-// ==========================================================================
-// ENDPOINT DE ESTADÍSTICAS REPARADO (NOTACIÓN DE CORCHETES FIJADA)
-// ==========================================================================
 app.get('/api/admin/stats', (req, res) => {
   const query = `
     SELECT 
-      COUNT(*) as total_modelos, 
-      IFNULL(SUM(stock), 0) as stock_total, 
-      SUM(CASE WHEN stock <= 5 THEN 1 ELSE 0 END) as stock_bajo,
-      SUM(CASE WHEN stock <= 5 THEN 1 ELSE 0 END) as stock_alerta,
-      SUM(CASE WHEN stock <= 5 THEN 1 ELSE 0 END) as alertas_stock
+      COUNT(*) as totalModelos, 
+      IFNULL(SUM(stock), 0) as stockTotal, 
+      SUM(CASE WHEN stock <= 3 THEN 1 ELSE 0 END) as alertasStock
     FROM productos
   `;
   
   db.execute(query, [], (err, results) => {
     if (err) return res.status(500).json({ exito: false, mensaje: err.message });
     
-    // CORRECCIÓN CLAVE: Enviar el objeto de la primera fila usando la sintaxis nativa de corchetes [0]
     if (results && results.length > 0) {
       res.json({ exito: true, data: results[0] });
     } else {
-      res.json({ exito: true, data: { total_modelos: 0, stock_total: 0, stock_bajo: 0, stock_alerta: 0, alertas_stock: 0 } });
+      res.json({ exito: true, data: { totalModelos: 0, stockTotal: 0, alertasStock: 0 } });
     }
   });
 });

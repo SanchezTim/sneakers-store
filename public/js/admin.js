@@ -53,7 +53,7 @@ window.cargarDashboardCompleto = function() {
 
     const arrProductos = res.productos || (Array.isArray(res) ? res : []);
 
-    // >>> EMPIEZA EL CÓDIGO NUEVO A AGREGAR <<<
+        // >>> EMPIEZA EL CÓDIGO NUEVO A AGREGAR <<<
     let totalModelos = arrProductos.length;
     let existenciaTotalPares = 0;
     let modelosAlertaStock = 0;
@@ -62,12 +62,25 @@ window.cargarDashboardCompleto = function() {
         const cantidad = Number(tenis.stock) || 0;
         existenciaTotalPares += cantidad;
 
-        // Si el calzado tiene 3 unidades o menos, cuenta como alerta (según tu línea 59)
+        // Si el calzado tiene 3 unidades o menos, cuenta como alerta
         if (cantidad <= 3) {
             modelosAlertaStock++;
         }
     });
 
+    // SELECTORES ROBUSTOS BASADOS EN TU PLANTILLA HTML REAL
+    const contenedorKPIs = document.querySelectorAll(".kpi-info p, .kpi-card p, h4 + p");
+    
+    // Si la plantilla usa los elementos nativos de tu CSS del Dashboard
+    if (contenedorKPIs && contenedorKPIs.length >= 3) {
+        contenedorKPIs[0].innerText = totalModelos;
+        contenedorKPIs[1].innerText = `${existenciaTotalPares} pares`;
+        contenedorKPIs[2].innerText = `${modelosAlertaStock} modelos`;
+        contenedorKPIs[2].style.color = modelosAlertaStock > 0 ? "#d93838" : "";
+        contenedorKPIs[2].style.fontWeight = modelosAlertaStock > 0 ? "800" : "";
+    }
+
+    // Respaldo por ID en caso de que existan en alguna otra sección
     if (document.getElementById("kpi-modelos")) document.getElementById("kpi-modelos").innerText = totalModelos;
     if (document.getElementById("kpi-stock")) document.getElementById("kpi-stock").innerText = `${existenciaTotalPares} pares`;
     if (document.getElementById("kpi-alertas")) {
