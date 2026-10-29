@@ -302,20 +302,34 @@ function procesarPago() {
 
 function procesarPagoFinal(event) {
   event.preventDefault();
+  
+  if (!carrito || carrito.length === 0) {
+    return Swal.fire('Carrito Vacío', 'No hay productos para procesar.', 'warning');
+  }
+
   Swal.fire({
     title: 'Procesando pago seguro...',
-    text: 'Por favor espera un momento mientras validamos tu transacción.',
+    text: 'Por favor espera un momento mientras validamos tu transacción con Clever Cloud.',
     allowOutsideClick: false,
     didOpen: () => { Swal.showLoading(); }
   });
 
-  // Mapeamos las peticiones enviando el ID y la cantidad comprada real
+  console.log("📦 Contenido del carrito a procesar:", carrito);
+
+  // Mapeamos las peticiones resolviendo compatibilidad de IDs
   let peticiones = carrito.map(item => {
-    const idBuscar = Number(item.id); 
-    if (!idBuscar) return Promise.resolve();
+    // Forzamos la captura del ID buscando en las propiedades comunes del objeto
+    const idBuscar = Number(item.id || item._id); 
+    
+    if (!idBuscar) {
+      console.warn("⚠️ Se detectó un producto sin ID válido en el carrito:", item);
+      return Promise.resolve({ exito: false, mensaje: "ID inválido en cliente" });
+    }
     
     const cantidadComprada = Number(item.cantidad || 1);
     const nombreComprador = usuario ? `Cliente: ${usuario.nombre}` : "Anónima";
+
+    console.log(`🚀 Despachando PUT para el Producto ID #${idBuscar} | Cantidad: ${cantidadComprada}`);
 
     return fetch(`${API_URL}/admin/productos/stock`, { 
       method: 'PUT', 
@@ -325,33 +339,44 @@ function procesarPagoFinal(event) {
         cantidadComprada: cantidadComprada, 
         usuarioAdmin: nombreComprador 
       }) 
-    }).then(res => res.json());
+    })
+    .then(res => {
+      if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+      return res.json();
+    })
+    .then(data => {
+      console.log(`✅ Respuesta de Clever Cloud para ID #${idBuscar}:`, data);
+      return data;
+    });
   });
 
-  Promise.all(peticiones).then(() => {
-    // Limpiamos el carrito local tras la compra exitosa
-    carrito = [];
-    escribirJSON("carrito", []);
-    actualizarContadorCarrito();
-    Swal.close();
+  Promise.all(peticiones)
+    .then(resultados => {
+      console.log("📊 Resultados globales de la transacción:", resultados);
+      
+      // Limpiamos las variables de sesión del carrito local
+      carrito = [];
+      escribirJSON("carrito", []);
+      actualizarContadorCarrito();
+      Swal.close();
 
-    const element = document.getElementById("ticketImprimible");
-    if (element && typeof html2pdf !== "undefined") {
-        html2pdf()
-          .set({ margin: 12, filename: 'Ticket_SneakersStore.pdf', jsPDF: { format: 'a4' } })
-          .from(element)
-          .save()
-          .then(() => { cambiarVista("compraExitosa"); });
-    } else {
-        cambiarVista("compraExitosa");
-    }
-  }).catch(err => {
-    console.error("Error en el procesamiento de la compra:", err);
-    Swal.fire('Error', 'Ocurrió un problema al sincronizar el inventario con el servidor.', 'error');
-  });
+      const element = document.getElementById("ticketImprimible");
+      if (element && typeof html2pdf !== "undefined") {
+          html2pdf()
+            .set({ margin: 12, filename: 'Ticket_SneakersStore.pdf', jsPDF: { format: 'a4' } })
+            .from(element)
+            .save()
+            .then(() => { cambiarVista("compraExitosa"); });
+      } else {
+          cambiarVista("compraExitosa");
+      }
+    })
+    .catch(err => {
+      console.error("❌ Error crítico en el bloque de promesas Promise.all:", err);
+      Swal.close();
+      Swal.fire('Fallo de Sincronización', 'No se pudo comunicar el cambio de inventario a la infraestructura remota.', 'error');
+    });
 }
-
-
 function descargarCatalogoServidor() {
   fetch(`${API_URL}/productos`)
     .then(res => res.json())
