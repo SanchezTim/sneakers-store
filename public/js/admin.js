@@ -53,7 +53,7 @@ window.cargarDashboardCompleto = function() {
 
     const arrProductos = res.productos || (Array.isArray(res) ? res : []);
 
-        // >>> EMPIEZA EL CÓDIGO NUEVO A AGREGAR <<<
+           // >>> EMPIEZA EL CÓDIGO NUEVO A AGREGAR <<<
     let totalModelos = arrProductos.length;
     let existenciaTotalPares = 0;
     let modelosAlertaStock = 0;
@@ -62,31 +62,34 @@ window.cargarDashboardCompleto = function() {
         const cantidad = Number(tenis.stock) || 0;
         existenciaTotalPares += cantidad;
 
-        // Si el calzado tiene 3 unidades o menos, cuenta como alerta
+        // Si el calzado tiene 3 unidades o menos (como tus Adidas Samba con 1 u.)
         if (cantidad <= 3) {
             modelosAlertaStock++;
         }
     });
 
-    // SELECTORES ROBUSTOS BASADOS EN TU PLANTILLA HTML REAL
-    const contenedorKPIs = document.querySelectorAll(".kpi-info p, .kpi-card p, h4 + p");
+    // CAPTURA ÚNICAMENTE LOS TRES PÁRRAFOS NUMÉRICOS DE LAS TARJETAS EN ORDEN DE APARICIÓN
+    const contenedorKPIs = document.querySelectorAll(".kpi-info p");
     
-    // Si la plantilla usa los elementos nativos de tu CSS del Dashboard
+    // Al ser un array de exactamente 3 elementos, los inyectamos por su índice limpio
     if (contenedorKPIs && contenedorKPIs.length >= 3) {
-        contenedorKPIs[0].innerText = totalModelos;
-        contenedorKPIs[1].innerText = `${existenciaTotalPares} pares`;
-        contenedorKPIs[2].innerText = `${modelosAlertaStock} modelos`;
+        contenedorKPIs[0].innerText = totalModelos;                         // Tarjeta 1: Modelos Totales
+        contenedorKPIs[1].innerText = `${existenciaTotalPares} pares`;       // Tarjeta 2: Existencia Total
+        contenedorKPIs[2].innerText = `${modelosAlertaStock} modelos`;      // Tarjeta 3: Alertas de Stock
+        
+        // Aplicamos el estilo dinámico de alerta roja directamente al nodo correspondiente (Tarjeta 3)
         contenedorKPIs[2].style.color = modelosAlertaStock > 0 ? "#d93838" : "";
         contenedorKPIs[2].style.fontWeight = modelosAlertaStock > 0 ? "800" : "";
     }
 
-    // Respaldo por ID en caso de que existan en alguna otra sección
+    // Respaldo clásico por si en el futuro decides añadir IDs directo al HTML
     if (document.getElementById("kpi-modelos")) document.getElementById("kpi-modelos").innerText = totalModelos;
     if (document.getElementById("kpi-stock")) document.getElementById("kpi-stock").innerText = `${existenciaTotalPares} pares`;
     if (document.getElementById("kpi-alertas")) {
         document.getElementById("kpi-alertas").innerText = `${modelosAlertaStock} modelos`;
         document.getElementById("kpi-alertas").style.color = modelosAlertaStock > 0 ? "#d93838" : "";
     }
+
 
       if (arrProductos.length > 0) {
         arrProductos.forEach(tenis => {
