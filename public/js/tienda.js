@@ -309,17 +309,27 @@ function procesarPagoFinal(event) {
     didOpen: () => { Swal.showLoading(); }
   });
 
+  // Mapeamos las peticiones enviando el ID y la cantidad comprada real
   let peticiones = carrito.map(item => {
-    const idBuscar = Number(item.id); if (!idBuscar) return Promise.resolve();
-    const prod = productos.find(p => Number(p.id) === idBuscar);
-    const stockActual = prod && prod.stock !== undefined ? Number(prod.stock) : 10;
-    const nuevoStock = Math.max(0, stockActual - Number(item.cantidad || 1));
-    if (prod) prod.stock = nuevoStock;
-    return fetch(`${API_URL}/admin/productos/stock`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: idBuscar, nuevoStock, usuarioAdmin: usuario ? `Cliente: ${usuario.nombre}` : "Anónima" }) }).then(res => res.json());
+    const idBuscar = Number(item.id); 
+    if (!idBuscar) return Promise.resolve();
+    
+    const cantidadComprada = Number(item.cantidad || 1);
+    const nombreComprador = usuario ? `Cliente: ${usuario.nombre}` : "Anónima";
+
+    return fetch(`${API_URL}/admin/productos/stock`, { 
+      method: 'PUT', 
+      headers: { 'Content-Type': 'application/json' }, 
+      body: JSON.stringify({ 
+        id: idBuscar, 
+        cantidadComprada: cantidadComprada, 
+        usuarioAdmin: nombreComprador 
+      }) 
+    }).then(res => res.json());
   });
 
   Promise.all(peticiones).then(() => {
-    escribirJSON("productos", productos);
+    // Limpiamos el carrito local tras la compra exitosa
     carrito = [];
     escribirJSON("carrito", []);
     actualizarContadorCarrito();
@@ -335,8 +345,12 @@ function procesarPagoFinal(event) {
     } else {
         cambiarVista("compraExitosa");
     }
+  }).catch(err => {
+    console.error("Error en el procesamiento de la compra:", err);
+    Swal.fire('Error', 'Ocurrió un problema al sincronizar el inventario con el servidor.', 'error');
   });
 }
+
 
 function descargarCatalogoServidor() {
   fetch(`${API_URL}/productos`)

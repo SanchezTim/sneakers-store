@@ -289,41 +289,47 @@ app.delete('/api/admin/productos/:id', (req, res) => {
   });
 });
 // ==========================================================================
-// RUTA CORREGIDA: ACTUALIZACIÓN DE STOCK TRAS COMPRA (SOPORTA ANÓNIMOS)
+// RUTA ADICIONAL BLINDADA: PROCESAR DESCUENTO DE STOCK DIRECTO EN MYSQL
 // ==========================================================================
 app.put('/api/admin/productos/stock', (req, res) => {
-  const { id, nuevoStock, usuarioAdmin } = req.body;
+  const { id, cantidadComprada, usuarioAdmin } = req.body;
   
-  if (id === undefined || nuevoStock === undefined) {
-    return res.status(400).json({ exito: false, mensaje: 'Datos incompletos.' });
+  if (id === undefined || cantidadComprada === undefined) {
+    return res.status(400).json({ exito: false, mensaje: 'Datos incompletos (id o cantidadComprada ausentes).' });
   }
 
-  // 1. Buscamos el nombre del calzado mapeando correctamente las filas devueltas por MySQL
-  db.query('SELECT nombre FROM productos WHERE id = ?', [id], (err, rows) => {
-    if (err) return res.status(500).json({ exito: false, mensaje: err.message });
-    if (!rows || rows.length === 0) return res.status(404).json({ exito: false, mensaje: 'Producto no encontrado.' });
+  const unidadesRestar = parseInt(cantidadComprada, 10) || 1;
 
-    // Extraemos de forma segura el nombre desde la primera fila del resultado
-    const nombreProducto = rows[0].nombre || 'Modelo Exclusivo';
+  // 1. Consultamos el estado real y actual del producto directamente en la base de datos
+  db.query('SELECT nombre, stock FROM productos WHERE id = ?', [id], (err, rows) => {
+    if (err) return res.status(500).json({ exito: false, mensaje: err.message });
+    if (!rows || rows.length === 0) return res.status(404).json({ exito: false, mensaje: 'El producto no existe en Clever Cloud.' });
+
+    const nombreProducto = rows[0].nombre;
+    const stockActual = parseInt(rows[0].stock, 10);
     
-    // Validamos estrictamente si el usuario no está registrado o es anónimo
+    // Calculamos el nuevo stock protegiendo que no baje de 0
+    const nuevoStock = Math.max(0, stockActual - unidadesRestar);
+
+    // Definimos el nombre del comprador para la auditoría
     const comprador = (usuarioAdmin && usuarioAdmin.trim() !== "" && usuarioAdmin !== "Anónima") 
       ? usuarioAdmin 
       : "Cliente Anónimo (Sin Registrar)";
 
-    // 2. Actualizamos las existencias reales en la base de datos MySQL
+    // 2. Actualizamos el stock directamente con el cálculo del servidor
     db.execute('UPDATE productos SET stock = ? WHERE id = ?', [nuevoStock, id], (updateErr) => {
       if (updateErr) return res.status(500).json({ exito: false, mensaje: updateErr.message });
 
-      // 3. Insertamos de forma limpia el registro de la transacción en la tabla bitacora
-      const notaAuditoria = `🛒 Compra procesada: ${comprador} adquirió unidades de "${nombreProducto}" (ID #${id}). Stock resultante: ${nuevoStock} u.`;
+      // 3. Insertamos el movimiento de la compra en la tabla de bitácora
+      const notaAuditoria = `🛒 Compra procesada: ${comprador} adquirió ${unidadesRestar} u. de "${nombreProducto}" (ID #${id}). Stock anterior: ${stockActual} u. -> Nuevo Stock: ${nuevoStock} u.`;
       
       db.execute('INSERT INTO bitacora (descripcion, fecha) VALUES (?, NOW())', [notaAuditoria], () => {
-        res.json({ exito: true, mensaje: 'Stock e historial de venta actualizados en la nube.' });
+        res.json({ exito: true, mensaje: 'Venta registrada y stock sincronizado en Clever Cloud.' });
       });
     });
   });
 });
+
 
 app.get('/api/admin/reparar-base-datos', (req, res) => {
   // Desactivamos la verificación de llaves foráneas temporalmente
