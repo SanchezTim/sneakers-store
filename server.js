@@ -288,48 +288,65 @@ app.delete('/api/admin/productos/:id', (req, res) => {
     });
   });
 });
+
 // ==========================================================================
-// RUTA ADICIONAL BLINDADA: PROCESAR DESCUENTO DE STOCK DIRECTO EN MYSQL
+// RUTA UNIFICADA DE COMPRAS: PROCESA TODO EL CARRITO EN UN SOLO VIAJE
 // ==========================================================================
-app.put('/api/admin/productos/stock', (req, res) => {
-  const { id, cantidadComprada, usuarioAdmin } = req.body;
+app.post('/api/admin/productos/procesar-compra', (req, res) => {
+  const { productosComprados, usuarioAdmin } = req.body;
   
-  if (id === undefined || cantidadComprada === undefined) {
-    return res.status(400).json({ exito: false, mensaje: 'Datos incompletos (id o cantidadComprada ausentes).' });
+  if (!productosComprados || !Array.isArray(productosComprados) || productosComprados.length === 0) {
+    return res.status(400).json({ exito: false, mensaje: 'El carrito de compras está vacío.' });
   }
 
-  const unidadesRestar = parseInt(cantidadComprada, 10) || 1;
+  const comprador = (usuarioAdmin && usuarioAdmin.trim() !== "" && usuarioAdmin !== "Anónima") 
+    ? usuarioAdmin 
+    : "Cliente Anónimo (Sin Registrar)";
 
-  // 1. Consultamos el estado real y actual del producto directamente en la base de datos
-  db.query('SELECT nombre, stock FROM productos WHERE id = ?', [id], (err, rows) => {
-    if (err) return res.status(500).json({ exito: false, mensaje: err.message });
-    if (!rows || rows.length === 0) return res.status(404).json({ exito: false, mensaje: 'El producto no existe en Clever Cloud.' });
+  let errores = [];
+  let promesasActualizacion = [];
 
-    const nombreProducto = rows[0].nombre;
-    const stockActual = parseInt(rows[0].stock, 10);
-    
-    // Calculamos el nuevo stock protegiendo que no baje de 0
-    const nuevoStock = Math.max(0, stockActual - unidadesRestar);
+  productosComprados.forEach(item => {
+    const idProducto = parseInt(item.id, 10);
+    const cantidad = parseInt(item.cantidad, 10) || 1;
 
-    // Definimos el nombre del comprador para la auditoría
-    const comprador = (usuarioAdmin && usuarioAdmin.trim() !== "" && usuarioAdmin !== "Anónima") 
-      ? usuarioAdmin 
-      : "Cliente Anónimo (Sin Registrar)";
+    if (!idProducto) return;
 
-    // 2. Actualizamos el stock directamente con el cálculo del servidor
-    db.execute('UPDATE productos SET stock = ? WHERE id = ?', [nuevoStock, id], (updateErr) => {
-      if (updateErr) return res.status(500).json({ exito: false, mensaje: updateErr.message });
+    const promesa = new Promise((resolve) => {
+      db.query('SELECT nombre, stock FROM productos WHERE id = ?', [idProducto], (err, rows) => {
+        if (err || !rows || rows.length === 0) {
+          errores.push(`Producto ID #${idProducto} no encontrado.`);
+          return resolve();
+        }
 
-      // 3. Insertamos el movimiento de la compra en la tabla de bitácora
-      const notaAuditoria = `🛒 Compra procesada: ${comprador} adquirió ${unidadesRestar} u. de "${nombreProducto}" (ID #${id}). Stock anterior: ${stockActual} u. -> Nuevo Stock: ${nuevoStock} u.`;
-      
-      db.execute('INSERT INTO bitacora (descripcion, fecha) VALUES (?, NOW())', [notaAuditoria], () => {
-        res.json({ exito: true, mensaje: 'Venta registrada y stock sincronizado en Clever Cloud.' });
+        const nombreProducto = rows[0].nombre;
+        const stockActual = parseInt(rows[0].stock, 10);
+        const nuevoStock = Math.max(0, stockActual - cantidad);
+
+        db.execute('UPDATE productos SET stock = ? WHERE id = ?', [nuevoStock, idProducto], (updateErr) => {
+          if (updateErr) {
+            errores.push(`Error al actualizar ID #${idProducto}.`);
+            return resolve();
+          }
+
+          const notaAuditoria = `🛒 Venta: ${comprador} adquirió ${cantidad} u. de "${nombreProducto}" (ID #${idProducto}). Stock: ${stockActual} -> ${nuevoStock}`;
+          db.execute('INSERT INTO bitacora (descripcion, fecha) VALUES (?, NOW())', [notaAuditoria], () => {
+            resolve();
+          });
+        });
       });
     });
+
+    promesasActualizacion.push(promesa);
+  });
+
+  Promise.all(promesasActualizacion).then(() => {
+    if (errores.length > 0 && errores.length === productosComprados.length) {
+      return res.status(500).json({ exito: false, mensaje: 'No se pudo procesar ningún artículo.', errores });
+    }
+    res.json({ exito: true, mensaje: 'Compra sincronizada con éxito en Clever Cloud.', detalles: errores });
   });
 });
-
 
 app.get('/api/admin/reparar-base-datos', (req, res) => {
   // Desactivamos la verificación de llaves foráneas temporalmente
