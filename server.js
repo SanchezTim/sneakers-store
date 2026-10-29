@@ -290,7 +290,7 @@ app.delete('/api/admin/productos/:id', (req, res) => {
 });
 
 // ==========================================================================
-// PASARELA DE PAGOS SEGURA: PROCESAMIENTO SECUENCIAL (FORMATO BITÁCORA FIJADO)
+// PASARELA DE PAGOS SEGURA: PROCESAMIENTO SECUENCIAL (REDACCIÓN PERFECCIONADA)
 // ==========================================================================
 app.post('/api/admin/productos/procesar-compra', async (req, res) => {
   const { productosComprados, usuarioAdmin } = req.body;
@@ -299,10 +299,15 @@ app.post('/api/admin/productos/procesar-compra', async (req, res) => {
     return res.status(400).json({ exito: false, mensaje: 'El carrito de compras está vacío.' });
   }
 
-  // Alineamos el nombre del actor estrictamente con los patrones que lee tu admin.js
-  const comprador = (usuarioAdmin && usuarioAdmin.trim() !== "" && usuarioAdmin !== "Anónima") 
-    ? usuarioAdmin 
-    : "Cliente Anónimo";
+  // VALIDACIÓN ROBUSTA: Limpia el texto y si detecta "Anónima" o viene vacío, asigna "Cliente Anónimo"
+  let comprador = "Cliente Anónimo";
+  if (usuarioAdmin && usuarioAdmin.trim() !== "") {
+    const textoLimpio = usuarioAdmin.trim().toLowerCase();
+    if (textoLimpio !== "anónima" && textoLimpio !== "anonima") {
+      // Si el frontend mandó "Cliente: Tim Admin", le quitamos el prefijo repetido para la bitácora
+      comprador = usuarioAdmin.replace(/^Cliente:\s*/i, "");
+    }
+  }
 
   let errores = [];
 
@@ -329,8 +334,8 @@ app.post('/api/admin/productos/procesar-compra', async (req, res) => {
             return resolve();
           }
 
-          // AJUSTE ESTRICTO: Usamos la misma estructura de texto plano que tus registros exitosos anteriores
-          const notaAuditoria = `${comprador} procesó una compra del modelo: "${nombreProducto}" (Cantidad: ${cantidad} u.) con Stock resultante de ${nuevoStock} u.`;
+          // REDACCIÓN REFINADA: Estructura limpia y descriptiva para el Dashboard
+          const notaAuditoria = `${comprador} adquirió ${cantidad} u. de "${nombreProducto}" (ID #${idProducto}). Inventario anterior: ${stockActual} u. -> Nuevo Stock: ${nuevoStock} u.`;
           
           db.execute('INSERT INTO bitacora (descripcion, fecha) VALUES (?, NOW())', [notaAuditoria], () => {
             resolve();
@@ -350,6 +355,7 @@ app.post('/api/admin/productos/procesar-compra', async (req, res) => {
 
   res.json({ exito: true, mensaje: 'Inventario y Registro de Auditoría actualizados al 100% en Clever Cloud.', detalles: errores });
 });
+
 
 app.get('/api/admin/reparar-base-datos', (req, res) => {
   // Desactivamos la verificación de llaves foráneas temporalmente
