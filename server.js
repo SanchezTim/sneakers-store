@@ -167,14 +167,20 @@ app.put('/api/usuarios/password', (req, res) => {
   });
 });
 
+// ==========================================================================
+// ENDPOINT DE ESTADÍSTICAS COMPATIBLE CON TODOS LOS ALIAS DE FRONTEND
+// ==========================================================================
 app.get('/api/admin/stats', (req, res) => {
   const query = `
     SELECT 
       COUNT(*) as total_modelos, 
       IFNULL(SUM(stock), 0) as stock_total, 
-      SUM(CASE WHEN stock <= 5 THEN 1 ELSE 0 END) as stock_bajo 
+      SUM(CASE WHEN stock <= 5 THEN 1 ELSE 0 END) as stock_bajo,
+      SUM(CASE WHEN stock <= 5 THEN 1 ELSE 0 END) as stock_alerta,
+      SUM(CASE WHEN stock <= 5 THEN 1 ELSE 0 END) as alertas_stock
     FROM productos
   `;
+  
   db.execute(query, [], (err, results) => {
     if (err) return res.status(500).json({ exito: false, mensaje: err.message });
     res.json({ exito: true, data: results });
