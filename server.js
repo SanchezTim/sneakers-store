@@ -166,11 +166,15 @@ app.put('/api/usuarios/password', (req, res) => {
     res.json({ exito: true, mensaje: "Contraseña actualizada con éxito." });
   });
 });
-// ==========================================================================
-// RUTAS ADMINISTRATIVAS - PARTE 1 (ESTADÍSTICAS, BITÁCORA Y USUARIOS)
-// ==========================================================================
+
 app.get('/api/admin/stats', (req, res) => {
-  const query = `SELECT COUNT(*) as total_modelos, SUM(stock) as stock_total, SUM(CASE WHEN stock <= 3 THEN 1 ELSE 0 END) as stock_bajo FROM productos`;
+  const query = `
+    SELECT 
+      COUNT(*) as total_modelos, 
+      IFNULL(SUM(stock), 0) as stock_total, 
+      SUM(CASE WHEN stock <= 5 THEN 1 ELSE 0 END) as stock_bajo 
+    FROM productos
+  `;
   db.execute(query, [], (err, results) => {
     if (err) return res.status(500).json({ exito: false, mensaje: err.message });
     res.json({ exito: true, data: results });
