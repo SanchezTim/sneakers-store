@@ -505,3 +505,25 @@ document.addEventListener("DOMContentLoaded", () => {
 
   aplicarConfiguracion();
 });
+
+
+// CONTROLADOR DE ENVÍO DE FORMULARIO DE CONTACTO PROFESIONAL
+window.procesarFormularioContacto = function(event) {
+  event.preventDefault();
+  const nombre = document.getElementById("contactoNombre")?.value.trim();
+  const email = document.getElementById("contactoEmail")?.value.trim();
+  const mensaje = document.getElementById("contactoMensaje")?.value.trim();
+
+  if(!nombre || !email || !mensaje) {
+    return Swal.fire('Campos Incompletos', 'Por favor llena todos los datos antes de enviar.', 'warning');
+  }
+
+  Swal.fire({
+    title: '🚀 ¡Mensaje Recibido!',
+    text: `Gracias ${nombre}, tu reporte de soporte ha sido abierto bajo el correo ${email}. Te responderemos pronto.`,
+    icon: 'success',
+    confirmButtonColor: '#f36b21'
+  });
+
+  document.getElementById("formContactoManual").reset();
+};
