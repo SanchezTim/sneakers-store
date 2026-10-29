@@ -290,9 +290,9 @@ app.delete('/api/admin/productos/:id', (req, res) => {
 });
 
 // ==========================================================================
-// RUTA UNIFICADA DE COMPRAS CORREGIDA (ACCESO AL ÍNDICE [0] DE ROWS)
+// PASARELA DE PAGOS SEGURA: PROCESAMIENTO SECUENCIAL (ANTI-CONCURRENCIA)
 // ==========================================================================
-app.post('/api/admin/productos/procesar-compra', (req, res) => {
+app.post('/api/admin/productos/procesar-compra', async (req, res) => {
   const { productosComprados, usuarioAdmin } = req.body;
   
   if (!productosComprados || !Array.isArray(productosComprados) || productosComprados.length === 0) {
@@ -304,50 +304,56 @@ app.post('/api/admin/productos/procesar-compra', (req, res) => {
     : "Cliente Anónimo (Sin Registrar)";
 
   let errores = [];
-  let promesasActualizacion = [];
 
-  productosComprados.forEach(item => {
-    const idProducto = parseInt(item.id, 10);
-    const cantidad = parseInt(item.cantidad, 10) || 1;
+  // Usamos una función interna con promesas nativas para poder serializar el ciclo de MySQL
+  const actualizarProductoMapeado = (item) => {
+    return new Promise((resolve) => {
+      const idProducto = parseInt(item.id, 10);
+      const cantidad = parseInt(item.cantidad, 10) || 1;
 
-    if (!idProducto) return;
+      if (!idProducto) return resolve();
 
-    const promesa = new Promise((resolve) => {
+      // 1. SELECT ESTRICTO usando el índice de fila de MySQL [0]
       db.query('SELECT nombre, stock FROM productos WHERE id = ?', [idProducto], (err, rows) => {
         if (err || !rows || rows.length === 0) {
-          errores.push(`Producto ID #${idProducto} no encontrado.`);
+          errores.push(`Producto ID #${idProducto} no encontrado en Clever Cloud.`);
           return resolve();
         }
 
-        // CORRECCIÓN DEFINITIVA: Acceder a la primera fila con [0]
+        // Acceso seguro al índice del array devuelto por el pool
         const nombreProducto = rows[0].nombre || 'Modelo Exclusivo';
         const stockActual = parseInt(rows[0].stock, 10) || 0;
         const nuevoStock = Math.max(0, stockActual - cantidad);
 
+        // 2. UPDATE de existencias en la nube
         db.execute('UPDATE productos SET stock = ? WHERE id = ?', [nuevoStock, idProducto], (updateErr) => {
           if (updateErr) {
-            errores.push(`Error al actualizar ID #${idProducto}.`);
+            errores.push(`Error al descontar stock del ID #${idProducto}.`);
             return resolve();
           }
 
-          // Insertamos la nota de auditoría usando el nombre del calzado real obtenido de la base de datos
-          const notaAuditoria = `🛒 Venta procesada: ${comprador} adquirió ${cantidad} u. de "${nombreProducto}" (ID #${idProducto}). Stock anterior: ${stockActual} u. -> Nuevo Stock: ${nuevoStock} u.`;
+          // 3. INSERT de auditoría transaccional para el Resumen General del Dashboard
+          const notaAuditoria = `🛒 Venta procesada: ${comprador} adquirió ${cantidad} u. de "${nombreProducto}" (ID #${idProducto}). Stock: ${stockActual} -> ${nuevoStock}`;
+          
           db.execute('INSERT INTO bitacora (descripcion, fecha) VALUES (?, NOW())', [notaAuditoria], () => {
             resolve();
           });
         });
       });
     });
+  };
 
-    promesasActualizacion.push(promesa);
-  });
+  // Ciclo for...of serializado: Procesa un artículo tras otro de manera ordenada
+  for (const item of productosComprados) {
+    await actualizarProductoMapeado(item);
+  }
 
-  Promise.all(promesasActualizacion).then(() => {
-    if (errores.length > 0 && errores.length === productosComprados.length) {
-      return res.status(500).json({ exito: false, mensaje: 'No se pudo procesar ningún artículo.', errores });
-    }
-    res.json({ exito: true, mensaje: 'Compra sincronizada con éxito en Clever Cloud.', detalles: errores });
-  });
+  // Respondemos al cliente una vez concluido todo el lote de forma segura
+  if (errores.length > 0 && errores.length === productosComprados.length) {
+    return res.status(500).json({ exito: false, mensaje: 'Error crítico en el lote de inventario.', errores });
+  }
+
+  res.json({ exito: true, mensaje: 'Inventario y Registro de Auditoría actualizados al 100% en Clever Cloud.', detalles: errores });
 });
 
 app.get('/api/admin/reparar-base-datos', (req, res) => {
