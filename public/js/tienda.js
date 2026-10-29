@@ -225,10 +225,25 @@ function actualizarNavbarSesion(nombreUsuario) {
 }
 
 function ejecutarCerrarSesionCliente() {
+  // Limpiamos absolutamente todo el almacenamiento local para evitar fugas de caché
   localStorage.removeItem("usuario");
+  localStorage.removeItem("carrito");
+  
+  // Reseteamos las variables de estado en la memoria del script
+  usuario = null;
+  carrito = [];
+  
   const loginBtn = document.getElementById("menuLoginBtn");
-  if (loginBtn) { loginBtn.textContent = "Iniciar Sesión 👤"; loginBtn.style.color = ""; loginBtn.setAttribute("onclick", "cambiarVista('login')"); }
-  const btnExtra = document.getElementById("menuCerrarSesionBtn"); if (btnExtra) btnExtra.remove();
+  if (loginBtn) { 
+    loginBtn.textContent = "Iniciar Sesión 👤"; 
+    loginBtn.style.color = ""; 
+    loginBtn.setAttribute("onclick", "cambiarVista('login')"); 
+  }
+  
+  const btnExtra = document.getElementById("menuCerrarSesionBtn"); 
+  if (btnExtra) btnExtra.remove();
+  
+  actualizarContadorCarrito();
   cambiarVista("inicio");
 }
 
