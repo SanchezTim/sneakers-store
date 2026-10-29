@@ -33,8 +33,19 @@ let ordenarPor = "featured";
 
 const escapar = valor => String(valor ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "'" })[c]);
 const precioMXN = valor => Number(valor || 0).toLocaleString("es-MX");
+
 function cambiarVista(vista) {
-  document.querySelectorAll(".view").forEach(seccion => { seccion.hidden = seccion.id !== vista; });
+  document.querySelectorAll(".view").forEach(seccion => {
+    if (seccion.id === vista) {
+      // Si entramos a la sección de contacto, aseguramos que levante la rejilla CSS limpia
+      seccion.style.display = (vista === "contacto") ? "block" : "block";
+      seccion.hidden = false;
+    } else {
+      seccion.style.display = "none";
+      seccion.hidden = true;
+    }
+  });
+  
   if (vista === "productos") mostrarProductos();
   if (vista === "carrito") verCarrito();
   window.scrollTo({ top: 0, behavior: "smooth" });
