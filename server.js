@@ -8,11 +8,8 @@ const PORT = process.env.PORT || 3000;
 
 app.use(cors());
 app.use(express.json());
-
-// Servir archivos estáticos de la carpeta public
 app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
 
-// Configuración del pool de conexiones para MySQL en Clever Cloud
 const db = mysql.createPool({
   multipleStatements: true,
   host: process.env.MYSQL_ADDON_HOST || 'localhost',
@@ -54,21 +51,19 @@ db.getConnection((err, connection) => {
 
     connection.query(scriptTablas, (error) => {
       if (error) {
-        console.error('⚠️ Error al integrar tablas:', error.message);
+        console.error('Error al integrar tablas:', error.message);
         connection.release();
         return;
       }
 
-      console.log('✅ Tablas base verificadas en MySQL remota.');
+      console.log('Tablas base verificadas en MySQL remota.');
         
-      // Inyección incremental segura de columnas dinámicas requeridas
       connection.query("ALTER TABLE productos ADD COLUMN IF NOT EXISTS url_imagen VARCHAR(500) DEFAULT 'images/nike1.jpg'", () => {
-        connection.query("ALTER TABLE productos ADD COLUMN IF NOT EXISTS categoria VARCHAR(50) DEFAULT 'Lifestyle'", () => {
-          connection.query("ALTER TABLE productos ADD COLUMN IF NOT EXISTS descripcion TEXT", () => {
-            connection.query("ALTER TABLE productos ADD COLUMN IF NOT EXISTS precio_oferta DECIMAL(10,2) DEFAULT 0.00", () => {
-              
-              connection.query('SELECT COUNT(*) as total FROM productos', (countErr, countRes) => {
-                const totalRegistros = (!countErr && countRes && countRes[0]) ? (countRes[0].total ?? 0) : -1;
+      connection.query("ALTER TABLE productos ADD COLUMN IF NOT EXISTS categoria VARCHAR(50) DEFAULT 'Lifestyle'", () => {
+      connection.query("ALTER TABLE productos ADD COLUMN IF NOT EXISTS descripcion TEXT", () => {
+      connection.query("ALTER TABLE productos ADD COLUMN IF NOT EXISTS precio_oferta DECIMAL(10,2) DEFAULT 0.00", () => {
+      connection.query('SELECT COUNT(*) as total FROM productos', (countErr, countRes) => {
+      const totalRegistros = (!countErr && countRes && countRes[0]) ? (countRes[0].total ?? 0) : -1;
 
                 if (totalRegistros === 0) {
                   const sqlInsert = "INSERT INTO productos (id, nombre, marca, precio, precio_oferta, stock, url_imagen, categoria, descripcion) VALUES " +
@@ -101,9 +96,8 @@ db.getConnection((err, connection) => {
     });
   }
 });
-// ==========================================================================
 // RUTAS PÚBLICAS
-// ==========================================================================
+
 app.post('/api/login', (req, res) => {
   const { email, password } = req.body;
   if (!email || !password) return res.status(400).json({ exito: false, mensaje: 'Campos incompletos' });
@@ -225,9 +219,8 @@ app.delete('/api/admin/usuarios/:id', (req, res) => {
     res.json({ exito: true, mensaje: "Cuenta de cliente removida con éxito de la nube." });
   });
 });
-// ==========================================================================
-// RUTAS ADMINISTRATIVAS - PARTE 2 (CRUD DE INVENTARIO E INTEGRACIÓN DE OFERTAS)
-// ==========================================================================
+
+//CRUD DE INVENTARIO E INTEGRACIÓN DE OFERTAS)
 app.get('/api/admin/productos', (req, res) => {
   const query = 'SELECT id, nombre, marca, precio, precio_oferta, stock, url_imagen, categoria, descripcion FROM productos ORDER BY id DESC';
   db.query(query, [], (err, results) => {
@@ -299,9 +292,7 @@ app.delete('/api/admin/productos/:id', (req, res) => {
   });
 });
 
-// ==========================================================================
-// PASARELA DE PAGOS SEGURA: PROCESAMIENTO SECUENCIAL (REDACCIÓN PERFECCIONADA)
-// ==========================================================================
+// PASARELA DE PAGOS 
 app.post('/api/admin/productos/procesar-compra', async (req, res) => {
   const { productosComprados, usuarioAdmin } = req.body;
   
@@ -309,12 +300,10 @@ app.post('/api/admin/productos/procesar-compra', async (req, res) => {
     return res.status(400).json({ exito: false, mensaje: 'El carrito de compras está vacío.' });
   }
 
-  // VALIDACIÓN ROBUSTA: Limpia el texto y si detecta "Anónima" o viene vacío, asigna "Cliente Anónimo"
   let comprador = "Cliente Anónimo";
   if (usuarioAdmin && usuarioAdmin.trim() !== "") {
     const textoLimpio = usuarioAdmin.trim().toLowerCase();
     if (textoLimpio !== "anónima" && textoLimpio !== "anonima") {
-      // Si el frontend mandó "Cliente: Tim Admin", le quitamos el prefijo repetido para la bitácora
       comprador = usuarioAdmin.replace(/^Cliente:\s*/i, "");
     }
   }
@@ -344,7 +333,6 @@ app.post('/api/admin/productos/procesar-compra', async (req, res) => {
             return resolve();
           }
 
-          // REDACCIÓN REFINADA: Estructura limpia y descriptiva para el Dashboard
           const notaAuditoria = `${comprador} adquirió ${cantidad} u. de "${nombreProducto}" (ID #${idProducto}). Inventario anterior: ${stockActual} u. -> Nuevo Stock: ${nuevoStock} u.`;
           
           db.execute('INSERT INTO bitacora (descripcion, fecha) VALUES (?, NOW())', [notaAuditoria], () => {
@@ -368,13 +356,11 @@ app.post('/api/admin/productos/procesar-compra', async (req, res) => {
 
 
 app.get('/api/admin/reparar-base-datos', (req, res) => {
-  // Desactivamos la verificación de llaves foráneas temporalmente
   db.query("SET FOREIGN_KEY_CHECKS = 0", (err) => {
     if (err) return res.status(500).json({ exito: false, mensaje: "Error al desactivar FK check: " + err.message });
 
     db.query("TRUNCATE TABLE productos", (err) => {
       if (err) {
-        // Si falla, intentamos reactivar las llaves antes de salir
         db.query("SET FOREIGN_KEY_CHECKS = 1");
         return res.status(500).json({ exito: false, mensaje: "Error al limpiar tabla: " + err.message });
       }
@@ -392,8 +378,7 @@ app.get('/api/admin/reparar-base-datos', (req, res) => {
         "(10, 'Adidas Jabbar DDMLM', 'Adidas', 2800.00, 2400.00, 15, 'images/banner_temporada.jpg', 'Lifestyle', 'Edición especial que rinde homenaje a la tradición del Día de Muertos.')";
 
       db.query(sqlInsert, (insErr) => {
-        // Volvemos a activar la verificación de llaves foráneas siempre
-        db.query("SET FOREIGN_KEY_CHECKS = 1", () => {
+      db.query("SET FOREIGN_KEY_CHECKS = 1", () => {
           if (insErr) return res.status(500).json({ exito: false, mensaje: "Error al poblar: " + insErr.message });
           
           db.query("INSERT INTO bitacora (descripcion, fecha) VALUES ('El sistema restableció de forma limpia el inventario global a 10 modelos activos.', NOW())", () => {
@@ -405,7 +390,6 @@ app.get('/api/admin/reparar-base-datos', (req, res) => {
   });
 });
 
-// Redirecciones dinámicas seguras contra caché
 app.get('/', (req, res) => {
   res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
   res.sendFile(path.join(__dirname, 'public', 'index.html'));

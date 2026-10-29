@@ -1,4 +1,4 @@
-/* ESTILOS EXCLUSIVOS DEL CATÁLOGO Y TIENDA DE SNEAKERS */
+/* ESTILOS DEL CATÁLOGO Y TIENDA DE SNEAKERS */
 .hero {
   max-width: 1370px !important;
   margin: 24px auto 0 !important;
@@ -50,7 +50,7 @@
   max-width: 480px;
 }
 
-/* INTERACCIÓN DE LA TARJETA COMPACTA Y EL CALZADO FLOTANTE */
+/* TARJETA COMPACTA Y EL CALZADO FLOTANTE */
 .hero-image {
   flex: 1 1 450px !important;
   height: 360px !important;
@@ -418,7 +418,7 @@
   transition: transform 0.2s;
 }
 .acc-floating-trigger:hover { transform: scale(1.1); }
-/* DIRECTIVA RESPONSIVA (MÓVILES Y TABLETAS)*/
+/* DIRECTIVA RESPONSIVA*/
 @media screen and (max-width: 768px) {
   .hero {
     flex-direction: column !important;
@@ -549,10 +549,9 @@
     position: relative !important;
     z-index: 99999 !important;
   }
-} /* <<< ESTA LLAVE CIERRA CORRECTAMENTE EL BLOQUE RESPONSIVO MÓVIL */
-/* ========================================================================== */
-/* ESTILOS DE ACCESIBILIDAD GLOBALES (COMPUTADORAS Y MÓVILES)                 */
-/* ========================================================================== */
+} 
+/* ACCESIBILIDAD GLOBALES */
+
 .acc-window {
   position: fixed !important;
   bottom: 160px !important;
@@ -636,9 +635,7 @@ body[data-acc-font="200"] .hero-image {
     min-height: 480px !important;
 }
 
-/* ========================================================================== */
-/* ANCLAJE INMUTABLE DE LA VENTANA DE ACCESIBILIDAD                           */
-/* ========================================================================== */
+/* VENTANA DE ACCESIBILIDAD  */
 html body #acc-menu-window,
 html body .acc-window,
 body[data-acc-mises="grises"] #acc-menu-window,
@@ -658,7 +655,7 @@ body[data-acc-contrast="true"] #acc-menu-window {
     overflow: hidden !important;
 }
 
-/* ACTIVACIÓN DE ESCALA DE GRISES EN LOS ELEMENTOS DEL CONTENIDO */
+/*ESCALA DE GRISES  */
 body[data-acc-mises="grises"] .site-header,
 body[data-acc-mises="grises"] .hero,
 body[data-acc-mises="grises"] .product-grid,

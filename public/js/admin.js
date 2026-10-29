@@ -5,7 +5,7 @@ const URL_API_LOCAL = "/api";
 document.addEventListener("DOMContentLoaded", () => {
   const sesion = JSON.parse(localStorage.getItem("usuario"));
   if (!sesion || sesion.rol !== "admin") {
-    alert("❌ ¡Acceso denegado! Área restringida para administradores.");
+    alert("¡Acceso denegado! Área restringida para administradores.");
     window.location.href = "index.html";
   } else {
     window.cargarDashboardCompleto();
@@ -38,9 +38,9 @@ window.cambiarPestañaAdmin = function(identificadorPane) {
   }
 };
 window.cargarDashboardCompleto = function() {
-  console.log("🔄 Sincronizando datos con el panel de administración...");
+  console.log("Sincronizando datos con el panel de administración...");
   
-  // 1. CARGAR E INYECTAR PRODUCTOS (INVENTARIO)
+  // (INVENTARIO)
   fetch(`${URL_API_LOCAL}/admin/productos`)
     .then(res => res.json())
     .then(res => {
@@ -53,7 +53,7 @@ window.cargarDashboardCompleto = function() {
 
     const arrProductos = res.productos || (Array.isArray(res) ? res : []);
 
-           // >>> EMPIEZA EL CÓDIGO NUEVO A AGREGAR <<<
+      //NUEVO A AGREGAR <<<
     let totalModelos = arrProductos.length;
     let existenciaTotalPares = 0;
     let modelosAlertaStock = 0;
@@ -61,28 +61,22 @@ window.cargarDashboardCompleto = function() {
     arrProductos.forEach(tenis => {
         const cantidad = Number(tenis.stock) || 0;
         existenciaTotalPares += cantidad;
-
-        // Si el calzado tiene 3 unidades o menos (como tus Adidas Samba con 1 u.)
         if (cantidad <= 3) {
             modelosAlertaStock++;
         }
     });
 
-    // CAPTURA ÚNICAMENTE LOS TRES PÁRRAFOS NUMÉRICOS DE LAS TARJETAS EN ORDEN DE APARICIÓN
     const contenedorKPIs = document.querySelectorAll(".kpi-info p");
     
-    // Al ser un array de exactamente 3 elementos, los inyectamos por su índice limpio
+  
     if (contenedorKPIs && contenedorKPIs.length >= 3) {
-        contenedorKPIs[0].innerText = totalModelos;                         // Tarjeta 1: Modelos Totales
-        contenedorKPIs[1].innerText = `${existenciaTotalPares} pares`;       // Tarjeta 2: Existencia Total
-        contenedorKPIs[2].innerText = `${modelosAlertaStock} modelos`;      // Tarjeta 3: Alertas de Stock
-        
-        // Aplicamos el estilo dinámico de alerta roja directamente al nodo correspondiente (Tarjeta 3)
+        contenedorKPIs[0].innerText = totalModelos;                         
+        contenedorKPIs[1].innerText = `${existenciaTotalPares} pares`;      
+        contenedorKPIs[2].innerText = `${modelosAlertaStock} modelos`;     
         contenedorKPIs[2].style.color = modelosAlertaStock > 0 ? "#d93838" : "";
         contenedorKPIs[2].style.fontWeight = modelosAlertaStock > 0 ? "800" : "";
     }
 
-    // Respaldo clásico por si en el futuro decides añadir IDs directo al HTML
     if (document.getElementById("kpi-modelos")) document.getElementById("kpi-modelos").innerText = totalModelos;
     if (document.getElementById("kpi-stock")) document.getElementById("kpi-stock").innerText = `${existenciaTotalPares} pares`;
     if (document.getElementById("kpi-alertas")) {
@@ -127,7 +121,7 @@ window.cargarDashboardCompleto = function() {
       }
     })
     .catch(err => console.error("Error al descargar inventario:", err));
-  // 2. CARGAR E INYECTAR BITÁCORA
+  // BITÁCORA
   fetch(`${URL_API_LOCAL}/admin/movimientos`)
     .then(res => res.json())
     .then(res => {
@@ -151,13 +145,13 @@ window.cargarDashboardCompleto = function() {
       }
     }).catch(err => console.error("Error al mapear bitácora:", err));
 
-  // 3. CARGAR E INYECTAR USUARIOS
+  // USUARIOS
   fetch(`${URL_API_LOCAL}/admin/usuarios`)
     .then(res => res.json())
     .then(res => {
       const todasLasTablas = document.querySelectorAll("table tbody");
       if (!todasLasTablas || todasLasTablas.length < 2) {
-        console.log("ℹ️ La tabla de usuarios no está renderizada en la sección activa actualmente.");
+        console.log("La tabla de usuarios no está renderizada en la sección activa actualmente.");
         return;
       }
       
@@ -186,11 +180,9 @@ window.cargarDashboardCompleto = function() {
 window.abrirModalStock = function(id, stockActual, nombreProducto, precioActual, marcaActual, imagenActual, categoriaActual, descripcionActual, precioOfertaActual) {
   const titulo = document.getElementById("modalProductoTitulo");
   
-  // En lugar de usar un overlay flotante, activamos tu pestaña nativa "pane-nuevo-producto"
   if (typeof window.cambiarPestañaAdmin === 'function') {
     window.cambiarPestañaAdmin('nuevo-producto');
   } else {
-    // Si tu función de pestañas se maneja de otra forma, forzamos la vista visual de tu sección
     const pane = document.getElementById("pane-nuevo-producto");
     if (pane) {
       document.querySelectorAll(".dashboard-pane").forEach(p => p.classList.remove("active"));
@@ -225,7 +217,6 @@ window.abrirModalStock = function(id, stockActual, nombreProducto, precioActual,
 };
 
 window.cerrarModalStock = function() {
-  // Al cancelar o cerrar, te regresa automáticamente a la lista de inventario principal
   if (typeof window.cambiarPestañaAdmin === 'function') {
     window.cambiarPestañaAdmin('inventario');
   } else {
@@ -257,7 +248,7 @@ window.procesarGuardarProducto = function() {
   console.log("Datos direccionados correctamente para enviar a Clever Cloud:", payload);
 
   if (!payload.nombre || isNaN(payload.precio) || payload.precio <= 0 || isNaN(payload.stock) || payload.stock < 0 || isNaN(payload.precio_oferta) || payload.precio_oferta < 0) {
-    return alert("❌ Por favor, llena todos los campos con valores numéricos y de texto lógicos.");
+    return alert("Por favor, llena todos los campos con valores numéricos y de texto lógicos.");
   }
 
   const url = id ? `${URL_API_LOCAL}/admin/productos/${id}` : `${URL_API_LOCAL}/admin/productos`;
@@ -271,7 +262,7 @@ window.procesarGuardarProducto = function() {
   .then(res => res.json())
   .then(data => {
     if (data.exito) {
-      alert(id ? "✅ ¡Cambios guardados correctamente en MySQL!" : "✅ ¡Nuevo calzado añadido al catálogo!");
+      alert(id ? "¡Cambios guardados correctamente en MySQL!" : "¡Nuevo calzado añadido al catálogo!");
       window.cerrarModalStock();
       if(window.cambiarPestañaAdmin) window.cambiarPestañaAdmin('inventario');
       window.cargarDashboardCompleto();
@@ -279,15 +270,15 @@ window.procesarGuardarProducto = function() {
       alert(`Error al guardar: ${data.mensaje}`);
     }
   })
-  .catch(() => alert("❌ Fallo de red al conectar con los servicios de Clever Cloud."));
+  .catch(() => alert("Fallo de red al conectar con los servicios de Clever Cloud."));
 };
 window.ejecutarEliminarProducto = function(id, nombre) {
-  if (confirm(`⚠️ ¿Estás seguro de que deseas eliminar permanentemente el modelo "${nombre}" del catálogo comercial de Clever Cloud?`)) {
+  if (confirm(`¿Estás seguro de que deseas eliminar permanentemente el modelo "${nombre}" del catálogo comercial de Clever Cloud?`)) {
     fetch(`${URL_API_LOCAL}/admin/productos/${id}`, { method: 'DELETE' })
       .then(res => res.json())
       .then(data => {
         if (data.exito) {
-          alert("✅ Producto eliminado exitosamente de la base de datos.");
+          alert("Producto eliminado exitosamente de la base de datos.");
           window.cargarDashboardCompleto();
         } else {
           alert(`Error al remover: ${data.mensaje}`);
@@ -298,18 +289,18 @@ window.ejecutarEliminarProducto = function(id, nombre) {
 };
 
 window.ejecutarEliminarUsuario = function(id, nombre) {
-  if (confirm(`⚠️ ¿Estás seguro de que deseas eliminar permanentemente la cuenta de "${nombre}" de Clever Cloud?`)) {
+  if (confirm(`¿Estás seguro de que deseas eliminar permanentemente la cuenta de "${nombre}" de Clever Cloud?`)) {
     fetch(`${URL_API_LOCAL}/admin/usuarios/${id}`, { method: 'DELETE' })
       .then(res => res.json())
       .then(data => {
         if (data.exito) {
-          alert("✅ Cuenta de cliente removida con éxito de la nube.");
+          alert("Cuenta de cliente removida con éxito de la nube.");
           window.cargarDashboardCompleto();
         } else {
           alert(`Error: ${data.mensaje}`);
         }
       })
-      .catch(() => alert("❌ Error de red al intentar dar de baja el usuario."));
+      .catch(() => alert("Error de red al intentar dar de baja el usuario."));
   }
 };
 
@@ -335,7 +326,7 @@ window.procesarGuardarRol = function() {
   })
   .then(res => res.json())
   .then(data => { if (data.exito) { window.cerrarModalRol(); window.cargarDashboardCompleto(); } else { alert(`Error: ${data.mensaje}`); } })
-  .catch(() => alert("❌ Error de red al cambiar los privilegios de la cuenta."));
+  .catch(() => alert("Error de red al cambiar los privilegios de la cuenta."));
 };
 
 window.cerrarSesionAdmin = function() { localStorage.removeItem("usuario"); window.location.href = "index.html"; };

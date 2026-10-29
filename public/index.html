@@ -12,7 +12,6 @@
 
   <style>
     @media (max-width: 768px) {
-      /* 1. Unificar contenedores flex y eliminar márgenes exagerados */
       main div, section div, .payment-layout-wrapper {
         display: flex !important;
         flex-direction: column !important;
@@ -21,14 +20,12 @@
         gap: 8px !important;
       }
 
-      /* 2. Compactar tarjetas de productos del carrito y arrimar los textos */
       #carrito-section div, [id*="carrito"] div {
         padding: 4px !important;
         margin: 0 !important;
         gap: 4px !important;
       }
 
-      /* Tamaño intermedio perfecto para lucir el calzado en móviles */
       #carrito-section img, [id*="carrito"] img {
         width: 90px !important;
         height: 90px !important;
@@ -36,7 +33,6 @@
         margin: 0 auto !important;
       }
 
-      /* Forzar a que los textos de precio y cantidad estén compactos */
       #carrito-section h3, #carrito-section p, #carrito-section span,
       [id*="carrito"] h3, [id*="carrito"] p, [id*="carrito"] span {
         margin: 2px 0 !important;
@@ -44,7 +40,6 @@
         font-size: 13px !important;
       }
 
-      /* Estilizar el recibo de compra final estilo Miniprint */
       pre, .ticket-print, [style*="font-family: monospace"], [style*="font-family:monospace"] {
         font-size: 11px !important;
         line-height: 1.2 !important;
@@ -54,7 +49,6 @@
         box-sizing: border-box !important;
       }
 
-      /* Forzar alineación horizontal EXCLUSIVAMENTE en las tarjetas de los tenis */
       #carrito-section .cart-item,
       [id*="carrito"] .cart-item,
       #carrito-section div[style*="display: flex"] div[style*="border-bottom"],
@@ -69,20 +63,17 @@
         padding: 8px 4px !important;
       }
 
-      /* Mantener la alineación de textos a la izquierda */
       #carrito-section h3, #carrito-section p,
       [id*="carrito"] h3, [id*="carrito"] p {
         text-align: left !important;
         margin: 0 !important;
       }
 
-      /* Darle un espacio de separación superior al botón "Seguir Comprando" */
       a[href*="catalogo"], .btn-back {
         margin-top: 16px !important;
         display: inline-block !important;
       }
 
-      /* Hacer que el bote de basura se vea un poco más sutil al extremo derecho */
       button[onclick*="eliminar"], .btn-delete, img[src*="trash"] {
         margin-left: auto !important;
         cursor: pointer !important;
@@ -93,7 +84,6 @@
         opacity: 1 !important;
       }
 
-      /* Forza a que la barra inferior de resumen se organice en bloques verticales */
       .invoice-summary-card,
       div[style*="background: #fafaf9"],
       div[style*="background:#fafaf9"],
@@ -110,7 +100,6 @@
         text-align: center !important;
       }
 
-      /* Hace que cada renglón de precios ocupe su propia línea amplia */
       .invoice-summary-card div,
       div[style*="background: #fafaf9"] div,
       div[style*="background:#fafaf9"] div {
@@ -127,7 +116,6 @@
         margin: 2px 0 !important;
       }
 
-      /* Expandir y centrar el botón naranja de Proceder al Pago */
       .btn-submit-payment,
       [onclick*="Proceder"],
       button[class*="Proceder"],
@@ -146,7 +134,7 @@
   <script src="https://unpkg.com/html2pdf.js/dist/html2pdf.bundle.min.js"></script>
 </head>
 <body>
-  <!-- CONTENEDOR FLOTANTE PARA MENSAJES DE BIENVENIDA PREMIUM -->
+  <!-- CONTENEDOR FLOTANTE PARA MENSAJES DE BIENVENIDA -->
   <div id="toast-notificacion-global" style="position: fixed; top: 20px; right: 20px; background: #20201e; color: white; padding: 16px 24px; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.2); font-family: 'Manrope', sans-serif; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 12px; z-index: 999999; transform: translateY(-50px); opacity: 0; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); pointer-events: none;">
     <span style="font-size: 18px;">👋</span>
     <span id="toast-notificacion-texto"></span>
@@ -191,7 +179,6 @@
           <p>Modelos exclusivos directos de distribuidores autorizados. Calidad garantizada al 100% para tus pasos diarios.</p>
           <button class="btn-add-to-cart" style="max-width:200px;" onclick="cambiarVista('productos')">Comprar Ahora ↗</button>
         </div>
-                <!-- CONTENEDOR HERO DERECHO: TARJETA INTERACTIVA DE COMPRA DIRECTA -->
         <div class="hero-image">
           <div class="hero-featured-card">
             <span class="hot-release-tag">HOT RELEASE</span>
@@ -208,9 +195,7 @@
 
       </div>
     </section>
-  <!-- ==========================================
-       NUEVA VISTA: PERFIL DE USUARIO (MI CUENTA)
-       ========================================== -->
+  <!-- VISTA: PERFIL DE USUARIO  -->
   <section id="mi-cuenta" class="view" hidden style="max-width: 600px; margin: 40px auto; padding: 0 20px; font-family: 'Manrope', sans-serif;">
     <div style="background: #fff; border: 1px solid #eeece7; border-radius: 12px; padding: 32px; box-shadow: 0 4px 12px rgba(0,0,0,0.01);">
       <h2 style="font-size: 24px; font-weight: 800; margin: 0 0 6px 0; letter-spacing: -0.02em;">Mi Cuenta</h2>
@@ -252,7 +237,7 @@
   </section>
 
 
-    <!-- 2. VISTA DEL CATÁLOGO -->
+    <!-- VISTA DEL CATÁLOGO -->
     <section id="productos" class="view" hidden>
       <div style="max-width:1200px; margin:30px auto; padding:0 16px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; flex-wrap:wrap; gap:16px;">
@@ -271,11 +256,9 @@
       </div>
     </section>
 
-          <!-- 3. VISTA DE CONTACTO PROFESIONAL EN DOS COLUMNAS -->
+          <!-- VISTA DE CONTACTO -->
           <section id="contacto" class="view" style="display: none; padding: 40px clamp(16px, 4vw, 94px); background: #ffffff;">
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 40px; max-width: 1200px; margin: 0 auto; width: 100%; box-sizing: border-box;">
-              
-              <!-- COLUMNA IZQUIERDA: FORMULARIO DE CAPTURA -->
               <div style="background: #f9f9f9; padding: 30px; border-radius: 16px; border: 1px solid #e2e8f0; box-sizing: border-box;">
                 <h2 style="font-family: 'Manrope', sans-serif; font-size: 24px; font-weight: 800; margin-top: 0; margin-bottom: 8px; color: #111111;">Escríbenos un mensaje</h2>
                 <p style="color: #64748b; font-size: 14px; margin-bottom: 24px; margin-top: 0;">Nuestro equipo técnico y comercial te responderá en menos de 24 hours.</p>
@@ -299,10 +282,7 @@
                 </form>
               </div>
 
-              <!-- COLUMNA DERECHA: UBICACIÓN CON MAPA REAL INTERACTIVO -->
               <div style="display: flex; flex-direction: column; gap: 24px; box-sizing: border-box;">
-                
-                <!-- Dirección Clickeable para abrir en Google Maps -->
                 <a href="https://google.com" 
                    target="_blank" 
                    style="text-decoration: none; color: inherit; display: block; transition: transform 0.2s;">
@@ -315,7 +295,6 @@
                   </div>
                 </a>
 
-                <!-- Contenedor con Iframe de Mapa Interactivo Real -->
                 <div style="flex: 1; min-height: 280px; border-radius: 16px; overflow: hidden; border: 1px solid #e2e8f0; background: #f1f5f9; position: relative;">
                   <iframe 
                     src="https://maps.google.com/maps?q=Av.PaseodelaReforma222,Juarez,Cuauhtemoc,06600CiudaddeMexico&t=&z=15&ie=UTF8&iwloc=&output=embed"
@@ -328,7 +307,7 @@
                   </iframe>
                 </div>
 
-                <!-- Redes Sociales Oficiales -->
+                <!-- Redes Sociales -->
                 <div style="display: flex; gap: 16px; justify-content: center; align-items: center; background: #f9f9f9; padding: 16px; border-radius: 12px; border: 1px solid #e2e8f0;">
                   <a href="https://instagram.com" target="_blank" style="text-decoration: none; color: #1e1e1e; font-weight: 700; font-size: 13px;">📸 Instagram</a> •
                   <a href="https://facebook.com" target="_blank" style="text-decoration: none; color: #1e1e1e; font-weight: 700; font-size: 13px;">📘 Facebook</a> •
@@ -339,7 +318,7 @@
             </div>
           </section>
 
-       <!-- 4. VISTA DE INICIO DE SESIÓN -->
+       <!--VISTA DE INICIO DE SESIÓN -->
     <section id="login" class="view" hidden>
       <div style="max-width:400px; margin:60px auto; padding:36px; background:white; border-radius:16px; border:1px solid var(--line); box-sizing:border-box;">
         <h2 style="margin-top:0; text-align:center;">Iniciar Sesión</h2>
@@ -357,7 +336,7 @@
         <p style="text-align:center; font-size:13px; margin:0;">¿No tienes una cuenta? <a href="#" onclick="cambiarVista('registro')">Regístrate aquí</a></p>
       </div>
     </section>
-    <!-- 5. VISTA DE REGISTRO -->
+    <!--VISTA DE REGISTRO -->
     <section id="registro" class="view" hidden>
       <div style="max-width:400px; margin:60px auto; background:white; padding:36px; border-radius:16px; border:1px solid var(--line); box-shadow:var(--shadow);">
         <h2 style="margin-top:0; text-align:center;">Crear Cuenta</h2>
@@ -380,7 +359,7 @@
       </div>
     </section>
 
-    <!-- 6. VISTA DEL CARRITO CORREGIDA -->
+    <!--VISTA DEL CARRITO -->
     <section id="carrito" class="view" hidden>
       <div style="max-width:1100px; margin:30px auto; padding:0 16px;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
@@ -390,7 +369,6 @@
           </button>
         </div>
         <div class="cart-container-layout">
-          <!-- Aquí removemos los estilos en línea rígidos viejos para que tienda.css tome el control global -->
           <ul class="cart-main-content" id="listaCarrito"></ul>
           <div class="cart-sidebar-summary" id="resumenCarrito"></div>
         </div>
@@ -399,7 +377,7 @@
 
           </form> 
 
-    <!-- 7. PANTALLA DE CHECKOUT -->
+    <!--PANTALLA DE CHECKOUT -->
     <section id="checkout" class="view" hidden>
       <div style="max-width:900px; margin:40px auto; padding:0 16px; display:grid; grid-template-columns:1fr 380px; gap:32px;">
         
@@ -437,7 +415,7 @@
       </div> 
     </section>
 
-    <!-- 8. PANTALLA DE COMPRA EXITOSA -->
+    <!-- PANTALLA DE COMPRA EXITOSA -->
     <section id="compraExitosa" class="view" hidden>
       <div style="text-align:center; max-width:500px; margin:80px auto; background:white; padding:40px; border-radius:16px; border:1px solid var(--line);">
         <div style="font-size:64px; margin-bottom:16px;">🎉</div>
@@ -448,7 +426,7 @@
     </section>
 
   </main>
-<!-- INTERFAZ OPTIMIZADA DEL CHATBOT DE ASISTENCIA -->
+<!-- INTERFAZ CHATBOT DE ASISTENCIA -->
 <div class="chatbot-global-wrapper">
   <button class="chatbot-toggle-trigger" onclick="alternarChatbot()">💬</button>
   <div class="chatbot-window" id="chatbotWindow">
@@ -477,7 +455,6 @@
         <button onclick="responderChatbot('Quiero Hablar con un asesor humano')">👤 Hablar con un asesor humano</button>
       </div>
       
-      <!-- Barra para escribir manualmente integrada al fondo -->
       <div class="chatbot-footer" style="display: flex; padding: 8px 0 0 0; border-top: 1px solid #eeece7; gap: 8px; background: #fff; align-items: center; box-sizing: border-box; width: 100%;">
         <input type="text" id="chatUsuarioInput" placeholder="Escribe tu duda aquí..." style="flex: 1; padding: 10px 14px; border: 1px solid #ccc; border-radius: 20px; font-size: 13px; outline: none; box-sizing: border-box; background: #fff; color: #000;" onkeypress="if(event.key === 'Enter') enviarMensajeManual()">
         <button onclick="enviarMensajeManual()" style="background: #f36b21; color: white; border: none; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-weight: 700; display: flex; align-items: center; justify-content: center; padding: 0; flex-shrink: 0;">➔</button>
@@ -486,29 +463,23 @@
   </div>
 </div>
 
-<!-- Botón disparador del menú de accesibilidad -->
 <button id="acc-toggle-btn" class="acc-floating-trigger" aria-label="Menú de Accesibilidad">♿</button>
-
-<!-- Contenedor del Panel de Accesibilidad -->
 <div id="acc-menu-window" class="acc-window" hidden>
   <div class="acc-header">
     <h3>⚙️ Opciones de Accesibilidad</h3>
     <button id="acc-close-btn" class="acc-close-x">✕</button>
   </div>
   <div class="acc-body">
-    <!-- Modo Nocturno -->
     <div class="acc-option">
       <label for="acc-dark-mode">🌙 Modo Nocturno</label>
       <input type="checkbox" id="acc-dark-mode">
     </div>
 
-    <!-- Contraste Alto -->
     <div class="acc-option">
       <label for="acc-contrast">👁️ Alto Contraste</label>
       <input type="checkbox" id="acc-contrast">
     </div>
 
-    <!-- Tamaño del Texto -->
     <div class="acc-option-stack">
       <label>🔎 Tamaño de Texto (Hasta 200%)</label>
       <div class="acc-btn-group">
@@ -517,26 +488,22 @@
         <button id="btn-font-max" class="acc-btn">200%</button>
       </div>
     </div>
-      <!-- Filtro de Color Visual Simplificado estilo Marcador -->
           <div class="acc-option">
             <label for="acc-mises-grises">Escala de Grises (Blanco y Negro)</label>
             <input type="checkbox" id="acc-mises-grises">
           </div>
 
 
-    <!-- Tamaño del Cursor -->
     <div class="acc-option">
       <label for="acc-cursor">🏹 Cursor Grande</label>
       <input type="checkbox" id="acc-cursor">
     </div>
 
-    <!-- Guía de Lectura -->
     <div class="acc-option">
       <label for="acc-reading-line">📖 Guía de Lectura</label>
       <input type="checkbox" id="acc-reading-line">
     </div>
       
-      <!-- Lectura Guiada por Voz (Añadir aquí) -->
       <div class="acc-option">
         <label for="acc-voice-reader">🔊 Lectura Guiada (Voz)</label>
         <input type="checkbox" id="acc-voice-reader">
@@ -547,19 +514,16 @@
   </div>
 </div>
 
-<!-- Línea física para la guía de lectura -->
 <div id="reading-guide-bar" class="reading-guide" hidden></div>
 <svg style="position: absolute; height: 0; width: 0;">
   <defs>
-    <!-- Protanopía -->
+
     <filter id="protanopia-filter">
       <feColorMatrix type="matrix" values="0.567, 0.433, 0, 0, 0, 0.558, 0.442, 0, 0, 0, 0, 0.242, 0.758, 0, 0, 0, 0, 0, 1, 0"/>
     </filter>
-    <!-- Deuteranopía -->
     <filter id="deuteranopia-filter">
       <feColorMatrix type="matrix" values="0.625, 0.375, 0, 0, 0, 0.7, 0.3, 0, 0, 0, 0, 0.3, 0.7, 0, 0, 0, 0, 0, 1, 0"/>
     </filter>
-    <!-- Tritanopía -->
     <filter id="tritanopia-filter">
       <feColorMatrix type="matrix" values="0.95, 0.05, 0, 0, 0, 0, 0.433, 0.567, 0, 0, 0, 0.475, 0.525, 0, 0, 0, 0, 0, 1, 0"/>
     </filter>

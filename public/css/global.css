@@ -106,7 +106,7 @@ button { cursor: pointer; }
 
 .view[hidden] { display: none !important; }
 
-/* CHATBOT GLOBAL - CORREGIDO CON ALTURA RESPONSIVA DE SEGURIDAD */
+/* CHATBOT GLOBAL*/
 .chatbot-global-wrapper { 
   position: fixed; 
   bottom: 24px; 
@@ -182,9 +182,6 @@ button { cursor: pointer; }
   display: none;
 }
 
-/* ==========================================================================
-   OPTIMIZACIÓN RESPONSIVA Y REACOMODO VERTICAL COMPLETO (MÓVILES)
-   ========================================================================== */
 @media (max-width: 768px) {
   
   .menu-toggle {
@@ -234,7 +231,6 @@ button { cursor: pointer; }
     padding: 12px 16px !important;
   }
 
-  /* Rediseño del Chatbot para que no interfiera físicamente con los clics */
   .chatbot-global-wrapper {
     bottom: 12px !important;
     right: 12px !important;
@@ -254,7 +250,6 @@ button { cursor: pointer; }
     font-size: 11px !important;
   }
 
-  /* Forzar al resumen del carrito a estructurarse hacia abajo de forma limpia */
   #resumenCarrito, .cart-sidebar-summary {
     position: static !important;
     width: 100% !important;
@@ -275,14 +270,13 @@ button { cursor: pointer; }
     gap: 4px;
   }
 
-  /* Desbloqueo del botón naranja: Ocupa todo su propio renglón y se va al frente */
   .btn-checkout {
     width: 100% !important;
     max-width: 100% !important;
     margin-top: 8px !important;
     display: block !important;
     position: relative !important;
-    z-index: 1000 !important; /* Capa por encima del wrapper invisible del chat */
+    z-index: 1000 !important; 
   }
 
   .cart-container-layout {
@@ -292,9 +286,6 @@ button { cursor: pointer; }
   }
 }
 
-/* ==========================================================================
-   REFINAMIENTO ESTÉTICO ULTRA-FINO PARA EL SOPORTE CHATBOT
-   ========================================================================== */
 .chatbot-body {
   padding: 12px !important;
 }

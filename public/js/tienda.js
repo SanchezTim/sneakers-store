@@ -37,7 +37,6 @@ const precioMXN = valor => Number(valor || 0).toLocaleString("es-MX");
 function cambiarVista(vista) {
   document.querySelectorAll(".view").forEach(seccion => {
     if (seccion.id === vista) {
-      // Si entramos a la sección de contacto, aseguramos que levante la rejilla CSS limpia
       seccion.style.display = (vista === "contacto") ? "block" : "block";
       seccion.hidden = false;
     } else {
@@ -54,8 +53,6 @@ function cambiarVista(vista) {
 function crearTarjeta(p) {
   const precioOriginal = Number(p.precio || 0);
   const precioDescuento = Number(p.precio_oferta || 0);
-  
-  // Condición lógica analítica: Existe una oferta si es mayor a cero y menor al precio base
   const tieneDescuento = precioDescuento > 0 && precioDescuento < precioOriginal;
   
   let contenedorPrecioHTML = `<span class="price">$${precioMXN(precioOriginal)} <small>MXN</small></span>`;
@@ -236,11 +233,8 @@ function actualizarNavbarSesion(nombreUsuario) {
 }
 
 function ejecutarCerrarSesionCliente() {
-  // Limpiamos absolutamente todo el almacenamiento local para evitar fugas de caché
   localStorage.removeItem("usuario");
   localStorage.removeItem("carrito");
-  
-  // Reseteamos las variables de estado en la memoria del script
   usuario = null;
   carrito = [];
   
@@ -342,7 +336,6 @@ function procesarPagoFinal(event) {
 
   const nombreComprador = usuario ? `Cliente: ${usuario.nombre}` : "Anónima";
 
-  // Enviamos todo el arreglo del carrito en una sola petición unificada POST
   fetch(`${API_URL}/admin/productos/procesar-compra`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -357,7 +350,6 @@ function procesarPagoFinal(event) {
   })
   .then(data => {
     if (data.exito) {
-      // Limpiamos las variables de sesión locales del cliente
       carrito = [];
       escribirJSON("carrito", []);
       actualizarContadorCarrito();
@@ -389,7 +381,7 @@ function descargarCatalogoServidor() {
     .then(res => res.json())
     .then(data => {
       if (!data || data.length === 0) {
-        console.warn("⚠️ MySQL regresó 0 productos. Cargando respaldo estático...");
+        console.warn("MySQL regresó 0 productos. Cargando respaldo estático...");
         productos = PRODUCTOS_INICIALES;
       } else {
         productos = data;
@@ -518,7 +510,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 
-// CONTROLADOR DE ENVÍO DE FORMULARIO DE CONTACTO PROFESIONAL
+//ENVÍO DE FORMULARIO DE CONTACTO 
 window.procesarFormularioContacto = function(event) {
   event.preventDefault();
   const nombre = document.getElementById("contactoNombre")?.value.trim();

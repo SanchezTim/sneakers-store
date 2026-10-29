@@ -10,10 +10,9 @@
 </head>
 <body>
 
-  <!-- Contenedor Maestro -->
   <div class="admin-app-layout">
 
-    <!-- BARRA LATERAL IZQUIERDA (SIDEBAR) -->
+    <!-- BARRA LATERAL IZQUIERDA  -->
     <aside class="dashboard-sidebar">
       <div class="sidebar-brand">
         <span class="brand-gear">⚙️</span>
@@ -32,10 +31,7 @@
       </div>
     </aside>
 
-    <!-- CONTENEDOR ESCRITORIO DERECHO -->
     <main class="dashboard-main-content">
-      
-      <!-- Encabezado Superior Dinámico -->
       <header class="main-content-header">
         <div class="welcome-text">
           <h1 id="header-pestaña-titulo">Resumen General</h1>
@@ -43,10 +39,9 @@
         </div>
       </header>
 
-      <!-- Área Desplegable de Pestañas -->
       <div class="dashboard-panes-wrapper">
 
-        <!-- PESTAÑA: RESUMEN GENERAL (KPIs y Bitácora) -->
+        <!-- PESTAÑA: RESUMEN GENERAL -->
         <section id="pane-kpis" class="dashboard-pane active">
           <div class="admin-kpi-grid">
             <div class="kpi-card">
@@ -75,12 +70,11 @@
           <div class="admin-table-card">
             <h3 class="pane-subheading">📝 Registro Transaccional de Auditoría</h3>
             <div id="bitacora-movimientos-lista" class="bitacora-timeline">
-              <!-- Inyección dinámica desde admin.js -->
             </div>
           </div>
         </section>
 
-        <!-- PESTAÑA: CONTROL DE INVENTARIO -->
+        <!-- PESTAÑA: control inventario-->
         <section id="pane-inventario" class="dashboard-pane">
           <div class="admin-table-card">
           <div class="inventory-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding-bottom: 5px;">
@@ -102,22 +96,19 @@
                 </tr>
               </thead>
               <tbody id="tabla-admin-productos">
-                <!-- Inyección dinámica desde admin.js -->
               </tbody>
             </table>
           </div>
         </section>
 
-              <!-- PESTAÑA UNIFICADA: ADMINISTRAR PRODUCTO (SIRVE PARA AÑADIR Y EDITAR) -->
+              <!-- PESTAÑA ADMINISTRAR PRODUCTO -->
       <section id="pane-nuevo-producto" class="dashboard-pane">
         <div class="admin-table-card" style="max-width: 600px;">
           
-          <!-- Título dinámico que cambiará según la acción -->
           <h3 class="pane-subheading" id="modalProductoTitulo">Registrar Nuevo Modelo al Catálogo</h3>
-          
           <form id="form-nuevo-producto-admin" onsubmit="event.preventDefault(); window.procesarGuardarProducto();">
             
-            <!-- INPUT OCULTO PARA EL ID (Obligatorio para que el script diferencie) -->
+            <!-- INPUT PARA EL ID  -->
             <input type="hidden" id="modProductoId" value="">
 
             <div class="modal-form-group" style="margin-bottom: 16px;">
@@ -174,7 +165,6 @@
             </div>
 
             <div style="display: flex; justify-content: flex-end; gap: 12px;">
-              <!-- Al cancelar, simplemente regresamos a la pestaña de inventario de forma limpia -->
               <button type="button" onclick="window.cambiarPestañaAdmin('inventario')" style="padding: 10px 16px; background: #e5e5e4; border: none; border-radius: 4px; cursor: pointer;">Cancelar</button>
               <button type="submit" style="padding: 10px 16px; background: #f36b21; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">Guardar Cambios</button>
             </div>
@@ -183,7 +173,7 @@
         </div>
       </section>
 
-        <!-- PESTAÑA: GESTIÓN DE CLIENTES -->
+        <!-- PESTAÑA: CLIENTES -->
         <section id="pane-usuarios" class="dashboard-pane">
           <div class="admin-table-card">
             <h3 class="pane-subheading">Usuarios Registrados en el Sistema</h3>
@@ -198,7 +188,6 @@
                 </tr>
               </thead>
               <tbody id="tabla-admin-usuarios">
-                <!-- Inyección dinámica desde admin.js -->
               </tbody>
             </table>
           </div>
@@ -208,31 +197,24 @@
     </main>
   </div>
   
-  <!-- ==========================================================================
-     MODAL UNIFICADO REDISEÑADO: CREACIÓN Y EDICIÓN DE PRODUCTOS
-     ========================================================================== -->
+  <!-- CREACIÓN Y EDICIÓN DE PRODUCTOS -->
 <div id="modalStockOverlay" class="admin-modal-overlay" style="display: none;">
   <div class="admin-modal-window">
-    
-    <!-- Botón de cierre en la esquina superior derecha -->
     <span onclick="window.cerrarModalStock()" style="float: right; cursor: pointer; font-weight: 700; font-size: 1.2rem; color: #555553;">✕</span>
     
     <h3 id="modalProductoTitulo" style="margin: 0 0 6px 0;">Administrar Calzado</h3>
-    
-    <!-- Formulario estructurado con rejilla CSS Grid -->
     <form id="formProductoCRUD" onsubmit="event.preventDefault(); window.procesarGuardarProducto();">
-      <!-- Input oculto obligatorio para el control de IDs -->
       <input type="hidden" id="modProductoId">
 
       <div class="modal-form-grid">
         
-        <!-- Campo: Nombre (Ancho Completo) -->
+        <!-- Campo: Nombre-->
         <div class="modal-form-group full-width-field">
           <label for="modNombre">Nombre del Calzado</label>
           <input type="text" id="modNombre" required placeholder=>
         </div>
 
-        <!-- Campo: Marca (Columna Izquierda) -->
+        <!-- Campo: Marca-->
         <div class="modal-form-group">
           <label for="modMarca">Marca / Distribuidor</label>
           <select id="modMarca" required>
@@ -242,7 +224,7 @@
             <option value="Jordan">Jordan</option>
           </select>
         </div>
-        <!-- Campo: Categoría (Columna Derecha para equilibrar la rejilla) -->
+        <!-- Campo: Categoría -->
 <div class="modal-form-group">
   <label for="modCategoria">Categoría / Estilo</label>
   <select id="modCategoria" required>
@@ -253,40 +235,38 @@
   </select>
 </div>
 
-<!-- Campo: Descripción (Ancho Completo para dar espacio al texto) -->
+<!-- Campo: Descripción -->
 <div class="modal-form-group full-width-field" style="margin-top: 12px;">
   <label for="modDescripcion">Descripción Comercial del Calzado</label>
   <textarea id="modDescripcion" rows="3" placeholder="Escribe las características, materiales o detalles clave de este modelo..." style="width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 6px; resize: vertical; font-family: inherit;"></textarea>
 </div>
 
 
-        <!-- Campo: Precio (Columna Derecha) -->
+        <!-- Campo: Precio-->
         <div class="modal-form-group">
           <label for="modPrecio">Precio de Venta ($)</label>
           <input type="number" id="modPrecio" required step="0.01" placeholder="0.00">
         </div>
-        <!-- Campo: Precio Oferta / Descuento (Añadido para rebajas de temporada) -->
+        <!-- Campo: Precio Oferta  -->
         <div class="modal-form-group">
           <label for="modPrecioOferta">Precio de Oferta / Descuento ($)</label>
           <input type="number" id="modPrecioOferta" step="0.01" value="0" placeholder="0.00">
           <small style="color: #777; display: block; margin-top: 4px; font-size: 11px;">Dejar en 0 si el modelo no tiene rebaja</small>
         </div>
 
-        <!-- Campo: Stock (Ancho Completo) -->
+        <!-- Campo: Stock -->
         <div class="modal-form-group full-width-field">
           <label for="modStock">Unidades en Existencia (Stock)</label>
           <input type="number" id="modStock" required placeholder="0">
         </div>
 
-        <!-- Campo: Imagen URL (Ancho Completo) -->
+        <!-- Campo: Imagen URL -->
         <div class="modal-form-group full-width-field">
           <label for="modImagen">Enlace o Ruta de la Imagen (.jpg, .png)</label>
           <input type="text" id="modImagen" placeholder="Ej. https://imagenes.com">
         </div>
 
       </div>
-
-      <!-- Única botonera de acción legítima vinculada al formulario -->
       <div class="modal-actions-wrapper">
         <button type="button" class="btn-modal-cancel" onclick="window.cerrarModalStock()">Cancelar</button>
         <button type="submit" class="btn-modal-save">Guardar Cambios</button>
@@ -318,8 +298,6 @@
       </div>
     </div>
   </div>
-
-  <!-- Script Controlador Frontend -->
   <script src="js/admin.js"></script>
 </body>
 </html>
