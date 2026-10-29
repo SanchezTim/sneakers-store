@@ -288,6 +288,40 @@ app.delete('/api/admin/productos/:id', (req, res) => {
     });
   });
 });
+// ==========================================================================
+// RUTA ADICIONAL: ACTUALIZACIÓN DE STOCK TRAS COMPRA (SOPORTA ANÓNIMOS)
+// ==========================================================================
+app.put('/api/admin/productos/stock', (req, res) => {
+  const { id, nuevoStock, usuarioAdmin } = req.body;
+  
+  if (id === undefined || nuevoStock === undefined) {
+    return res.status(400).json({ exito: false, mensaje: 'Datos incompletos.' });
+  }
+
+  // 1. Buscamos el nombre del calzado para armar una bitácora descriptiva
+  db.execute('SELECT nombre FROM productos WHERE id = ?', [id], (err, results) => {
+    if (err) return res.status(500).json({ exito: false, mensaje: err.message });
+    if (!results || results.length === 0) return res.status(404).json({ exito: false, mensaje: 'Producto no encontrado.' });
+
+    const nombreProducto = results[0].nombre;
+    
+    // Si no viene un usuario logueado en la petición, lo registramos como Cliente Anónimo
+    const comprador = (usuarioAdmin && usuarioAdmin.trim() !== "") ? usuarioAdmin : "Cliente Anónimo (Sin Registrar)";
+
+    // 2. Actualizamos las existencias reales en la base de datos MySQL
+    db.execute('UPDATE productos SET stock = ? WHERE id = ?', [nuevoStock, id], (updateErr) => {
+      if (updateErr) return res.status(500).json({ exito: false, mensaje: updateErr.message });
+
+      // 3. Insertamos de forma limpia el registro de la transacción en la tabla bitacora
+      const notaAuditoria = `🛒 Compra procesada: ${comprador} adquirió unidades de "${nombreProducto}" (ID #${id}). Stock resultante: ${nuevoStock} u.`;
+      
+      db.execute('INSERT INTO bitacora (descripcion, fecha) VALUES (?, NOW())', [notaAuditoria], () => {
+        res.json({ exito: true, mensaje: 'Stock e historial de venta actualizados en la nube.' });
+      });
+    });
+  });
+});
+
 app.get('/api/admin/reparar-base-datos', (req, res) => {
   // Desactivamos la verificación de llaves foráneas temporalmente
   db.query("SET FOREIGN_KEY_CHECKS = 0", (err) => {
