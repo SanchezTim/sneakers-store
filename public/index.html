@@ -271,18 +271,61 @@
       </div>
     </section>
 
-    <!-- 3. VISTA DE CONTACTO -->
-    <section id="contacto" class="view" hidden>
-      <div style="max-width:550px; margin:50px auto; background:white; padding:32px; border-radius:16px; border:1px solid var(--line); box-shadow:var(--shadow);">
-        <h2 style="margin-top:0;">Escríbenos un mensaje</h2>
-        <form onsubmit="event.preventDefault(); alert('¡Mensaje enviado con éxito!'); this.reset();">
-          <input type="text" placeholder="Nombre completo" required style="width:100%; padding:12px; margin-bottom:12px; border:1px solid var(--line); border-radius:8px;">
-          <input type="email" placeholder="Correo electrónico" required style="width:100%; padding:12px; margin-bottom:12px; border:1px solid var(--line); border-radius:8px;">
-          <textarea placeholder="¿En qué podemos ayudarte?" required rows="4" style="width:100%; padding:12px; margin-bottom:16px; border:1px solid var(--line); border-radius:8px; resize:none;"></textarea>
-          <button type="submit" class="btn-add-to-cart">Enviar Formulario ✉️</button>
-        </form>
-      </div>
-    </section>
+            <!-- 3. VISTA DE CONTACTO PROFESIONAL EN DOS COLUMNAS -->
+          <section id="contacto" class="view" style="display: none; padding: 40px clamp(16px, 4vw, 94px); background: #ffffff;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 40px; max-width: 1200px; margin: 0 auto; width: 100%; box-sizing: border-box;">
+              
+              <!-- COLUMNA IZQUIERDA: FORMULARIO DE CAPTURA -->
+              <div style="background: #f9f9f9; padding: 30px; border-radius: 16px; border: 1px solid #e2e8f0; box-sizing: border-box;">
+                <h2 style="font-family: 'Manrope', sans-serif; font-size: 24px; font-weight: 800; margin-top: 0; margin-bottom: 8px; color: #111111;">Escríbenos un mensaje</h2>
+                <p style="color: #64748b; font-size: 14px; margin-bottom: 24px; margin-top: 0;">Nuestro equipo técnico y comercial te responderá en menos de 24 horas.</p>
+                
+                <form id="formContactoManual" onsubmit="window.procesarFormularioContacto(event)" style="display: flex; flex-direction: column; gap: 16px;">
+                  <div style="display: flex; flex-direction: column; gap: 6px;">
+                    <label style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: #64748b; letter-spacing: 0.5px;">Nombre Completo</label>
+                    <input type="text" id="contactoNombre" required style="padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; outline: none; background: #ffffff; width: 100%; box-sizing: border-box; font-family: inherit;">
+                  </div>
+                  <div style="display: flex; flex-direction: column; gap: 6px;">
+                    <label style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: #64748b; letter-spacing: 0.5px;">Correo Electrónico</label>
+                    <input type="email" id="contactoEmail" required style="padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; outline: none; background: #ffffff; width: 100%; box-sizing: border-box; font-family: inherit;">
+                  </div>
+                  <div style="display: flex; flex-direction: column; gap: 6px;">
+                    <label style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: #64748b; letter-spacing: 0.5px;">¿En qué podemos ayudarte?</label>
+                    <textarea id="contactoMensaje" rows="4" required style="padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; outline: none; background: #ffffff; resize: none; width: 100%; box-sizing: border-box; font-family: inherit;"></textarea>
+                  </div>
+                  <button type="submit" style="background: #1e1e1e; color: #ffffff; font-weight: 700; padding: 14px; border: none; border-radius: 8px; cursor: pointer; transition: background 0.2s; width: 100%; font-size: 14px;">
+                    Enviar Formulario ✉
+                  </button>
+                </form>
+              </div>
+
+              <!-- COLUMNA DERECHA: UBICACIÓN, MAPA Y REDES SOCIALES -->
+              <div style="display: flex; flex-direction: column; gap: 24px; box-sizing: border-box;">
+                <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 24px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
+                  <h4 style="font-family: 'Manrope', sans-serif; margin: 0 0 12px 0; font-size: 18px; font-weight: 800; color: #1e1e1e;">📍 Corporativo Global</h4>
+                  <p style="margin: 0; color: #64748b; font-size: 14px; line-height: 1.5;">
+                    Av. Paseo de la Reforma 222, Juárez, Cuauhtémoc, 06600 Ciudad de México, CDMX, México
+                  </p>
+                </div>
+
+                <!-- Contenedor del Mapa Dinámico -->
+                <div style="flex: 1; min-height: 280px; border-radius: 16px; overflow: hidden; border: 1px solid #e2e8f0;">
+                  <layout>
+                  dynamicMapPlaceholder(naturalLanguagePrompt="Show an interactive street-level view map centered on Av. Paseo de la Reforma 222, Juárez, Cuauhtémoc, 06600 Ciudad de México, CDMX, México highlighting the Sneakers Store Corporate Headquarters")
+                  </layout>
+                </div>
+
+                <!-- Redes Sociales Oficiales -->
+                <div style="display: flex; gap: 16px; justify-content: center; align-items: center; background: #f9f9f9; padding: 16px; border-radius: 12px; border: 1px solid #e2e8f0;">
+                  <a href="https://instagram.com" target="_blank" style="text-decoration: none; color: #1e1e1e; font-weight: 700; font-size: 13px;">📸 Instagram</a> •
+                  <a href="https://facebook.com" target="_blank" style="text-decoration: none; color: #1e1e1e; font-weight: 700; font-size: 13px;">📘 Facebook</a> •
+                  <a href="https://tiktok.com" target="_blank" style="text-decoration: none; color: #1e1e1e; font-weight: 700; font-size: 13px;">🎵 TikTok</a>
+                </div>
+              </div>
+
+            </div>
+          </section>
+
        <!-- 4. VISTA DE INICIO DE SESIÓN -->
     <section id="login" class="view" hidden>
       <div style="max-width:400px; margin:60px auto; padding:36px; background:white; border-radius:16px; border:1px solid var(--line); box-sizing:border-box;">
@@ -341,7 +384,7 @@
       </div>
     </section>
 
-          </form> <!-- 🛠️ ERROR 1 CORREGIDO: Cierra el formulario colgado del carrito -->
+          </form> 
 
     <!-- 7. PANTALLA DE CHECKOUT -->
     <section id="checkout" class="view" hidden>
@@ -378,7 +421,7 @@
           </div>
         </div>
 
-      </div> <!-- 🛠️ ERROR 2 CORREGIDO: Cierra la caja contenedora de dos columnas -->
+      </div> 
     </section>
 
     <!-- 8. PANTALLA DE COMPRA EXITOSA -->
