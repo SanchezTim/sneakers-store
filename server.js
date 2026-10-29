@@ -168,7 +168,7 @@ app.put('/api/usuarios/password', (req, res) => {
 });
 
 // ==========================================================================
-// ENDPOINT DE ESTADÍSTICAS REPARADO (DESESTRUCTURACIÓN DE FILA CERO DE MYSQL)
+// ENDPOINT DE ESTADÍSTICAS REPARADO (NOTACIÓN DE CORCHETES FIJADA)
 // ==========================================================================
 app.get('/api/admin/stats', (req, res) => {
   const query = `
@@ -184,7 +184,7 @@ app.get('/api/admin/stats', (req, res) => {
   db.execute(query, [], (err, results) => {
     if (err) return res.status(500).json({ exito: false, mensaje: err.message });
     
-    // CORRECCIÓN SENIOR: Si MySQL devolvió filas, extraemos la posición [0] para mandar un objeto plano
+    // CORRECCIÓN CLAVE: Enviar el objeto de la primera fila usando la sintaxis nativa de corchetes [0]
     if (results && results.length > 0) {
       res.json({ exito: true, data: results[0] });
     } else {
