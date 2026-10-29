@@ -290,7 +290,7 @@ app.delete('/api/admin/productos/:id', (req, res) => {
 });
 
 // ==========================================================================
-// PASARELA DE PAGOS SEGURA: PROCESAMIENTO SECUENCIAL (CORRECCIÓN FILA EN ROWS)
+// PASARELA DE PAGOS SEGURA: PROCESAMIENTO SECUENCIAL (FORMATO BITÁCORA FIJADO)
 // ==========================================================================
 app.post('/api/admin/productos/procesar-compra', async (req, res) => {
   const { productosComprados, usuarioAdmin } = req.body;
@@ -299,13 +299,13 @@ app.post('/api/admin/productos/procesar-compra', async (req, res) => {
     return res.status(400).json({ exito: false, mensaje: 'El carrito de compras está vacío.' });
   }
 
+  // Alineamos el nombre del actor estrictamente con los patrones que lee tu admin.js
   const comprador = (usuarioAdmin && usuarioAdmin.trim() !== "" && usuarioAdmin !== "Anónima") 
     ? usuarioAdmin 
-    : "Cliente Anónimo (Sin Registrar)";
+    : "Cliente Anónimo";
 
   let errores = [];
 
-  // Usamos una promesa nativa para sincronizar las transacciones del pool
   const actualizarProductoMapeado = (item) => {
     return new Promise((resolve) => {
       const idProducto = parseInt(item.id, 10);
@@ -313,27 +313,24 @@ app.post('/api/admin/productos/procesar-compra', async (req, res) => {
 
       if (!idProducto) return resolve();
 
-      // 1. SELECT ESTRICTO consultando el índice en Clever Cloud
       db.query('SELECT nombre, stock FROM productos WHERE id = ?', [idProducto], (err, rows) => {
         if (err || !rows || rows.length === 0) {
           errores.push(`Producto ID #${idProducto} no encontrado en la base de datos.`);
           return resolve();
         }
 
-        // CORRECCIÓN CLAVE DE SINTAXIS: Acceso seguro a la primera fila con rows[0]
         const nombreProducto = rows[0].nombre || 'Modelo Exclusivo';
         const stockActual = parseInt(rows[0].stock, 10) || 0;
         const nuevoStock = Math.max(0, stockActual - cantidad);
 
-        // 2. UPDATE de existencias reales en Clever Cloud
         db.execute('UPDATE productos SET stock = ? WHERE id = ?', [nuevoStock, idProducto], (updateErr) => {
           if (updateErr) {
-            errores.push(`Error al descontar stock del ID #${idProducto}.`);
+            errores.push(`Error al actualizar stock del ID #${idProducto}.`);
             return resolve();
           }
 
-          // 3. INSERT de auditoría transaccional para la sección de Resumen General
-          const notaAuditoria = `🛒 Venta procesada: ${comprador} adquirió ${cantidad} u. de "${nombreProducto}" (ID #${idProducto}). Stock anterior: ${stockActual} u. -> Nuevo Stock: ${nuevoStock} u.`;
+          // AJUSTE ESTRICTO: Usamos la misma estructura de texto plano que tus registros exitosos anteriores
+          const notaAuditoria = `${comprador} procesó una compra del modelo: "${nombreProducto}" (Cantidad: ${cantidad} u.) con Stock resultante de ${nuevoStock} u.`;
           
           db.execute('INSERT INTO bitacora (descripcion, fecha) VALUES (?, NOW())', [notaAuditoria], () => {
             resolve();
@@ -343,7 +340,6 @@ app.post('/api/admin/productos/procesar-compra', async (req, res) => {
     });
   };
 
-  // Ciclo secuencial síncrono para asegurar los decrementos numéricos
   for (const item of productosComprados) {
     await actualizarProductoMapeado(item);
   }
