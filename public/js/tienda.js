@@ -308,53 +308,30 @@ function procesarPagoFinal(event) {
   }
 
   Swal.fire({
-    title: 'Procesando pago seguro...',
-    text: 'Por favor espera un momento mientras validamos tu transacción con Clever Cloud.',
+    title: 'Sincronizando con Clever Cloud...',
+    text: 'Procesando tu orden de manera segura en la infraestructura remota.',
     allowOutsideClick: false,
     didOpen: () => { Swal.showLoading(); }
   });
 
-  console.log("📦 Contenido del carrito a procesar:", carrito);
+  const nombreComprador = usuario ? `Cliente: ${usuario.nombre}` : "Anónima";
 
-  // Mapeamos las peticiones resolviendo compatibilidad de IDs
-  let peticiones = carrito.map(item => {
-    // Forzamos la captura del ID buscando en las propiedades comunes del objeto
-    const idBuscar = Number(item.id || item._id); 
-    
-    if (!idBuscar) {
-      console.warn("⚠️ Se detectó un producto sin ID válido en el carrito:", item);
-      return Promise.resolve({ exito: false, mensaje: "ID inválido en cliente" });
-    }
-    
-    const cantidadComprada = Number(item.cantidad || 1);
-    const nombreComprador = usuario ? `Cliente: ${usuario.nombre}` : "Anónima";
-
-    console.log(`🚀 Despachando PUT para el Producto ID #${idBuscar} | Cantidad: ${cantidadComprada}`);
-
-    return fetch(`${API_URL}/admin/productos/stock`, { 
-      method: 'PUT', 
-      headers: { 'Content-Type': 'application/json' }, 
-      body: JSON.stringify({ 
-        id: idBuscar, 
-        cantidadComprada: cantidadComprada, 
-        usuarioAdmin: nombreComprador 
-      }) 
+  // Enviamos todo el arreglo del carrito en una sola petición unificada POST
+  fetch(`${API_URL}/admin/productos/procesar-compra`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      productosComprados: carrito,
+      usuarioAdmin: nombreComprador
     })
-    .then(res => {
-      if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
-      return res.json();
-    })
-    .then(data => {
-      console.log(`✅ Respuesta de Clever Cloud para ID #${idBuscar}:`, data);
-      return data;
-    });
-  });
-
-  Promise.all(peticiones)
-    .then(resultados => {
-      console.log("📊 Resultados globales de la transacción:", resultados);
-      
-      // Limpiamos las variables de sesión del carrito local
+  })
+  .then(res => {
+    if (!res.ok) throw new Error("Fallo en la respuesta del servidor");
+    return res.json();
+  })
+  .then(data => {
+    if (data.exito) {
+      // Limpiamos las variables de sesión locales del cliente
       carrito = [];
       escribirJSON("carrito", []);
       actualizarContadorCarrito();
@@ -370,13 +347,17 @@ function procesarPagoFinal(event) {
       } else {
           cambiarVista("compraExitosa");
       }
-    })
-    .catch(err => {
-      console.error("❌ Error crítico en el bloque de promesas Promise.all:", err);
-      Swal.close();
-      Swal.fire('Fallo de Sincronización', 'No se pudo comunicar el cambio de inventario a la infraestructura remota.', 'error');
-    });
+    } else {
+      throw new Error(data.mensaje);
+    }
+  })
+  .catch(err => {
+    console.error("❌ Error en la transacción unificada:", err);
+    Swal.close();
+    Swal.fire('Error de Sincronización', 'La base de datos remota rechazó la transacción masiva.', 'error');
+  });
 }
+
 function descargarCatalogoServidor() {
   fetch(`${API_URL}/productos`)
     .then(res => res.json())
