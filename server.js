@@ -290,7 +290,7 @@ app.delete('/api/admin/productos/:id', (req, res) => {
 });
 
 // ==========================================================================
-// RUTA UNIFICADA DE COMPRAS CORREGIDA (MAPEO DE FILAS STRICT)
+// RUTA UNIFICADA DE COMPRAS CORREGIDA (ACCESO AL ÍNDICE [0] DE ROWS)
 // ==========================================================================
 app.post('/api/admin/productos/procesar-compra', (req, res) => {
   const { productosComprados, usuarioAdmin } = req.body;
@@ -313,14 +313,13 @@ app.post('/api/admin/productos/procesar-compra', (req, res) => {
     if (!idProducto) return;
 
     const promesa = new Promise((resolve) => {
-      // Usamos db.query para buscar el registro comercial actual
       db.query('SELECT nombre, stock FROM productos WHERE id = ?', [idProducto], (err, rows) => {
         if (err || !rows || rows.length === 0) {
           errores.push(`Producto ID #${idProducto} no encontrado.`);
           return resolve();
         }
 
-        // CORRECCIÓN ESTRICTA: Extraer los datos mapeando el índice [0] del arreglo devuelto por MySQL
+        // CORRECCIÓN DEFINITIVA: Acceder a la primera fila con [0]
         const nombreProducto = rows[0].nombre || 'Modelo Exclusivo';
         const stockActual = parseInt(rows[0].stock, 10) || 0;
         const nuevoStock = Math.max(0, stockActual - cantidad);
@@ -331,8 +330,8 @@ app.post('/api/admin/productos/procesar-compra', (req, res) => {
             return resolve();
           }
 
-          // Insertamos de forma limpia el registro de la transacción en la tabla bitacora
-          const notaAuditoria = `🛒 Venta procesada: ${comprador} adquirió ${cantidad} u. de "${nombreProducto}" (ID #${idProducto}). Stock: ${stockActual} -> ${nuevoStock}`;
+          // Insertamos la nota de auditoría usando el nombre del calzado real obtenido de la base de datos
+          const notaAuditoria = `🛒 Venta procesada: ${comprador} adquirió ${cantidad} u. de "${nombreProducto}" (ID #${idProducto}). Stock anterior: ${stockActual} u. -> Nuevo Stock: ${nuevoStock} u.`;
           db.execute('INSERT INTO bitacora (descripcion, fecha) VALUES (?, NOW())', [notaAuditoria], () => {
             resolve();
           });
@@ -350,7 +349,6 @@ app.post('/api/admin/productos/procesar-compra', (req, res) => {
     res.json({ exito: true, mensaje: 'Compra sincronizada con éxito en Clever Cloud.', detalles: errores });
   });
 });
-
 
 app.get('/api/admin/reparar-base-datos', (req, res) => {
   // Desactivamos la verificación de llaves foráneas temporalmente
