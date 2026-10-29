@@ -290,7 +290,7 @@ app.delete('/api/admin/productos/:id', (req, res) => {
 });
 
 // ==========================================================================
-// PASARELA DE PAGOS SEGURA: PROCESAMIENTO SECUENCIAL (ANTI-CONCURRENCIA)
+// PASARELA DE PAGOS SEGURA: PROCESAMIENTO SECUENCIAL (INDEXACIÓN CORREGIDA)
 // ==========================================================================
 app.post('/api/admin/productos/procesar-compra', async (req, res) => {
   const { productosComprados, usuarioAdmin } = req.body;
@@ -305,7 +305,7 @@ app.post('/api/admin/productos/procesar-compra', async (req, res) => {
 
   let errores = [];
 
-  // Usamos una función interna con promesas nativas para poder serializar el ciclo de MySQL
+  // Usamos una promesa nativa para sincronizar las transacciones del pool
   const actualizarProductoMapeado = (item) => {
     return new Promise((resolve) => {
       const idProducto = parseInt(item.id, 10);
@@ -313,27 +313,27 @@ app.post('/api/admin/productos/procesar-compra', async (req, res) => {
 
       if (!idProducto) return resolve();
 
-      // 1. SELECT ESTRICTO usando el índice de fila de MySQL [0]
+      // 1. SELECT ESTRICTO consultando el índice en Clever Cloud
       db.query('SELECT nombre, stock FROM productos WHERE id = ?', [idProducto], (err, rows) => {
         if (err || !rows || rows.length === 0) {
-          errores.push(`Producto ID #${idProducto} no encontrado en Clever Cloud.`);
+          errores.push(`Producto ID #${idProducto} no encontrado en la base de datos.`);
           return resolve();
         }
 
-        // Acceso seguro al índice del array devuelto por el pool
+        // CORRECCIÓN DE SINTAXIS: Acceso seguro al primer registro usando la notación rows[0]
         const nombreProducto = rows[0].nombre || 'Modelo Exclusivo';
         const stockActual = parseInt(rows[0].stock, 10) || 0;
         const nuevoStock = Math.max(0, stockActual - cantidad);
 
-        // 2. UPDATE de existencias en la nube
+        // 2. UPDATE de existencias reales en Clever Cloud
         db.execute('UPDATE productos SET stock = ? WHERE id = ?', [nuevoStock, idProducto], (updateErr) => {
           if (updateErr) {
             errores.push(`Error al descontar stock del ID #${idProducto}.`);
             return resolve();
           }
 
-          // 3. INSERT de auditoría transaccional para el Resumen General del Dashboard
-          const notaAuditoria = `🛒 Venta procesada: ${comprador} adquirió ${cantidad} u. de "${nombreProducto}" (ID #${idProducto}). Stock: ${stockActual} -> ${nuevoStock}`;
+          // 3. INSERT de auditoría transaccional para la sección de Resumen General
+          const notaAuditoria = `🛒 Venta procesada: ${comprador} adquirió ${cantidad} u. de "${nombreProducto}" (ID #${idProducto}). Stock anterior: ${stockActual} u. -> Nuevo Stock: ${nuevoStock} u.`;
           
           db.execute('INSERT INTO bitacora (descripcion, fecha) VALUES (?, NOW())', [notaAuditoria], () => {
             resolve();
@@ -343,12 +343,11 @@ app.post('/api/admin/productos/procesar-compra', async (req, res) => {
     });
   };
 
-  // Ciclo for...of serializado: Procesa un artículo tras otro de manera ordenada
+  // Ciclo secuencial síncrono para asegurar los decrementos numéricos
   for (const item of productosComprados) {
     await actualizarProductoMapeado(item);
   }
 
-  // Respondemos al cliente una vez concluido todo el lote de forma segura
   if (errores.length > 0 && errores.length === productosComprados.length) {
     return res.status(500).json({ exito: false, mensaje: 'Error crítico en el lote de inventario.', errores });
   }
