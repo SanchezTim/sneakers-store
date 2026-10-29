@@ -290,7 +290,7 @@ app.delete('/api/admin/productos/:id', (req, res) => {
 });
 
 // ==========================================================================
-// PASARELA DE PAGOS SEGURA: PROCESAMIENTO SECUENCIAL (INDEXACIÓN CORREGIDA)
+// PASARELA DE PAGOS SEGURA: PROCESAMIENTO SECUENCIAL (CORRECCIÓN FILA EN ROWS)
 // ==========================================================================
 app.post('/api/admin/productos/procesar-compra', async (req, res) => {
   const { productosComprados, usuarioAdmin } = req.body;
@@ -320,7 +320,7 @@ app.post('/api/admin/productos/procesar-compra', async (req, res) => {
           return resolve();
         }
 
-        // CORRECCIÓN DE SINTAXIS: Acceso seguro al primer registro usando la notación rows[0]
+        // CORRECCIÓN CLAVE DE SINTAXIS: Acceso seguro a la primera fila con rows[0]
         const nombreProducto = rows[0].nombre || 'Modelo Exclusivo';
         const stockActual = parseInt(rows[0].stock, 10) || 0;
         const nuevoStock = Math.max(0, stockActual - cantidad);
