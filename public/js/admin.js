@@ -1,13 +1,45 @@
 "use strict";
 
 const URL_API_LOCAL = "/api";
+let temporizadorInactividad;
+const TIEMPO_MAXIMO_INACTIVIDAD = 15 * 60 * 1000; // 15 minutos
+
+function obtenerHeadersAuth() {
+  const sesion = JSON.parse(localStorage.getItem("usuario"));
+  return {
+    "Content-Type": "application/json",
+    "Authorization": sesion && sesion.token ? `Bearer ${sesion.token}` : ""
+  };
+}
+
+function verificarRespuestaServidor(res) {
+  if (res.status === 401 || res.status === 403) {
+    alert("Tu sesión ha expirado o no tienes permisos suficientes. Inicia sesión nuevamente.");
+    window.cerrarSesionAdmin();
+    throw new Error("Sesión no autorizada");
+  }
+  return res.json();
+}
+
+function reiniciarTemporizadorInactividad() {
+  clearTimeout(temporizadorInactividad);
+  temporizadorInactividad = setTimeout(() => {
+    alert("Sesión cerrada automáticamente por inactividad (15 minutos).");
+    window.cerrarSesionAdmin();
+  }, TIEMPO_MAXIMO_INACTIVIDAD);
+}
+
+["mousemove", "mousedown", "keypress", "scroll", "touchstart"].forEach(evento => {
+  document.addEventListener(evento, reiniciarTemporizadorInactividad, true);
+});
 
 document.addEventListener("DOMContentLoaded", () => {
   const sesion = JSON.parse(localStorage.getItem("usuario"));
-  if (!sesion || sesion.rol !== "admin") {
+  if (!sesion || sesion.rol !== "admin" || !sesion.token) {
     alert("¡Acceso denegado! Área restringida para administradores.");
     window.location.href = "index.html";
   } else {
+    reiniciarTemporizadorInactividad();
     window.cargarDashboardCompleto();
   }
 });
@@ -38,59 +70,41 @@ window.cambiarPestañaAdmin = function(identificadorPane) {
   }
 };
 window.cargarDashboardCompleto = function() {
-  console.log("Sincronizando datos con el panel de administración...");
-  
-  // (INVENTARIO)
-  fetch(`${URL_API_LOCAL}/admin/productos`)
-    .then(res => res.json())
+  const headers = obtenerHeadersAuth();
+
+  fetch(`${URL_API_LOCAL}/admin/productos`, { headers })
+    .then(verificarRespuestaServidor)
     .then(res => {
       const tbody = document.getElementById("tabla-admin-productos");
-      if (!tbody) {
-        console.warn(" Nota: No se encontró el elemento 'tabla-admin-productos' en esta vista.");
-        return;
-      }
-          tbody.innerHTML = "";
+      if (!tbody) return;
+      tbody.innerHTML = "";
 
-    const arrProductos = res.productos || (Array.isArray(res) ? res : []);
+      const arrProductos = res.productos || [];
+      let totalModelos = arrProductos.length;
+      let existenciaTotalPares = 0;
+      let modelosAlertaStock = 0;
 
-      //NUEVO A AGREGAR <<<
-    let totalModelos = arrProductos.length;
-    let existenciaTotalPares = 0;
-    let modelosAlertaStock = 0;
-
-    arrProductos.forEach(tenis => {
+      arrProductos.forEach(tenis => {
         const cantidad = Number(tenis.stock) || 0;
         existenciaTotalPares += cantidad;
-        if (cantidad <= 3) {
-            modelosAlertaStock++;
-        }
-    });
+        if (cantidad <= 3) modelosAlertaStock++;
+      });
 
-    const contenedorKPIs = document.querySelectorAll(".kpi-info p");
-    
-  
-    if (contenedorKPIs && contenedorKPIs.length >= 3) {
-        contenedorKPIs[0].innerText = totalModelos;                         
-        contenedorKPIs[1].innerText = `${existenciaTotalPares} pares`;      
-        contenedorKPIs[2].innerText = `${modelosAlertaStock} modelos`;     
+      const contenedorKPIs = document.querySelectorAll(".kpi-info p");
+      if (contenedorKPIs && contenedorKPIs.length >= 3) {
+        contenedorKPIs[0].innerText = totalModelos;
+        contenedorKPIs[1].innerText = `${existenciaTotalPares} pares`;
+        contenedorKPIs[2].innerText = `${modelosAlertaStock} modelos`;
         contenedorKPIs[2].style.color = modelosAlertaStock > 0 ? "#d93838" : "";
         contenedorKPIs[2].style.fontWeight = modelosAlertaStock > 0 ? "800" : "";
-    }
-
-    if (document.getElementById("kpi-modelos")) document.getElementById("kpi-modelos").innerText = totalModelos;
-    if (document.getElementById("kpi-stock")) document.getElementById("kpi-stock").innerText = `${existenciaTotalPares} pares`;
-    if (document.getElementById("kpi-alertas")) {
-        document.getElementById("kpi-alertas").innerText = `${modelosAlertaStock} modelos`;
-        document.getElementById("kpi-alertas").style.color = modelosAlertaStock > 0 ? "#d93838" : "";
-    }
-
+      }
 
       if (arrProductos.length > 0) {
         arrProductos.forEach(tenis => {
-          const alertaStyle = Number(tenis.stock || 0) <= 3 
-            ? 'color:#d93838; font-weight:800; background:#fff0f0; padding:2px 6px; border-radius:4px;' 
+          const alertaStyle = Number(tenis.stock || 0) <= 3
+            ? 'color:#d93838; font-weight:800; background:#fff0f0; padding:2px 6px; border-radius:4px;'
             : 'font-weight:700;';
-          
+
           const nombreEscapado = String(tenis.nombre || '').replace(/'/g, "\\'");
           const marcaEscapada = String(tenis.marca || 'Nike').replace(/'/g, "\\'");
           const imagenEscapada = String(tenis.url_imagen || 'images/nike1.jpg').replace(/'/g, "\\'");
@@ -121,9 +135,8 @@ window.cargarDashboardCompleto = function() {
       }
     })
     .catch(err => console.error("Error al descargar inventario:", err));
-  // BITÁCORA
-  fetch(`${URL_API_LOCAL}/admin/movimientos`)
-    .then(res => res.json())
+  fetch(`${URL_API_LOCAL}/admin/movimientos`, { headers })
+    .then(verificarRespuestaServidor)
     .then(res => {
       const logBox = document.getElementById("bitacora-movimientos-lista");
       if (!logBox) return;
@@ -145,27 +158,28 @@ window.cargarDashboardCompleto = function() {
       }
     }).catch(err => console.error("Error al mapear bitácora:", err));
 
-  // USUARIOS
-  fetch(`${URL_API_LOCAL}/admin/usuarios`)
-    .then(res => res.json())
+  fetch(`${URL_API_LOCAL}/admin/usuarios`, { headers })
+    .then(verificarRespuestaServidor)
     .then(res => {
       const todasLasTablas = document.querySelectorAll("table tbody");
-      if (!todasLasTablas || todasLasTablas.length < 2) {
-        console.log("La tabla de usuarios no está renderizada en la sección activa actualmente.");
-        return;
-      }
-      
+      if (!todasLasTablas || todasLasTablas.length < 2) return;
+
       let tbodyUsuarios = todasLasTablas[1];
       tbodyUsuarios.innerHTML = "";
-      
+
       if (res.exito && res.usuarios) {
         res.usuarios.forEach(user => {
-          const rolBadge = user.rol === 'admin' ? 'background:#fff2e9; color:var(--orange); font-weight:800; padding:2px 8px; border-radius:12px; font-size:11px;' : 'background:#f0efea; color:var(--muted); font-weight:600; padding:2px 8px; border-radius:12px; font-size:11px;';
+          const rolBadge = user.rol === 'admin'
+            ? 'background:#fff2e9; color:var(--orange); font-weight:800; padding:2px 8px; border-radius:12px; font-size:11px;'
+            : 'background:#f0efea; color:var(--muted); font-weight:600; padding:2px 8px; border-radius:12px; font-size:11px;';
+          const estadoVerificado = user.verificado ? '✅' : '⏳';
+          const estadoMFA = user.mfa_activo ? '🔐 2FA' : '';
+
           tbodyUsuarios.innerHTML += `
             <tr style="border-bottom: 1px solid var(--line);">
               <td style="padding:12px 8px; color:var(--muted);">#${user.id}</td>
-              <td style="padding:12px 8px; font-weight:700; color:var(--ink);">${String(user.nombre)}</td>
-              <td style="padding:12px 8px; font-weight:500;">${String(user.email)}</td>
+              <td style="padding:12px 8px; font-weight:700; color:var(--ink);">${String(user.nombre)} ${estadoVerificado}</td>
+              <td style="padding:12px 8px; font-weight:500;">${String(user.email)} <small style="color:#34835c; font-weight:700;">${estadoMFA}</small></td>
               <td style="padding:12px 8px;"><span style="${rolBadge}">${String(user.rol).toUpperCase()}</span></td>
               <td style="padding:12px 8px; text-align:center;">
                 <button onclick="window.abrirModalRol(${user.id}, '${String(user.rol)}', '${String(user.nombre).replace(/'/g, "\\'")}')" style="background:none; border:none; cursor:pointer; font-size:1.1rem;">⚙️</button>
@@ -176,10 +190,9 @@ window.cargarDashboardCompleto = function() {
       }
     }).catch(err => console.error("Error al descargar listado de usuarios:", err));
 };
-
 window.abrirModalStock = function(id, stockActual, nombreProducto, precioActual, marcaActual, imagenActual, categoriaActual, descripcionActual, precioOfertaActual) {
   const titulo = document.getElementById("modalProductoTitulo");
-  
+
   if (typeof window.cambiarPestañaAdmin === 'function') {
     window.cambiarPestañaAdmin('nuevo-producto');
   } else {
@@ -204,7 +217,6 @@ window.abrirModalStock = function(id, stockActual, nombreProducto, precioActual,
   } else {
     if (titulo) titulo.innerText = `Modificar Calzado: ${nombreProducto}`;
     if (document.getElementById("modProductoId")) document.getElementById("modProductoId").value = id;
-    
     if (document.getElementById("modNombre")) document.getElementById("modNombre").value = nombreProducto;
     if (document.getElementById("modMarca")) document.getElementById("modMarca").value = marcaActual || "Nike";
     if (document.getElementById("modPrecio")) document.getElementById("modPrecio").value = precioActual;
@@ -230,22 +242,17 @@ window.cerrarModalStock = function() {
 
 window.procesarGuardarProducto = function() {
   const id = document.getElementById("modProductoId") ? document.getElementById("modProductoId").value : "";
-  const sesion = JSON.parse(localStorage.getItem("usuario"));
-  const adminName = sesion ? sesion.nombre : "Administrador";
 
   const payload = {
-     nombre: document.getElementById("modNombre") ? document.getElementById("modNombre").value.trim() : "",
-     marca: document.getElementById("modMarca") ? document.getElementById("modMarca").value : "Nike",
-     precio: document.getElementById("modPrecio") ? parseFloat(document.getElementById("modPrecio").value) : NaN,
-     precio_oferta: document.getElementById("modPrecioOferta") ? parseFloat(document.getElementById("modPrecioOferta").value) : 0,
-     stock: document.getElementById("modStock") ? parseInt(document.getElementById("modStock").value, 10) : NaN,
-     url_imagen: (document.getElementById("modImagen") && document.getElementById("modImagen").value.trim()) ? document.getElementById("modImagen").value.trim() : "images/nike1.jpg",
-     categoria: document.getElementById("modCategoria") ? document.getElementById("modCategoria").value.trim() : "Lifestyle",
-     descripcion: document.getElementById("modDescripcion") ? document.getElementById("modDescripcion").value.trim() : "",
-     usuarioAdmin: adminName
+    nombre: document.getElementById("modNombre") ? document.getElementById("modNombre").value.trim() : "",
+    marca: document.getElementById("modMarca") ? document.getElementById("modMarca").value : "Nike",
+    precio: document.getElementById("modPrecio") ? parseFloat(document.getElementById("modPrecio").value) : NaN,
+    precio_oferta: document.getElementById("modPrecioOferta") ? parseFloat(document.getElementById("modPrecioOferta").value) : 0,
+    stock: document.getElementById("modStock") ? parseInt(document.getElementById("modStock").value, 10) : NaN,
+    url_imagen: (document.getElementById("modImagen") && document.getElementById("modImagen").value.trim()) ? document.getElementById("modImagen").value.trim() : "images/nike1.jpg",
+    categoria: document.getElementById("modCategoria") ? document.getElementById("modCategoria").value.trim() : "Lifestyle",
+    descripcion: document.getElementById("modDescripcion") ? document.getElementById("modDescripcion").value.trim() : ""
   };
-
-  console.log("Datos direccionados correctamente para enviar a Clever Cloud:", payload);
 
   if (!payload.nombre || isNaN(payload.precio) || payload.precio <= 0 || isNaN(payload.stock) || payload.stock < 0 || isNaN(payload.precio_oferta) || payload.precio_oferta < 0) {
     return alert("Por favor, llena todos los campos con valores numéricos y de texto lógicos.");
@@ -256,15 +263,15 @@ window.procesarGuardarProducto = function() {
 
   fetch(url, {
     method: metodo,
-    headers: { 'Content-Type': 'application/json' },
+    headers: obtenerHeadersAuth(),
     body: JSON.stringify(payload)
   })
-  .then(res => res.json())
+  .then(verificarRespuestaServidor)
   .then(data => {
     if (data.exito) {
       alert(id ? "¡Cambios guardados correctamente en MySQL!" : "¡Nuevo calzado añadido al catálogo!");
       window.cerrarModalStock();
-      if(window.cambiarPestañaAdmin) window.cambiarPestañaAdmin('inventario');
+      if (window.cambiarPestañaAdmin) window.cambiarPestañaAdmin('inventario');
       window.cargarDashboardCompleto();
     } else {
       alert(`Error al guardar: ${data.mensaje}`);
@@ -272,35 +279,42 @@ window.procesarGuardarProducto = function() {
   })
   .catch(() => alert("Fallo de red al conectar con los servicios de Clever Cloud."));
 };
+
 window.ejecutarEliminarProducto = function(id, nombre) {
-  if (confirm(`¿Estás seguro de que deseas eliminar permanentemente el modelo "${nombre}" del catálogo comercial de Clever Cloud?`)) {
-    fetch(`${URL_API_LOCAL}/admin/productos/${id}`, { method: 'DELETE' })
-      .then(res => res.json())
-      .then(data => {
-        if (data.exito) {
-          alert("Producto eliminado exitosamente de la base de datos.");
-          window.cargarDashboardCompleto();
-        } else {
-          alert(`Error al remover: ${data.mensaje}`);
-        }
-      })
-      .catch(err => console.error("❌ Error en petición DELETE:", err));
+  if (confirm(`¿Estás seguro de que deseas eliminar permanentemente el modelo "${nombre}" del catálogo?`)) {
+    fetch(`${URL_API_LOCAL}/admin/productos/${id}`, {
+      method: 'DELETE',
+      headers: obtenerHeadersAuth()
+    })
+    .then(verificarRespuestaServidor)
+    .then(data => {
+      if (data.exito) {
+        alert("Producto eliminado exitosamente de la base de datos.");
+        window.cargarDashboardCompleto();
+      } else {
+        alert(`Error al remover: ${data.mensaje}`);
+      }
+    })
+    .catch(err => console.error("❌ Error en petición DELETE:", err));
   }
 };
 
 window.ejecutarEliminarUsuario = function(id, nombre) {
-  if (confirm(`¿Estás seguro de que deseas eliminar permanentemente la cuenta de "${nombre}" de Clever Cloud?`)) {
-    fetch(`${URL_API_LOCAL}/admin/usuarios/${id}`, { method: 'DELETE' })
-      .then(res => res.json())
-      .then(data => {
-        if (data.exito) {
-          alert("Cuenta de cliente removida con éxito de la nube.");
-          window.cargarDashboardCompleto();
-        } else {
-          alert(`Error: ${data.mensaje}`);
-        }
-      })
-      .catch(() => alert("Error de red al intentar dar de baja el usuario."));
+  if (confirm(`¿Estás seguro de que deseas eliminar permanentemente la cuenta de "${nombre}"?`)) {
+    fetch(`${URL_API_LOCAL}/admin/usuarios/${id}`, {
+      method: 'DELETE',
+      headers: obtenerHeadersAuth()
+    })
+    .then(verificarRespuestaServidor)
+    .then(data => {
+      if (data.exito) {
+        alert("Cuenta de cliente removida con éxito.");
+        window.cargarDashboardCompleto();
+      } else {
+        alert(`Error: ${data.mensaje}`);
+      }
+    })
+    .catch(() => alert("Error de red al intentar dar de baja el usuario."));
   }
 };
 
@@ -310,10 +324,15 @@ window.abrirModalRol = function(id, rolActual, nombreUsuario) {
   const selectRol = document.getElementById("modalRolSelect");
   const inputId = document.getElementById("modalRolInputId");
   if (!overlay || !txtUsuario || !selectRol || !inputId) return;
-  txtUsuario.textContent = nombreUsuario; selectRol.value = rolActual; inputId.value = id; overlay.style.display = "flex";
+  txtUsuario.textContent = nombreUsuario;
+  selectRol.value = rolActual;
+  inputId.value = id;
+  overlay.style.display = "flex";
 };
 
-window.cerrarModalRol = function() { document.getElementById("modalRolOverlay").style.display = "none"; };
+window.cerrarModalRol = function() {
+  document.getElementById("modalRolOverlay").style.display = "none";
+};
 
 window.procesarGuardarRol = function() {
   const id = document.getElementById("modalRolInputId").value;
@@ -321,12 +340,22 @@ window.procesarGuardarRol = function() {
 
   fetch(`${URL_API_LOCAL}/admin/usuarios/rol`, {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
+    headers: obtenerHeadersAuth(),
     body: JSON.stringify({ id: id, nuevoRol: nuevoRol })
   })
-  .then(res => res.json())
-  .then(data => { if (data.exito) { window.cerrarModalRol(); window.cargarDashboardCompleto(); } else { alert(`Error: ${data.mensaje}`); } })
+  .then(verificarRespuestaServidor)
+  .then(data => {
+    if (data.exito) {
+      window.cerrarModalRol();
+      window.cargarDashboardCompleto();
+    } else {
+      alert(`Error: ${data.mensaje}`);
+    }
+  })
   .catch(() => alert("Error de red al cambiar los privilegios de la cuenta."));
 };
 
-window.cerrarSesionAdmin = function() { localStorage.removeItem("usuario"); window.location.href = "index.html"; };
+window.cerrarSesionAdmin = function() {
+  localStorage.removeItem("usuario");
+  window.location.href = "index.html";
+};

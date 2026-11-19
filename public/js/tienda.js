@@ -1,6 +1,8 @@
 "use strict";
 
 const API_URL = "/api";
+let temporizadorInactividadCliente;
+const TIEMPO_INACTIVIDAD_CLIENTE = 30 * 60 * 1000; // 30 minutos
 
 const PRODUCTOS_INICIALES = [
   { id: 1, nombre: "Adidas Street Flex", precio: 2100, imagen: "images/adidas1.jpg", categoria: "Lifestyle", descripcion: "Amortiguación cómoda para tu ritmo diario.", etiqueta: "MÁS VENDIDO" },
@@ -11,7 +13,7 @@ const PRODUCTOS_INICIALES = [
   { id: 6, nombre: "Nike Revolution Runner", precio: 1900, imagen: "images/nike1.jpg", categoria: "Running", descripcion: "Diseñado para dominar la pista o el asfalto.", etiqueta: "Lifestyle" },
   { id: 7, nombre: "Nike Court Classic", precio: 1800, imagen: "images/nike2.jpg", categoria: "Training", descripcion: "Diseño clásico para la cancha y la calle.", etiqueta: "Clásico" },
   { id: 8, nombre: "Puma Caracal White", precio: 2200, imagen: "images/puma.jpg", categoria: "Lifestyle", descripcion: "Limpio, atemporal y sumamente versátil.", etiqueta: "Favorito" },
-  { id: 9, nombre: "Puma Flex Black", precio: 2150, imagen: "images/puma_flex.jpg", categoria: "Lifestyle", descripcion: "Contraste audaz para un look urbano unique.", etiqueta: "NUEVO" },
+  { id: 9, nombre: "Puma Flex Black", precio: 2150, imagen: "images/puma_flex.jpg", categoria: "Lifestyle", descripcion: "Contraste audaz para un look urbano único.", etiqueta: "NUEVO" },
   { id: 10, nombre: "Adidas Jabbar DDMLM", precio: 2800, precio_oferta: 2400, imagen: "images/banner_temporada.jpg", categoria: "Lifestyle", descripcion: "Edición especial que rinde homenaje a la tradición del Día de Muertos.", etiqueta: "NUEVO" }
 ];
 
@@ -22,8 +24,30 @@ const leerJSON = (clave, alternativa) => {
 
 function escribirJSON(clave, valor) {
   try { localStorage.setItem(clave, JSON.stringify(valor)); return true; }
-  catch (error) { return false; }
+  catch { return false; }
 }
+
+function obtenerHeadersCliente() {
+  const sesion = leerJSON("usuario", null);
+  return {
+    "Content-Type": "application/json",
+    "Authorization": sesion && sesion.token ? `Bearer ${sesion.token}` : ""
+  };
+}
+
+function reiniciarInactividadCliente() {
+  const sesion = leerJSON("usuario", null);
+  if (!sesion) return;
+  clearTimeout(temporizadorInactividadCliente);
+  temporizadorInactividadCliente = setTimeout(() => {
+    ejecutarCerrarSesionCliente();
+    Swal.fire('Sesión Expirada', 'Tu sesión se cerró por seguridad tras 30 minutos de inactividad.', 'info');
+  }, TIEMPO_INACTIVIDAD_CLIENTE);
+}
+
+["mousemove", "mousedown", "keypress", "scroll", "touchstart"].forEach(ev => {
+  document.addEventListener(ev, reiniciarInactividadCliente, true);
+});
 
 let productos = [];
 let carrito = leerJSON("carrito", []);
@@ -37,27 +61,25 @@ const precioMXN = valor => Number(valor || 0).toLocaleString("es-MX");
 function cambiarVista(vista) {
   document.querySelectorAll(".view").forEach(seccion => {
     if (seccion.id === vista) {
-      seccion.style.display = (vista === "contacto") ? "block" : "block";
+      seccion.style.display = "block";
       seccion.hidden = false;
     } else {
       seccion.style.display = "none";
       seccion.hidden = true;
     }
   });
-  
   if (vista === "productos") mostrarProductos();
   if (vista === "carrito") verCarrito();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
-
 function crearTarjeta(p) {
   const precioOriginal = Number(p.precio || 0);
   const precioDescuento = Number(p.precio_oferta || 0);
   const tieneDescuento = precioDescuento > 0 && precioDescuento < precioOriginal;
-  
+
   let contenedorPrecioHTML = `<span class="price">$${precioMXN(precioOriginal)} <small>MXN</small></span>`;
   let etiquetaOfertaHTML = escapar(p.etiqueta || "SNEAKERS");
-  
+
   if (tieneDescuento) {
     contenedorPrecioHTML = `
       <span class="price-old" style="text-decoration: line-through; color: #d93838; font-size: 0.85rem; margin-right: 8px;">$${precioMXN(precioOriginal)}</span>
@@ -98,18 +120,15 @@ function mostrarProductos() {
   if (!contenedor) return;
   const items = filtrarProductos();
   contenedor.innerHTML = items.length ? items.map(crearTarjeta).join("") : `<div class="empty-state">No se encontraron modelos.</div>`;
-  
   const cuenta = document.getElementById("resultCount");
   if (cuenta) cuenta.textContent = `${items.length} modelos`;
-
   const tituloPrincipal = document.getElementById("titulo-catalogo-tienda");
-  if (tituloPrincipal) {
-    tituloPrincipal.textContent = `Nuestro Catálogo (${items.length} modelos)`;
-  }
+  if (tituloPrincipal) tituloPrincipal.textContent = `Nuestro Catálogo (${items.length} modelos)`;
 }
 
 function buscar(texto) { terminoBusqueda = texto.trim(); mostrarProductos(); }
 function ordenarProductos(valor) { ordenarPor = valor; mostrarProductos(); }
+
 function agregar(id) {
   const producto = productos.find(p => Number(p.id) === Number(id));
   if (!producto) return;
@@ -118,11 +137,13 @@ function agregar(id) {
   else carrito.push({ ...producto, cantidad: 1 });
   escribirJSON("carrito", carrito);
   actualizarContadorCarrito();
+  window.mostrarToastNotificacion(`🛒 ${producto.nombre} añadido al carrito`);
 }
 
 function actualizarContadorCarrito() {
   const total = carrito.reduce((suma, p) => suma + Number(p.cantidad || 1), 0);
-  const badge = document.getElementById("cartCount"); if (badge) badge.textContent = total;
+  const badge = document.getElementById("cartCount");
+  if (badge) badge.textContent = total;
 }
 
 function eliminarDelCarrito(id) {
@@ -130,12 +151,14 @@ function eliminarDelCarrito(id) {
   if (idx > -1) {
     if (carrito[idx].cantidad > 1) carrito[idx].cantidad -= 1;
     else carrito.splice(idx, 1);
-    escribirJSON("carrito", carrito); verCarrito(); actualizarContadorCarrito();
+    escribirJSON("carrito", carrito);
+    verCarrito();
+    actualizarContadorCarrito();
   }
 }
 
 function verCarrito() {
-  const lista = document.getElementById("listaCarrito"); 
+  const lista = document.getElementById("listaCarrito");
   if (!lista) return;
   if (!carrito.length) {
     lista.innerHTML = `
@@ -145,9 +168,11 @@ function verCarrito() {
         <p>Parece que aún no has añadido ningún par de sneakers a tu colección.</p>
         <button class="btn-empty-explore" onclick="cambiarVista('productos')">Explorar Catálogo ↗</button>
       </li>`;
-    const res = document.getElementById("resumenCarrito"); if (res) res.style.display = "none";
+    const res = document.getElementById("resumenCarrito");
+    if (res) res.style.display = "none";
   } else {
-    const res = document.getElementById("resumenCarrito"); if (res) res.style.display = "block";
+    const res = document.getElementById("resumenCarrito");
+    if (res) res.style.display = "block";
     lista.innerHTML = carrito.map(p => `
       <li class="cart-item">
         <div style="display: flex; align-items: center; gap: 16px;">
@@ -185,46 +210,115 @@ function verCarrito() {
     }
   }
 }
-function procesarLoginForm(event) {
-  event.preventDefault();
-  const email = document.getElementById("loginUsername")?.value.trim();
-  const password = document.getElementById("loginPassword")?.value;
-  if (email === "admin" && password === "123") {
-    escribirJSON("usuario", { nombre: "Tim Admin", rol: "admin" });
-    window.location.href = "admin.html"; return;
-  }
-  fetch(`${API_URL}/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }) })
-  .then(res => res.json()).then(data => {
+async function enviarPeticionLogin(email, password, codigoMFA = null) {
+  try {
+    const res = await fetch(`${API_URL}/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password, codigoMFA })
+    });
+    const data = await res.json();
+
+    if (data.requiereMFA) {
+      const { value: codigoIngresado } = await Swal.fire({
+        title: '🔐 Verificación en Dos Pasos (2FA)',
+        text: data.mensaje || 'Ingresa el código de 6 dígitos de tu aplicación autenticadora:',
+        input: 'text',
+        inputAttributes: { maxlength: 6, autocapitalize: 'off', autocorrect: 'off' },
+        showCancelButton: true,
+        confirmButtonText: 'Verificar',
+        confirmButtonColor: '#f36b21'
+      });
+      if (codigoIngresado) {
+        return enviarPeticionLogin(email, password, codigoIngresado.trim());
+      }
+      return;
+    }
+
     if (data.exito) {
-      escribirJSON("usuario", { nombre: data.nombre, email: email, rol: data.rol });
+      const datosSesion = { nombre: data.nombre, email: data.email, rol: data.rol, token: data.token };
+      escribirJSON("usuario", datosSesion);
+      usuario = datosSesion;
+      reiniciarInactividadCliente();
       window.mostrarToastNotificacion(`¡Bienvenido de vuelta, ${data.nombre}!`);
       if (typeof actualizarNavbarSesion === "function") actualizarNavbarSesion(data.nombre);
       setTimeout(() => { window.location.href = data.rol === "admin" ? "admin.html" : "index.html"; }, 1000);
     } else {
       Swal.fire({ title: 'Acceso Denegado', text: data.mensaje || 'Credenciales incorrectas.', icon: 'error', confirmButtonColor: '#20201e' });
     }
-  }).catch(() => {
+  } catch {
     Swal.fire({ title: 'Error de Servidor', text: 'No se logró establecer enlace con el servidor.', icon: 'error', confirmButtonColor: '#20201e' });
-  });
+  }
 }
+
+function procesarLoginForm(event) {
+  event.preventDefault();
+  const email = document.getElementById("loginUsername")?.value.trim();
+  const password = document.getElementById("loginPassword")?.value;
+  enviarPeticionLogin(email, password);
+}
+
+window.configurarMFAUsuario = async function() {
+  try {
+    const res = await fetch(`${API_URL}/usuarios/mfa/generar`, {
+      method: 'POST',
+      headers: obtenerHeadersCliente()
+    });
+    const data = await res.json();
+    if (!data.exito) return Swal.fire('Error', data.mensaje, 'error');
+
+    const { value: codigo } = await Swal.fire({
+      title: 'Configurar Google Authenticator',
+      html: `<p style="font-size:13px;">1. Escanea este código QR con tu app autenticadora.<br>2. Ingresa el código de 6 dígitos generado:</p>
+             <img src="${data.qrCode}" style="width:180px; height:180px; margin:10px auto; display:block;">`,
+      input: 'text',
+      inputPlaceholder: '000000',
+      inputAttributes: { maxlength: 6 },
+      showCancelButton: true,
+      confirmButtonText: 'Activar 2FA',
+      confirmButtonColor: '#34835c'
+    });
+
+    if (codigo) {
+      const resAct = await fetch(`${API_URL}/usuarios/mfa/activar`, {
+        method: 'POST',
+        headers: obtenerHeadersCliente(),
+        body: JSON.stringify({ codigo: codigo.trim() })
+      });
+      const dataAct = await resAct.json();
+      if (dataAct.exito) {
+        Swal.fire('¡Protegido!', dataAct.mensaje, 'success');
+      } else {
+        Swal.fire('Error', dataAct.mensaje, 'error');
+      }
+    }
+  } catch {
+    Swal.fire('Error', 'No se pudo conectar con el servidor.', 'error');
+  }
+};
 
 window.mostrarToastNotificacion = function(mensaje) {
   const toast = document.getElementById("toast-notificacion-global");
   const texto = document.getElementById("toast-notificacion-texto");
   if (!toast || !texto) return;
-  texto.textContent = mensaje; toast.style.transform = "translateY(0)"; toast.style.opacity = "1";
+  texto.textContent = mensaje;
+  toast.style.transform = "translateY(0)";
+  toast.style.opacity = "1";
   setTimeout(() => { toast.style.transform = "translateY(-50px)"; toast.style.opacity = "0"; }, 3000);
 };
 
 function actualizarNavbarSesion(nombreUsuario) {
   const loginBtn = document.getElementById("menuLoginBtn");
   if (loginBtn) {
-    loginBtn.textContent = `Mi Cuenta (${nombreUsuario}) 👤`; loginBtn.style.color = "var(--orange-dark)"; 
+    loginBtn.textContent = `Mi Cuenta (${nombreUsuario}) 👤`;
+    loginBtn.style.color = "var(--orange-dark)";
     loginBtn.onclick = () => window.mostrarVistaMiCuenta();
     const navContenedor = loginBtn.parentElement;
     if (navContenedor && !document.getElementById("menuCerrarSesionBtn")) {
       const btnSalir = document.createElement("button");
-      btnSalir.id = "menuCerrarSesionBtn"; btnSalir.className = "nav-btn"; btnSalir.textContent = "Salir 🚪";
+      btnSalir.id = "menuCerrarSesionBtn";
+      btnSalir.className = "nav-btn";
+      btnSalir.textContent = "Salir 🚪";
       btnSalir.style.cssText = "margin-left:12px; background:none; border:none; cursor:pointer; font-weight:700;";
       btnSalir.setAttribute("onclick", "ejecutarCerrarSesionCliente()");
       navContenedor.appendChild(btnSalir);
@@ -233,48 +327,67 @@ function actualizarNavbarSesion(nombreUsuario) {
 }
 
 function ejecutarCerrarSesionCliente() {
+  clearTimeout(temporizadorInactividadCliente);
   localStorage.removeItem("usuario");
   localStorage.removeItem("carrito");
   usuario = null;
   carrito = [];
-  
+
   const loginBtn = document.getElementById("menuLoginBtn");
-  if (loginBtn) { 
-    loginBtn.textContent = "Iniciar Sesión 👤"; 
-    loginBtn.style.color = ""; 
-    loginBtn.setAttribute("onclick", "cambiarVista('login')"); 
+  if (loginBtn) {
+    loginBtn.textContent = "Iniciar Sesión 👤";
+    loginBtn.style.color = "";
+    loginBtn.setAttribute("onclick", "cambiarVista('login')");
   }
-  
-  const btnExtra = document.getElementById("menuCerrarSesionBtn"); 
+  const btnExtra = document.getElementById("menuCerrarSesionBtn");
   if (btnExtra) btnExtra.remove();
-  
+
   actualizarContadorCarrito();
   cambiarVista("inicio");
 }
 
 function mostrarVistaMiCuenta() {
-  const sesion = leerJSON("usuario", null); if (!sesion) return cambiarVista("login");
+  const sesion = leerJSON("usuario", null);
+  if (!sesion) return cambiarVista("login");
   const elNombre = document.getElementById("perfil-cliente-nombre");
   const elEmail = document.getElementById("perfil-cliente-email");
   if (elNombre) elNombre.value = sesion.nombre || "Cliente Regular";
   if (elEmail) elEmail.value = sesion.email || "";
+
+  const formPerfil = document.getElementById("form-perfil-cliente");
+  if (formPerfil && !document.getElementById("btnActivarMFAPerfil")) {
+    const btnMFA = document.createElement("button");
+    btnMFA.type = "button";
+    btnMFA.id = "btnActivarMFAPerfil";
+    btnMFA.textContent = " Configurar Autenticación en 2 Pasos (2FA)";
+    btnMFA.style.cssText = "margin-top:12px; width:100%; padding:12px; background:#20201e; color:white; border:none; border-radius:8px; font-weight:700; cursor:pointer;";
+    btnMFA.onclick = window.configurarMFAUsuario;
+    formPerfil.appendChild(btnMFA);
+  }
+
   cambiarVista("mi-cuenta");
 }
-
 function procesarActualizarContrasena(event) {
   event.preventDefault();
   const pass = document.getElementById("perfil-cliente-pass").value;
   const passConf = document.getElementById("perfil-cliente-pass-conf").value;
   const sesion = leerJSON("usuario", null);
-  
-  if (!sesion || !sesion.email) {
-    return Swal.fire({ title: 'Sesión Inactiva', text: 'No dispones de una sesión de cliente activa.', icon: 'warning', confirmButtonColor: '#20201e' });
+
+  if (!sesion || !sesion.token) {
+    return Swal.fire({ title: 'Sesión Inactiva', text: 'Inicia sesión nuevamente.', icon: 'warning', confirmButtonColor: '#20201e' });
+  }
+  if (pass.length < 8) {
+    return Swal.fire({ title: 'Contraseña Débil', text: 'Debe tener al menos 8 caracteres.', icon: 'warning', confirmButtonColor: '#20201e' });
   }
   if (pass !== passConf) {
     return Swal.fire({ title: 'Validación Fallida', text: 'Las contraseñas ingresadas no coinciden.', icon: 'warning', confirmButtonColor: '#20201e' });
   }
-  
-  fetch("/api/usuarios/password", { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: sesion.email, nuevaPassword: pass }) })
+
+  fetch(`${API_URL}/usuarios/password`, {
+    method: 'PUT',
+    headers: obtenerHeadersCliente(),
+    body: JSON.stringify({ nuevaPassword: pass })
+  })
   .then(res => res.json()).then(data => {
     if (data.exito) {
       Swal.fire({ title: '🔒 Resguardada', text: 'Tu nueva contraseña ha sido actualizada con éxito.', icon: 'success', confirmButtonColor: '#e05320' });
@@ -283,7 +396,7 @@ function procesarActualizarContrasena(event) {
     } else {
       Swal.fire({ title: 'Error', text: data.mensaje || 'No se pudo actualizar.', icon: 'error', confirmButtonColor: '#20201e' });
     }
-  }).catch(() => Swal.fire({ title: 'Fallo de Red', text: 'Fallo de comunicación con la infraestructura.', icon: 'error', confirmButtonColor: '#20201e' }));
+  }).catch(() => Swal.fire({ title: 'Fallo de Red', text: 'Fallo de comunicación con el servidor.', icon: 'error', confirmButtonColor: '#20201e' }));
 }
 
 function procesarRegistroForm(event) {
@@ -291,22 +404,49 @@ function procesarRegistroForm(event) {
   const nombre = document.getElementById("registroNombre")?.value.trim();
   const email = document.getElementById("registroEmail")?.value.trim();
   const password = document.getElementById("registroPassword")?.value;
-  
-  fetch(`${API_URL}/register`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nombre, email, password }) })
+
+  if (password.length < 8) {
+    return Swal.fire({ title: 'Contraseña Corta', text: 'Por seguridad, usa al menos 8 caracteres.', icon: 'warning', confirmButtonColor: '#20201e' });
+  }
+
+  fetch(`${API_URL}/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ nombre, email, password })
+  })
   .then(res => res.json()).then(data => {
     if (data.exito) {
-      Swal.fire({ title: '¡Cuenta Creada!', text: 'Tu usuario ha sido registrado con éxito.', icon: 'success', confirmButtonColor: '#e05320' }).then(() => { cambiarVista("login"); });
+      Swal.fire({
+        title: '¡Verifica tu Correo!',
+        text: data.mensaje || 'Revisa tu bandeja de entrada para activar tu cuenta antes de iniciar sesión.',
+        icon: 'success',
+        confirmButtonColor: '#e05320'
+      }).then(() => { cambiarVista("login"); });
     } else {
       Swal.fire({ title: 'Aviso', text: data.mensaje || 'Ocurrió un error en el registro.', icon: 'warning', confirmButtonColor: '#20201e' });
     }
   }).catch(() => Swal.fire({ title: 'Error de Red', text: 'Fallo de comunicación con el servidor.', icon: 'error', confirmButtonColor: '#20201e' }));
 }
+
 function procesarPago() {
   if (!carrito.length) {
     return Swal.fire({ title: 'Carrito Vacío', text: 'Agrega algunos modelos antes de proceder al pago.', icon: 'info', confirmButtonColor: '#20201e' });
   }
+
+  const sesion = leerJSON("usuario", null);
+  if (!sesion || !sesion.token) {
+    return Swal.fire({
+      title: 'Inicia Sesión',
+      text: 'Por seguridad, debes iniciar sesión en tu cuenta para completar tu compra.',
+      icon: 'info',
+      confirmButtonText: 'Ir a Iniciar Sesión',
+      confirmButtonColor: '#f36b21'
+    }).then(() => cambiarVista("login"));
+  }
+
   cambiarVista("checkout");
-  const f = new Date(); const txtFecha = document.getElementById("ticketFecha");
+  const f = new Date();
+  const txtFecha = document.getElementById("ticketFecha");
   if (txtFecha) txtFecha.textContent = `Fecha: ${f.toLocaleDateString()} | Hora: ${f.toLocaleTimeString()}`;
   let htmlStr = "", sub = 0;
   carrito.forEach(i => {
@@ -316,37 +456,34 @@ function procesarPago() {
   });
   const env = sub >= 4500 ? 0 : 250;
   htmlStr += `<div style="display:flex; justify-content:space-between; font-size:11px; color:#555;"><span>+ Envío</span><span>$${env} MXN</span></div>`;
-  const list = document.getElementById("ticketProductosListado"); if (list) list.innerHTML = htmlStr;
-  const tot = document.getElementById("ticketTotalMonto"); if (tot) tot.textContent = `$${(sub + env).toLocaleString()} MXN`;
+  const list = document.getElementById("ticketProductosListado");
+  if (list) list.innerHTML = htmlStr;
+  const tot = document.getElementById("ticketTotalMonto");
+  if (tot) tot.textContent = `$${(sub + env).toLocaleString()} MXN`;
 }
 
 function procesarPagoFinal(event) {
   event.preventDefault();
-  
   if (!carrito || carrito.length === 0) {
     return Swal.fire('Carrito Vacío', 'No hay productos para procesar.', 'warning');
   }
 
   Swal.fire({
-    title: 'Sincronizando con Clever Cloud...',
-    text: 'Procesando tu orden de manera segura en la infraestructura remota.',
+    title: 'Procesando Orden Segura...',
+    text: 'Verificando stock y registrando transacción.',
     allowOutsideClick: false,
     didOpen: () => { Swal.showLoading(); }
   });
 
-  const nombreComprador = usuario ? `Cliente: ${usuario.nombre}` : "Anónima";
-
-  fetch(`${API_URL}/admin/productos/procesar-compra`, {
+  fetch(`${API_URL}/productos/procesar-compra`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      productosComprados: carrito,
-      usuarioAdmin: nombreComprador
-    })
+    headers: obtenerHeadersCliente(),
+    body: JSON.stringify({ productosComprados: carrito })
   })
-  .then(res => {
-    if (!res.ok) throw new Error("Fallo en la respuesta del servidor");
-    return res.json();
+  .then(async res => {
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.mensaje || "Error en la compra");
+    return data;
   })
   .then(data => {
     if (data.exito) {
@@ -357,85 +494,99 @@ function procesarPagoFinal(event) {
 
       const element = document.getElementById("ticketImprimible");
       if (element && typeof html2pdf !== "undefined") {
-          html2pdf()
-            .set({ margin: 12, filename: 'Ticket_SneakersStore.pdf', jsPDF: { format: 'a4' } })
-            .from(element)
-            .save()
-            .then(() => { cambiarVista("compraExitosa"); });
+        html2pdf()
+          .set({ margin: 12, filename: 'Ticket_SneakersStore.pdf', jsPDF: { format: 'a4' } })
+          .from(element)
+          .save()
+          .then(() => { cambiarVista("compraExitosa"); });
       } else {
-          cambiarVista("compraExitosa");
+        cambiarVista("compraExitosa");
       }
-    } else {
-      throw new Error(data.mensaje);
     }
   })
   .catch(err => {
-    console.error("❌ Error en la transacción unificada:", err);
     Swal.close();
-    Swal.fire('Error de Sincronización', 'La base de datos remota rechazó la transacción masiva.', 'error');
+    Swal.fire('Error en la Compra', err.message || 'No se pudo procesar el pago.', 'error');
   });
 }
-
 function descargarCatalogoServidor() {
   fetch(`${API_URL}/productos`)
     .then(res => res.json())
     .then(data => {
       if (!data || data.length === 0) {
-        console.warn("MySQL regresó 0 productos. Cargando respaldo estático...");
         productos = PRODUCTOS_INICIALES;
       } else {
         productos = data;
-        escribirJSON("productos", data); 
+        escribirJSON("productos", data);
       }
-      mostrarProductos(); 
+      mostrarProductos();
     })
-    .catch(err => {
-      console.error("❌ Error de red, cargando respaldo estático:", err);
+    .catch(() => {
       productos = PRODUCTOS_INICIALES;
       mostrarProductos();
     });
 }
-function alternarChatbot() { const ch = document.getElementById("chatbotWindow"); if (ch) ch.style.display = ch.style.display === "flex" ? "none" : "flex"; }
+
+function alternarChatbot() {
+  const ch = document.getElementById("chatbotWindow");
+  if (ch) ch.style.display = ch.style.display === "flex" ? "none" : "flex";
+}
 
 function responderChatbot(opc) {
-  const box = document.getElementById("chatRespuestasContenedor"); if (!box) return;
+  const box = document.getElementById("chatRespuestasContenedor");
+  if (!box) return;
   box.innerHTML += `<div class="chat-msg user"><p>${escapar(opc)}</p></div>`;
-  let r = "Asistente automatizado. Para apoyo personalizado escribe en 'Contacto'."; const t = opc.toLowerCase();
+  let r = "Asistente automatizado. Para apoyo personalizado escribe en 'Contacto'.";
+  const t = opc.toLowerCase();
   if (t.includes("horario") || t.includes("hora")) r = "⏰ Lunes a Viernes de 9:00 AM a 6:00 PM.";
-  else if (t.includes("tiemp") || t.includes("costo") || t.includes("enví")) r = "🚚 Envío toma de 2 a 5 días. ¡Gratis arriba de \$4,500 MXN! (Sino \$250).";
+  else if (t.includes("tiemp") || t.includes("costo") || t.includes("enví")) r = "🚚 Envío toma de 2 a 5 días. ¡Gratis arriba de $4,500 MXN! (Sino $250).";
   else if (t.includes("cambio") || t.includes("devolu")) r = "🔄 Cuentas con 15 días naturales para cambios sin costo.";
   else if (t.includes("original")) r = "💯 Productos 100% originales de distribuidores oficiales.";
   else if (t.includes("estado") || t.includes("pedido")) r = "📦 Consulta tu guía en el portal de la paquetería asignada.";
-  else if (t.includes("asesor") || t.includes("humano")) r = "👤 Transfiriendo con un asesor humano. Espera estimada: 3 minutes.";
+  else if (t.includes("asesor") || t.includes("humano")) r = "👤 Transfiriendo con un asesor humano. Espera estimada: 3 minutos.";
   setTimeout(() => { box.innerHTML += `<div class="chat-msg bot"><p>${r}</p></div>`; box.scrollTop = box.scrollHeight; }, 300);
 }
 
 function enviarMensajeManual() {
-  const campo = document.getElementById("chatUsuarioInput"); if (!campo) return;
-  const texto = campo.value.trim(); if (texto === "") return; responderChatbot(texto); campo.value = "";
+  const campo = document.getElementById("chatUsuarioInput");
+  if (!campo) return;
+  const texto = campo.value.trim();
+  if (texto === "") return;
+  responderChatbot(texto);
+  campo.value = "";
 }
 
-Object.assign(window, { responderChatbot, enviarMensajeManual, cambiarVista, buscar, ordenarProductos, agregar, eliminarDelCarrito, procesarLoginForm, procesarRegistroForm, procesarPago, procesarPagoFinal, alternarChatbot, ejecutarCerrarSesionCliente, mostrarVistaMiCuenta, procesarActualizarContrasena });
+Object.assign(window, {
+  responderChatbot, enviarMensajeManual, cambiarVista, buscar, ordenarProductos,
+  agregar, eliminarDelCarrito, procesarLoginForm, procesarRegistroForm,
+  procesarPago, procesarPagoFinal, alternarChatbot, ejecutarCerrarSesionCliente,
+  mostrarVistaMiCuenta, procesarActualizarContrasena
+});
 
 window.cerrarMenuMovil = (vista) => {
   const nav = document.getElementById("mainNav"), toggle = document.getElementById("menuToggleBtn");
-  if (nav) nav.classList.remove("open"); if (toggle) toggle.textContent = "☰"; cambiarVista(vista);
+  if (nav) nav.classList.remove("open");
+  if (toggle) toggle.textContent = "☰";
+  cambiarVista(vista);
 };
 
 document.addEventListener("DOMContentLoaded", () => {
-  descargarCatalogoServidor(); 
-  actualizarContadorCarrito(); 
+  descargarCatalogoServidor();
+  actualizarContadorCarrito();
   cambiarVista("inicio");
-  
-  const s = leerJSON("usuario", null); 
-  if (s && s.rol !== "admin") actualizarNavbarSesion(s.nombre);
-  
+
+  const s = leerJSON("usuario", null);
+  if (s && s.token) {
+    reiniciarInactividadCliente();
+    if (s.rol !== "admin") actualizarNavbarSesion(s.nombre);
+  }
+
   const toggle = document.getElementById("menuToggleBtn");
   const nav = document.getElementById("mainNav");
   if (toggle && nav) {
-    toggle.addEventListener("click", () => { 
-      nav.classList.toggle("open"); 
-      toggle.textContent = nav.classList.contains("open") ? "✕" : "☰"; 
+    toggle.addEventListener("click", () => {
+      nav.classList.toggle("open");
+      toggle.textContent = nav.classList.contains("open") ? "✕" : "☰";
     });
   }
 
@@ -443,7 +594,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const toggleBtn = document.getElementById("acc-toggle-btn");
   const menuWindow = document.getElementById("acc-menu-window");
   const closeBtn = document.getElementById("acc-close-btn");
-  
+
   const chkDark = document.getElementById("acc-dark-mode");
   const chkContrast = document.getElementById("acc-contrast");
   const chkCursor = document.getElementById("acc-cursor");
@@ -451,25 +602,29 @@ document.addEventListener("DOMContentLoaded", () => {
   const chkGrises = document.getElementById("acc-mises-grises");
   const readingGuide = document.getElementById("reading-guide-bar");
   const chkVoice = document.getElementById("acc-voice-reader");
-  
+
   const b100 = document.getElementById("btn-font-normal");
   const b150 = document.getElementById("btn-font-mid");
   const b200 = document.getElementById("btn-font-max");
 
-  if(toggleBtn && menuWindow) toggleBtn.addEventListener("click", () => { menuWindow.hidden = !menuWindow.hidden; });
-  if(closeBtn && menuWindow) closeBtn.addEventListener("click", () => { menuWindow.hidden = true; });
+  if (toggleBtn && menuWindow) toggleBtn.addEventListener("click", () => { menuWindow.hidden = !menuWindow.hidden; });
+  if (closeBtn && menuWindow) closeBtn.addEventListener("click", () => { menuWindow.hidden = true; });
 
   const config = leerJSON("acc_config", { dark: false, contrast: false, font: "100", mises: "normal", cursor: false, reading: false, voice: false });
 
   function aplicarConfiguracion() {
-    if(chkDark) { body.setAttribute("data-acc-dark", config.dark); chkDark.checked = config.dark; }
-    if(chkContrast) { body.setAttribute("data-acc-contrast", config.contrast); chkContrast.checked = config.contrast; }
+    if (chkDark) { body.setAttribute("data-acc-dark", config.dark); chkDark.checked = config.dark; }
+    if (chkContrast) { body.setAttribute("data-acc-contrast", config.contrast); chkContrast.checked = config.contrast; }
     body.setAttribute("data-acc-font", config.font);
     if (chkGrises) { body.setAttribute("data-acc-mises", config.mises); chkGrises.checked = (config.mises === "grises"); }
-    if(chkCursor) { body.setAttribute("data-acc-cursor", config.cursor); chkCursor.checked = config.cursor; }
-    if(readingGuide && chkReading) { readingGuide.hidden = !config.reading; chkReading.checked = config.reading; }
-    if(chkVoice) { chkVoice.checked = config.voice; body.setAttribute("data-acc-voice", config.voice); }
-    if (b100 && b150 && b200) { b100.classList.toggle("active", config.font === "100"); b150.classList.toggle("active", config.font === "150"); b200.classList.toggle("active", config.font === "200"); }
+    if (chkCursor) { body.setAttribute("data-acc-cursor", config.cursor); chkCursor.checked = config.cursor; }
+    if (readingGuide && chkReading) { readingGuide.hidden = !config.reading; chkReading.checked = config.reading; }
+    if (chkVoice) { chkVoice.checked = config.voice; body.setAttribute("data-acc-voice", config.voice); }
+    if (b100 && b150 && b200) {
+      b100.classList.toggle("active", config.font === "100");
+      b150.classList.toggle("active", config.font === "150");
+      b200.classList.toggle("active", config.font === "200");
+    }
     escribirJSON("acc_config", config);
   }
 
@@ -481,27 +636,25 @@ document.addEventListener("DOMContentLoaded", () => {
   if (chkCursor) chkCursor.addEventListener("change", (e) => { config.cursor = e.target.checked; aplicarConfiguracion(); });
   if (chkReading) chkReading.addEventListener("change", (e) => { config.reading = e.target.checked; aplicarConfiguracion(); });
   if (chkGrises) chkGrises.addEventListener("change", (e) => { config.mises = e.target.checked ? "grises" : "normal"; aplicarConfiguracion(); });
-  if (chkVoice) chkVoice.addEventListener("change", (e) => { config.voice = e.target.checked; aplicarConfiguracion(); if(!config.voice) window.speechSynthesis.cancel(); });
+  if (chkVoice) chkVoice.addEventListener("change", (e) => { config.voice = e.target.checked; aplicarConfiguracion(); if (!config.voice) window.speechSynthesis.cancel(); });
 
   document.addEventListener("mouseover", (e) => {
     if (!config.voice) return;
-    const el = e.target.closest("h1, h2, h3, p, a, button, span, label, strong"); 
-    if (!el) return;
-    if (window.lastSpokenElement === el) return;
+    const el = e.target.closest("h1, h2, h3, p, a, button, span, label, strong");
+    if (!el || window.lastSpokenElement === el) return;
     window.lastSpokenElement = el;
-
     let txt = el.innerText || el.textContent;
-    if (txt && txt.trim().length > 0) { 
+    if (txt && txt.trim().length > 0) {
       setTimeout(() => {
-        if (window.lastSpokenElement !== el) return; 
-        window.speechSynthesis.cancel(); 
+        if (window.lastSpokenElement !== el) return;
+        window.speechSynthesis.cancel();
         let textoFiltrado = txt.trim().replace(/nike/gi, "Naiki").replace(/adidas/gi, "Adídas");
-        const u = new SpeechSynthesisUtterance(textoFiltrado); 
-        u.lang = "es-MX"; u.rate = 1.0; window.speechSynthesis.speak(u); 
+        const u = new SpeechSynthesisUtterance(textoFiltrado);
+        u.lang = "es-MX"; u.rate = 1.0; window.speechSynthesis.speak(u);
       }, 100);
     }
   });
-  
+
   document.addEventListener("mousemove", (e) => {
     if (config.reading && readingGuide) { readingGuide.style.top = `${e.clientY}px`; }
   });
@@ -509,15 +662,13 @@ document.addEventListener("DOMContentLoaded", () => {
   aplicarConfiguracion();
 });
 
-
-//ENVÍO DE FORMULARIO DE CONTACTO 
 window.procesarFormularioContacto = function(event) {
   event.preventDefault();
   const nombre = document.getElementById("contactoNombre")?.value.trim();
   const email = document.getElementById("contactoEmail")?.value.trim();
   const mensaje = document.getElementById("contactoMensaje")?.value.trim();
 
-  if(!nombre || !email || !mensaje) {
+  if (!nombre || !email || !mensaje) {
     return Swal.fire('Campos Incompletos', 'Por favor llena todos los datos antes de enviar.', 'warning');
   }
 
