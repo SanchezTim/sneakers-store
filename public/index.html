@@ -141,7 +141,7 @@
   </div>
 
   <div class="announcement">
-    Envío gratis en compras mayores a <span>$4,500 MXN</span> • 🔥 Aprovecha 3 y 6 Meses sin Intereses
+    Envío gratis en compras mayores a <span>$4,500 MXN</span> •Aprovecha 3 y 6 Meses sin Intereses
   </div>
 
   <header class="site-header">
@@ -261,7 +261,7 @@
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 40px; max-width: 1200px; margin: 0 auto; width: 100%; box-sizing: border-box;">
               <div style="background: #f9f9f9; padding: 30px; border-radius: 16px; border: 1px solid #e2e8f0; box-sizing: border-box;">
                 <h2 style="font-family: 'Manrope', sans-serif; font-size: 24px; font-weight: 800; margin-top: 0; margin-bottom: 8px; color: #111111;">Escríbenos un mensaje</h2>
-                <p style="color: #64748b; font-size: 14px; margin-bottom: 24px; margin-top: 0;">Nuestro equipo técnico y comercial te responderá en menos de 24 houras.</p>
+                <p style="color: #64748b; font-size: 14px; margin-bottom: 24px; margin-top: 0;">Nuestro equipo técnico y comercial te responderá en menos de 24 horas.</p>
                 
                 <form id="formContactoManual" onsubmit="window.procesarFormularioContacto(event)" style="display: flex; flex-direction: column; gap: 16px;">
                   <div style="display: flex; flex-direction: column; gap: 6px;">
@@ -329,7 +329,10 @@
           </div>
           <div style="margin-bottom:20px;">
             <label style="display:block; font-size:11px; font-weight:700; margin-bottom:6px; color:var(--muted);">CONTRASEÑA</label>
-            <input type="password" id="loginPassword" placeholder="Ingresa tu contraseña" required style="width:100%; padding:12px; border:1px solid #ddd; border-radius:4px; box-sizing:border-box;">
+            <div style="position: relative; display: flex; align-items: center;">
+            <input type="password" id="loginPassword" placeholder="Ingresa tu contraseña" required style="width:100%; padding:10px 60px 10px 12px; border:1px solid var(--line); border-radius:8px; box-sizing:border-box;">
+            <button type="button" onclick="alternarVisibilidadPassword('loginPassword', this)" style="position: absolute; right: 12px; background: none; border: none; cursor: pointer; font-size: 11px; font-weight: 700; color: #555;">Ver</button>
+           </div>
           </div>
           <button type="submit" class="btn-add-to-cart" style="width:100%; margin-bottom:16px; padding:12px; background:#009ee3; color:white; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">Ingresar a la tienda 👟</button>
         </form>
@@ -351,7 +354,10 @@
           </div>
           <div style="margin-bottom:20px;">
             <label style="display:block; font-size:11px; font-weight:700; margin-bottom:4px; color:var(--muted);">CONTRASEÑA SEGURA</label>
-            <input type="password" id="registroPassword" placeholder="Crea una clave" required style="width:100%; padding:12px; border:1px solid var(--line); border-radius:8px;">
+            <div style="position: relative; display: flex; align-items: center;">
+            <input type="password" id="registroPassword" placeholder="Crea una clave (min. 8 caracteres)" minlength="8" required style="width:100%; padding:10px 60px 10px 12px; border:1px solid var(--line); border-radius:8px; box-sizing:border-box;">
+            <button type="button" onclick="alternarVisibilidadPassword('registroPassword', this)" style="position: absolute; right: 12px; background: none; border: none; cursor: pointer; font-size: 11px; font-weight: 700; color: #555;">Ver</button>
+        </div>
           </div>
           <button type="submit" class="btn-add-to-cart" style="margin-bottom:16px;">Crear mi cuenta ↗</button>
         </form>
@@ -375,8 +381,6 @@
       </div>
     </section>
 
-          </form> 
-
     <!--PANTALLA DE CHECKOUT -->
     <section id="checkout" class="view" hidden>
       <div style="max-width:900px; margin:40px auto; padding:0 16px; display:grid; grid-template-columns:1fr 380px; gap:32px;">
@@ -384,16 +388,18 @@
         <div style="background:white; padding:24px; border-radius:12px; border:1px solid var(--line);">
           <h3 style="margin-top:0; color:#009ee3;">Mercado Pago Transacción Segura</h3>
           <form onsubmit="procesarPagoFinal(event)">
-            <input type="text" placeholder="Nombre del titular" required style="width:100%; padding:12px; margin-bottom:16px; border:1px solid #ddd; border-radius:4px; box-sizing:border-box;" oninput="this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ ]/g, '')">
-            
-            <input type="text" placeholder="Número de Tarjeta" maxlength="19" required style="width:100%; padding:12px; margin-bottom:16px; border:1px solid #ddd; border-radius:4px; box-sizing:border-box;" oninput="let v = this.value.replace(/\D/g, '').match(/.{1,4}/g); this.value = v ? v.join(' ') : ''">
-            
-            <div style="display:flex; gap:16px; margin-bottom:16px; width:100%; box-sizing:border-box;">
-              <input type="text" placeholder="MM/AA" maxlength="5" required style="width:50%; padding:12px; border:1px solid #ddd; border-radius:4px; box-sizing:border-box;" oninput="let v = this.value.replace(/\D/g, ''); if(v.length > 2) { v = v.substring(0,2) + '/' + v.substring(2,4); } this.value = v;">
-              <input type="text" placeholder="CVV" maxlength="3" required style="width:50%; padding:12px; border:1px solid #ddd; border-radius:4px; box-sizing:border-box;" oninput="this.value = this.value.replace(/\D/g, '')">
+            <input type="text" id="pagoTitular" placeholder="Nombre del titular" required style="width:100%; padding:12px; margin-bottom:12px; border:1px solid var(--line); border-radius:8px; box-sizing:border-box; text-transform:uppercase;">
+             <div style="position:relative; display:flex; align-items:center; margin-bottom:12px;">
+            <input type="text" id="pagoNumeroTarjeta" placeholder="0000 0000 0000 0000" maxlength="19" inputmode="numeric" required oninput="formatearNumeroTarjeta(this)" style="width:100%; padding:12px 95px 12px 12px; border:1px solid var(--line); border-radius:8px; box-sizing:border-box;">
+           <span id="badgeTipoTarjeta" style="position:absolute; right:12px; font-size:11px; font-weight:800; color:#009ee3;">TARJETA</span>
             </div>
 
-            <button type="submit" style="width:100%; background:#009ee3; color:white; border:none; padding:14px; border-radius:8px; font-weight:800; cursor:pointer;">Concluir Pago y Descargar Factura 📄</button>
+       <div style="display:flex; gap:16px; margin-bottom:16px; width:100%; box-sizing:border-box;">
+       <input type="text" id="pagoExpiracion" placeholder="MM/AA" maxlength="5" inputmode="numeric" required oninput="formatearExpiracionTarjeta(this)" style="width:50%; padding:12px; border:1px solid var(--line); border-radius:8px; box-sizing:border-box;">
+       <input type="password" id="pagoCVV" placeholder="CVV" maxlength="3" inputmode="numeric" required oninput="this.value = this.value.replace(/\D/g, '')" style="width:50%; padding:12px; border:1px solid var(--line); border-radius:8px; box-sizing:border-box;">
+       </div>
+
+           <button type="submit" style="width:100%; background:#009ee3; color:white; border:none; padding:14px; border-radius:8px; font-weight:800; cursor:pointer;">Concluir Pago y Descargar Factura 📄</button>
           </form>
         </div>
 

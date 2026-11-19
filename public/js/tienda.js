@@ -2,19 +2,19 @@
 
 const API_URL = "/api";
 let temporizadorInactividadCliente;
-const TIEMPO_INACTIVIDAD_CLIENTE = 30 * 60 * 1000; // 30 minutos
+const TIEMPO_INACTIVIDAD_CLIENTE = 30 * 60 * 1000;
 
 const PRODUCTOS_INICIALES = [
-  { id: 1, nombre: "Adidas Street Flex", precio: 2100, imagen: "images/adidas1.jpg", categoria: "Lifestyle", descripcion: "Amortiguación cómoda para tu ritmo diario.", etiqueta: "MÁS VENDIDO" },
-  { id: 2, nombre: "Jordan Street One", precio: 3200, imagen: "images/jordan_one.jpg", categoria: "Lifestyle", descripcion: "Un clásico urbano con mucha personalidad.", etiqueta: "FAVORITO" },
-  { id: 3, nombre: "Nike Air Max Pulse", precio: 2500, imagen: "images/Nike air max.jpg", categoria: "Running", descripcion: "Estilo retro icónico con el soporte del mañana.", etiqueta: "NUEVO" },
-  { id: 4, nombre: "Nike Pulse Red", precio: 2400, imagen: "images/nike_pulse.jpg", categoria: "Running", descripcion: "Energía pura y ligereza en cada pisada.", etiqueta: "NUEVO" },
-  { id: 5, nombre: "Nike Revolution Volt", precio: 1900, imagen: "images/nike_revolution.jpg", categoria: "Running", descripcion: "Ligereza y soporte para sumar kilómetros.", etiqueta: "NUEVO" },
-  { id: 6, nombre: "Nike Revolution Runner", precio: 1900, imagen: "images/nike1.jpg", categoria: "Running", descripcion: "Diseñado para dominar la pista o el asfalto.", etiqueta: "Lifestyle" },
-  { id: 7, nombre: "Nike Court Classic", precio: 1800, imagen: "images/nike2.jpg", categoria: "Training", descripcion: "Diseño clásico para la cancha y la calle.", etiqueta: "Clásico" },
-  { id: 8, nombre: "Puma Caracal White", precio: 2200, imagen: "images/puma.jpg", categoria: "Lifestyle", descripcion: "Limpio, atemporal y sumamente versátil.", etiqueta: "Favorito" },
-  { id: 9, nombre: "Puma Flex Black", precio: 2150, imagen: "images/puma_flex.jpg", categoria: "Lifestyle", descripcion: "Contraste audaz para un look urbano único.", etiqueta: "NUEVO" },
-  { id: 10, nombre: "Adidas Jabbar DDMLM", precio: 2800, precio_oferta: 2400, imagen: "images/banner_temporada.jpg", categoria: "Lifestyle", descripcion: "Edición especial que rinde homenaje a la tradición del Día de Muertos.", etiqueta: "NUEVO" }
+  { id: 1, nombre: "Adidas Street Flex", precio: 2100, imagen: "images/adidas1.jpg", categoria: "Lifestyle", descripcion: "Amortiguacion comoda para tu ritmo diario.", etiqueta: "MAS VENDIDO" },
+  { id: 2, nombre: "Jordan Street One", precio: 3200, imagen: "images/jordan_one.jpg", categoria: "Lifestyle", descripcion: "Un clasico urbano con mucha personalidad.", etiqueta: "FAVORITO" },
+  { id: 3, nombre: "Nike Air Max Pulse", precio: 2500, imagen: "images/Nike air max.jpg", categoria: "Running", descripcion: "Estilo retro iconico con el soporte del manana.", etiqueta: "NUEVO" },
+  { id: 4, nombre: "Nike Pulse Red", precio: 2400, imagen: "images/nike_pulse.jpg", categoria: "Running", descripcion: "Energia pura y ligereza en cada pisada.", etiqueta: "NUEVO" },
+  { id: 5, nombre: "Nike Revolution Volt", precio: 1900, imagen: "images/nike_revolution.jpg", categoria: "Running", descripcion: "Ligereza y soporte para sumar kilometros.", etiqueta: "NUEVO" },
+  { id: 6, nombre: "Nike Revolution Runner", precio: 1900, imagen: "images/nike1.jpg", categoria: "Running", descripcion: "Disenado para dominar la pista o el asfalto.", etiqueta: "Lifestyle" },
+  { id: 7, nombre: "Nike Court Classic", precio: 1800, imagen: "images/nike2.jpg", categoria: "Training", descripcion: "Diseno clasico para la cancha y la calle.", etiqueta: "Clasico" },
+  { id: 8, nombre: "Puma Caracal White", precio: 2200, imagen: "images/puma.jpg", categoria: "Lifestyle", descripcion: "Limpio, atemporal y sumamente versatil.", etiqueta: "Favorito" },
+  { id: 9, nombre: "Puma Flex Black", precio: 2150, imagen: "images/puma_flex.jpg", categoria: "Lifestyle", descripcion: "Contraste audaz para un look urbano unico.", etiqueta: "NUEVO" },
+  { id: 10, nombre: "Adidas Jabbar DDMLM", precio: 2800, precio_oferta: 2400, imagen: "images/banner_temporada.jpg", categoria: "Lifestyle", descripcion: "Edicion especial que rinde homenaje a la tradicion del Dia de Muertos.", etiqueta: "NUEVO" }
 ];
 
 const leerJSON = (clave, alternativa) => {
@@ -27,21 +27,13 @@ function escribirJSON(clave, valor) {
   catch { return false; }
 }
 
-function obtenerHeadersCliente() {
-  const sesion = leerJSON("usuario", null);
-  return {
-    "Content-Type": "application/json",
-    "Authorization": sesion && sesion.token ? `Bearer ${sesion.token}` : ""
-  };
-}
-
 function reiniciarInactividadCliente() {
   const sesion = leerJSON("usuario", null);
   if (!sesion) return;
   clearTimeout(temporizadorInactividadCliente);
   temporizadorInactividadCliente = setTimeout(() => {
     ejecutarCerrarSesionCliente();
-    Swal.fire('Sesión Expirada', 'Tu sesión se cerró por seguridad tras 30 minutos de inactividad.', 'info');
+    Swal.fire('Sesion Expirada', 'Tu sesion se cerro por inactividad.', 'info');
   }, TIEMPO_INACTIVIDAD_CLIENTE);
 }
 
@@ -78,14 +70,14 @@ function crearTarjeta(p) {
   const tieneDescuento = precioDescuento > 0 && precioDescuento < precioOriginal;
 
   let contenedorPrecioHTML = `<span class="price">$${precioMXN(precioOriginal)} <small>MXN</small></span>`;
-  let etiquetaOfertaHTML = escapar(p.etiqueta || "SNEAKERS");
+  let etiquetaOfertaHTML = escapar(p.etiqueta || "DISPONIBLE");
 
   if (tieneDescuento) {
     contenedorPrecioHTML = `
       <span class="price-old" style="text-decoration: line-through; color: #d93838; font-size: 0.85rem; margin-right: 8px;">$${precioMXN(precioOriginal)}</span>
       <span class="price" style="font-weight: 800; color: #111;">$${precioMXN(precioDescuento)} <small>MXN</small></span>
     `;
-    etiquetaOfertaHTML = "🔥 ¡OFERTA!";
+    etiquetaOfertaHTML = "OFERTA";
   }
 
   return `
@@ -100,7 +92,7 @@ function crearTarjeta(p) {
         <p class="product-description">${escapar(p.descripcion)}</p>
         <div class="product-bottom-store">
           <div style="display:flex; flex-direction:column;">${contenedorPrecioHTML}</div>
-          <button class="btn-add-to-cart" onclick="agregar(${Number(p.id)})">🛒 Agregar al carrito</button>
+          <button class="btn-add-to-cart" onclick="agregar(${Number(p.id)})">Agregar al carrito</button>
         </div>
       </div>
     </article>
@@ -123,7 +115,7 @@ function mostrarProductos() {
   const cuenta = document.getElementById("resultCount");
   if (cuenta) cuenta.textContent = `${items.length} modelos`;
   const tituloPrincipal = document.getElementById("titulo-catalogo-tienda");
-  if (tituloPrincipal) tituloPrincipal.textContent = `Nuestro Catálogo (${items.length} modelos)`;
+  if (tituloPrincipal) tituloPrincipal.textContent = `Nuestro Catalogo (${items.length} modelos)`;
 }
 
 function buscar(texto) { terminoBusqueda = texto.trim(); mostrarProductos(); }
@@ -137,7 +129,7 @@ function agregar(id) {
   else carrito.push({ ...producto, cantidad: 1 });
   escribirJSON("carrito", carrito);
   actualizarContadorCarrito();
-  window.mostrarToastNotificacion(`🛒 ${producto.nombre} añadido al carrito`);
+  window.mostrarToastNotificacion(`${producto.nombre} agregado al carrito`);
 }
 
 function actualizarContadorCarrito() {
@@ -163,10 +155,9 @@ function verCarrito() {
   if (!carrito.length) {
     lista.innerHTML = `
       <li class="empty-cart-premium">
-        <div class="empty-cart-icon">🛒</div>
-        <h3>Tu carrito está esperando</h3>
-        <p>Parece que aún no has añadido ningún par de sneakers a tu colección.</p>
-        <button class="btn-empty-explore" onclick="cambiarVista('productos')">Explorar Catálogo ↗</button>
+        <h3>Tu carrito esta vacio</h3>
+        <p>Aun no has agregado ningun par de sneakers a tu coleccion.</p>
+        <button class="btn-empty-explore" onclick="cambiarVista('productos')">Explorar Catalogo</button>
       </li>`;
     const res = document.getElementById("resumenCarrito");
     if (res) res.style.display = "none";
@@ -181,7 +172,7 @@ function verCarrito() {
         </div>
         <div>
           <span>Cant: <b>${p.cantidad}</b></span>
-          <button onclick="eliminarDelCarrito(${p.id})" style="color:red; background:none; border:none; margin-left:12px;">🗑️</button>
+          <button onclick="eliminarDelCarrito(${p.id})" style="color:#d93838; background:none; border:none; margin-left:12px; font-weight:700; cursor:pointer;">Quitar</button>
         </div>
       </li>`).join("");
 
@@ -203,10 +194,10 @@ function verCarrito() {
 
       destinoResumen.innerHTML = `<h3>Resumen de compra</h3>
         <div class='summary-row' style='display:flex; justify-content:space-between; width:100%;'><span>Subtotal</span><span>$${precioMXN(subtotal)} MXN</span></div>
-        <div class='summary-row' style='display:flex; justify-content:space-between; width:100%;'><span>Envío</span><span>${envio === 0 ? "Gratis" : "$" + precioMXN(envio)}</span></div>
+        <div class='summary-row' style='display:flex; justify-content:space-between; width:100%;'><span>Envio</span><span>${envio === 0 ? "Gratis" : "$" + precioMXN(envio)}</span></div>
         <hr style='width:100%; margin: 5px 0;'>
         <div class='summary-row total-row' style='display:flex; justify-content:space-between; width:100%; font-weight:800; font-size:18px;'><span>Total</span><span>$${precioMXN(total)} MXN</span></div>
-        <button class='btn-checkout' onclick='procesarPago()' style='width:100% !important; display:block !important; background:#f36b21; color:white; border:none; padding:14px; border-radius:8px; font-weight:700; font-size:14px; margin-top:10px; position:relative; z-index:999999;'>Proceder al pago</button>`;
+        <button class='btn-checkout' onclick='procesarPago()' style='width:100% !important; display:block !important; background:#f36b21; color:white; border:none; padding:14px; border-radius:8px; font-weight:700; font-size:14px; margin-top:10px; cursor:pointer;'>Proceder al pago</button>`;
     }
   }
 }
@@ -215,14 +206,15 @@ async function enviarPeticionLogin(email, password, codigoMFA = null) {
     const res = await fetch(`${API_URL}/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
       body: JSON.stringify({ email, password, codigoMFA })
     });
     const data = await res.json();
 
     if (data.requiereMFA) {
       const { value: codigoIngresado } = await Swal.fire({
-        title: '🔐 Verificación en Dos Pasos (2FA)',
-        text: data.mensaje || 'Ingresa el código de 6 dígitos de tu aplicación autenticadora:',
+        title: 'Verificacion en Dos Pasos (2FA)',
+        text: data.mensaje || 'Ingresa el codigo de 6 digitos de tu aplicacion autenticadora:',
         input: 'text',
         inputAttributes: { maxlength: 6, autocapitalize: 'off', autocorrect: 'off' },
         showCancelButton: true,
@@ -236,18 +228,18 @@ async function enviarPeticionLogin(email, password, codigoMFA = null) {
     }
 
     if (data.exito) {
-      const datosSesion = { nombre: data.nombre, email: data.email, rol: data.rol, token: data.token };
+      const datosSesion = { nombre: data.nombre, email: data.email, rol: data.rol };
       escribirJSON("usuario", datosSesion);
       usuario = datosSesion;
       reiniciarInactividadCliente();
-      window.mostrarToastNotificacion(`¡Bienvenido de vuelta, ${data.nombre}!`);
-      if (typeof actualizarNavbarSesion === "function") actualizarNavbarSesion(data.nombre);
-      setTimeout(() => { window.location.href = data.rol === "admin" ? "admin.html" : "index.html"; }, 1000);
+      window.mostrarToastNotificacion(`Bienvenido, ${data.nombre}`);
+      actualizarNavbarSesion(data.nombre, data.rol);
+      setTimeout(() => { window.location.href = data.rol === "admin" ? "admin.html" : "index.html"; }, 900);
     } else {
       Swal.fire({ title: 'Acceso Denegado', text: data.mensaje || 'Credenciales incorrectas.', icon: 'error', confirmButtonColor: '#20201e' });
     }
   } catch {
-    Swal.fire({ title: 'Error de Servidor', text: 'No se logró establecer enlace con el servidor.', icon: 'error', confirmButtonColor: '#20201e' });
+    Swal.fire({ title: 'Error de Servidor', text: 'No se pudo conectar con el servidor.', icon: 'error', confirmButtonColor: '#20201e' });
   }
 }
 
@@ -262,14 +254,14 @@ window.configurarMFAUsuario = async function() {
   try {
     const res = await fetch(`${API_URL}/usuarios/mfa/generar`, {
       method: 'POST',
-      headers: obtenerHeadersCliente()
+      credentials: 'include'
     });
     const data = await res.json();
     if (!data.exito) return Swal.fire('Error', data.mensaje, 'error');
 
     const { value: codigo } = await Swal.fire({
       title: 'Configurar Google Authenticator',
-      html: `<p style="font-size:13px;">1. Escanea este código QR con tu app autenticadora.<br>2. Ingresa el código de 6 dígitos generado:</p>
+      html: `<p style="font-size:13px;">1. Escanea este codigo QR con tu app autenticadora.<br>2. Ingresa el codigo de 6 digitos generado:</p>
              <img src="${data.qrCode}" style="width:180px; height:180px; margin:10px auto; display:block;">`,
       input: 'text',
       inputPlaceholder: '000000',
@@ -282,12 +274,13 @@ window.configurarMFAUsuario = async function() {
     if (codigo) {
       const resAct = await fetch(`${API_URL}/usuarios/mfa/activar`, {
         method: 'POST',
-        headers: obtenerHeadersCliente(),
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({ codigo: codigo.trim() })
       });
       const dataAct = await resAct.json();
       if (dataAct.exito) {
-        Swal.fire('¡Protegido!', dataAct.mensaje, 'success');
+        Swal.fire('Activado', dataAct.mensaje, 'success');
       } else {
         Swal.fire('Error', dataAct.mensaje, 'error');
       }
@@ -307,18 +300,25 @@ window.mostrarToastNotificacion = function(mensaje) {
   setTimeout(() => { toast.style.transform = "translateY(-50px)"; toast.style.opacity = "0"; }, 3000);
 };
 
-function actualizarNavbarSesion(nombreUsuario) {
+function actualizarNavbarSesion(nombreUsuario, rolUsuario) {
   const loginBtn = document.getElementById("menuLoginBtn");
   if (loginBtn) {
-    loginBtn.textContent = `Mi Cuenta (${nombreUsuario}) 👤`;
-    loginBtn.style.color = "var(--orange-dark)";
-    loginBtn.onclick = () => window.mostrarVistaMiCuenta();
+    if (rolUsuario === "admin") {
+      loginBtn.textContent = "Panel Admin";
+      loginBtn.style.color = "var(--orange-dark)";
+      loginBtn.onclick = () => { window.location.href = "admin.html"; };
+    } else {
+      loginBtn.textContent = `Mi Cuenta (${nombreUsuario})`;
+      loginBtn.style.color = "var(--orange-dark)";
+      loginBtn.onclick = () => window.mostrarVistaMiCuenta();
+    }
+
     const navContenedor = loginBtn.parentElement;
     if (navContenedor && !document.getElementById("menuCerrarSesionBtn")) {
       const btnSalir = document.createElement("button");
       btnSalir.id = "menuCerrarSesionBtn";
       btnSalir.className = "nav-btn";
-      btnSalir.textContent = "Salir 🚪";
+      btnSalir.textContent = "Salir";
       btnSalir.style.cssText = "margin-left:12px; background:none; border:none; cursor:pointer; font-weight:700;";
       btnSalir.setAttribute("onclick", "ejecutarCerrarSesionCliente()");
       navContenedor.appendChild(btnSalir);
@@ -328,6 +328,7 @@ function actualizarNavbarSesion(nombreUsuario) {
 
 function ejecutarCerrarSesionCliente() {
   clearTimeout(temporizadorInactividadCliente);
+  fetch(`${API_URL}/logout`, { method: 'POST', credentials: 'include' }).catch(() => {});
   localStorage.removeItem("usuario");
   localStorage.removeItem("carrito");
   usuario = null;
@@ -335,7 +336,7 @@ function ejecutarCerrarSesionCliente() {
 
   const loginBtn = document.getElementById("menuLoginBtn");
   if (loginBtn) {
-    loginBtn.textContent = "Iniciar Sesión 👤";
+    loginBtn.textContent = "Iniciar Sesion";
     loginBtn.style.color = "";
     loginBtn.setAttribute("onclick", "cambiarVista('login')");
   }
@@ -351,7 +352,7 @@ function mostrarVistaMiCuenta() {
   if (!sesion) return cambiarVista("login");
   const elNombre = document.getElementById("perfil-cliente-nombre");
   const elEmail = document.getElementById("perfil-cliente-email");
-  if (elNombre) elNombre.value = sesion.nombre || "Cliente Regular";
+  if (elNombre) elNombre.value = sesion.nombre || "Cliente";
   if (elEmail) elEmail.value = sesion.email || "";
 
   const formPerfil = document.getElementById("form-perfil-cliente");
@@ -359,7 +360,7 @@ function mostrarVistaMiCuenta() {
     const btnMFA = document.createElement("button");
     btnMFA.type = "button";
     btnMFA.id = "btnActivarMFAPerfil";
-    btnMFA.textContent = " Configurar Autenticación en 2 Pasos (2FA)";
+    btnMFA.textContent = "Configurar Autenticacion en 2 Pasos (2FA)";
     btnMFA.style.cssText = "margin-top:12px; width:100%; padding:12px; background:#20201e; color:white; border:none; border-radius:8px; font-weight:700; cursor:pointer;";
     btnMFA.onclick = window.configurarMFAUsuario;
     formPerfil.appendChild(btnMFA);
@@ -371,32 +372,29 @@ function procesarActualizarContrasena(event) {
   event.preventDefault();
   const pass = document.getElementById("perfil-cliente-pass").value;
   const passConf = document.getElementById("perfil-cliente-pass-conf").value;
-  const sesion = leerJSON("usuario", null);
 
-  if (!sesion || !sesion.token) {
-    return Swal.fire({ title: 'Sesión Inactiva', text: 'Inicia sesión nuevamente.', icon: 'warning', confirmButtonColor: '#20201e' });
-  }
   if (pass.length < 8) {
-    return Swal.fire({ title: 'Contraseña Débil', text: 'Debe tener al menos 8 caracteres.', icon: 'warning', confirmButtonColor: '#20201e' });
+    return Swal.fire({ title: 'Contrasena Corta', text: 'Debe tener al menos 8 caracteres.', icon: 'warning', confirmButtonColor: '#20201e' });
   }
   if (pass !== passConf) {
-    return Swal.fire({ title: 'Validación Fallida', text: 'Las contraseñas ingresadas no coinciden.', icon: 'warning', confirmButtonColor: '#20201e' });
+    return Swal.fire({ title: 'Validacion Fallida', text: 'Las contrasenas no coinciden.', icon: 'warning', confirmButtonColor: '#20201e' });
   }
 
   fetch(`${API_URL}/usuarios/password`, {
     method: 'PUT',
-    headers: obtenerHeadersCliente(),
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
     body: JSON.stringify({ nuevaPassword: pass })
   })
   .then(res => res.json()).then(data => {
     if (data.exito) {
-      Swal.fire({ title: '🔒 Resguardada', text: 'Tu nueva contraseña ha sido actualizada con éxito.', icon: 'success', confirmButtonColor: '#e05320' });
+      Swal.fire({ title: 'Actualizada', text: 'Tu nueva contrasena ha sido guardada.', icon: 'success', confirmButtonColor: '#e05320' });
       document.getElementById("form-perfil-cliente").reset();
       cambiarVista("productos");
     } else {
       Swal.fire({ title: 'Error', text: data.mensaje || 'No se pudo actualizar.', icon: 'error', confirmButtonColor: '#20201e' });
     }
-  }).catch(() => Swal.fire({ title: 'Fallo de Red', text: 'Fallo de comunicación con el servidor.', icon: 'error', confirmButtonColor: '#20201e' }));
+  }).catch(() => Swal.fire({ title: 'Error de Red', text: 'Fallo de comunicacion con el servidor.', icon: 'error', confirmButtonColor: '#20201e' }));
 }
 
 function procesarRegistroForm(event) {
@@ -406,7 +404,7 @@ function procesarRegistroForm(event) {
   const password = document.getElementById("registroPassword")?.value;
 
   if (password.length < 8) {
-    return Swal.fire({ title: 'Contraseña Corta', text: 'Por seguridad, usa al menos 8 caracteres.', icon: 'warning', confirmButtonColor: '#20201e' });
+    return Swal.fire({ title: 'Contrasena Corta', text: 'Usa al menos 8 caracteres.', icon: 'warning', confirmButtonColor: '#20201e' });
   }
 
   fetch(`${API_URL}/register`, {
@@ -417,29 +415,49 @@ function procesarRegistroForm(event) {
   .then(res => res.json()).then(data => {
     if (data.exito) {
       Swal.fire({
-        title: '¡Verifica tu Correo!',
-        text: data.mensaje || 'Revisa tu bandeja de entrada para activar tu cuenta antes de iniciar sesión.',
+        title: 'Verifica tu Correo',
+        text: data.mensaje || 'Revisa tu bandeja de entrada para activar tu cuenta.',
         icon: 'success',
         confirmButtonColor: '#e05320'
       }).then(() => { cambiarVista("login"); });
     } else {
-      Swal.fire({ title: 'Aviso', text: data.mensaje || 'Ocurrió un error en el registro.', icon: 'warning', confirmButtonColor: '#20201e' });
+      Swal.fire({ title: 'Aviso', text: data.mensaje || 'Error en el registro.', icon: 'warning', confirmButtonColor: '#20201e' });
     }
-  }).catch(() => Swal.fire({ title: 'Error de Red', text: 'Fallo de comunicación con el servidor.', icon: 'error', confirmButtonColor: '#20201e' }));
+  }).catch(() => Swal.fire({ title: 'Error de Red', text: 'Fallo de comunicacion con el servidor.', icon: 'error', confirmButtonColor: '#20201e' }));
 }
 
+window.formatearNumeroTarjeta = function(input) {
+  let digitos = input.value.replace(/\D/g, '').substring(0, 16);
+  const badge = document.getElementById("badgeTipoTarjeta");
+  if (badge) {
+    if (digitos.startsWith("4")) badge.textContent = "VISA";
+    else if (/^5[1-5]/.test(digitos)) badge.textContent = "MASTERCARD";
+    else if (/^3/.test(digitos)) badge.textContent = "AMEX";
+    else badge.textContent = "TARJETA";
+  }
+  input.value = digitos.replace(/(\d{4})(?=\d)/g, '$1 ');
+};
+
+window.formatearExpiracionTarjeta = function(input) {
+  let val = input.value.replace(/\D/g, '').substring(0, 4);
+  if (val.length >= 3) {
+    input.value = val.substring(0, 2) + '/' + val.substring(2, 4);
+  } else {
+    input.value = val;
+  }
+};
 function procesarPago() {
   if (!carrito.length) {
-    return Swal.fire({ title: 'Carrito Vacío', text: 'Agrega algunos modelos antes de proceder al pago.', icon: 'info', confirmButtonColor: '#20201e' });
+    return Swal.fire({ title: 'Carrito Vacio', text: 'Agrega modelos antes de pagar.', icon: 'info', confirmButtonColor: '#20201e' });
   }
 
   const sesion = leerJSON("usuario", null);
-  if (!sesion || !sesion.token) {
+  if (!sesion) {
     return Swal.fire({
-      title: 'Inicia Sesión',
-      text: 'Por seguridad, debes iniciar sesión en tu cuenta para completar tu compra.',
+      title: 'Inicia Sesion',
+      text: 'Debes iniciar sesion para completar tu compra.',
       icon: 'info',
-      confirmButtonText: 'Ir a Iniciar Sesión',
+      confirmButtonText: 'Ir a Iniciar Sesion',
       confirmButtonColor: '#f36b21'
     }).then(() => cambiarVista("login"));
   }
@@ -455,7 +473,7 @@ function procesarPago() {
     sub += precioEfectivo * i.cantidad;
   });
   const env = sub >= 4500 ? 0 : 250;
-  htmlStr += `<div style="display:flex; justify-content:space-between; font-size:11px; color:#555;"><span>+ Envío</span><span>$${env} MXN</span></div>`;
+  htmlStr += `<div style="display:flex; justify-content:space-between; font-size:11px; color:#555;"><span>+ Envio</span><span>$${env} MXN</span></div>`;
   const list = document.getElementById("ticketProductosListado");
   if (list) list.innerHTML = htmlStr;
   const tot = document.getElementById("ticketTotalMonto");
@@ -465,19 +483,34 @@ function procesarPago() {
 function procesarPagoFinal(event) {
   event.preventDefault();
   if (!carrito || carrito.length === 0) {
-    return Swal.fire('Carrito Vacío', 'No hay productos para procesar.', 'warning');
+    return Swal.fire('Carrito Vacio', 'No hay productos para procesar.', 'warning');
+  }
+
+  const numTarjeta = (document.getElementById("pagoNumeroTarjeta")?.value || "").replace(/\s/g, '');
+  const exp = document.getElementById("pagoExpiracion")?.value || "";
+  const cvv = document.getElementById("pagoCVV")?.value || "";
+
+  if (numTarjeta && numTarjeta.length < 15) {
+    return Swal.fire('Tarjeta Invalida', 'Ingresa los 16 digitos de la tarjeta.', 'warning');
+  }
+  if (exp && !/^(0[1-9]|1[0-2])\/\d{2}$/.test(exp)) {
+    return Swal.fire('Fecha Invalida', 'El vencimiento debe tener formato MM/AA.', 'warning');
+  }
+  if (cvv && cvv.length < 3) {
+    return Swal.fire('CVV Invalido', 'Ingresa los 3 digitos de seguridad.', 'warning');
   }
 
   Swal.fire({
-    title: 'Procesando Orden Segura...',
-    text: 'Verificando stock y registrando transacción.',
+    title: 'Procesando Orden...',
+    text: 'Verificando inventario y generando comprobante.',
     allowOutsideClick: false,
     didOpen: () => { Swal.showLoading(); }
   });
 
   fetch(`${API_URL}/productos/procesar-compra`, {
     method: 'POST',
-    headers: obtenerHeadersCliente(),
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
     body: JSON.stringify({ productosComprados: carrito })
   })
   .then(async res => {
@@ -509,6 +542,7 @@ function procesarPagoFinal(event) {
     Swal.fire('Error en la Compra', err.message || 'No se pudo procesar el pago.', 'error');
   });
 }
+
 function descargarCatalogoServidor() {
   fetch(`${API_URL}/productos`)
     .then(res => res.json())
@@ -536,15 +570,52 @@ function responderChatbot(opc) {
   const box = document.getElementById("chatRespuestasContenedor");
   if (!box) return;
   box.innerHTML += `<div class="chat-msg user"><p>${escapar(opc)}</p></div>`;
-  let r = "Asistente automatizado. Para apoyo personalizado escribe en 'Contacto'.";
+
   const t = opc.toLowerCase();
-  if (t.includes("horario") || t.includes("hora")) r = "⏰ Lunes a Viernes de 9:00 AM a 6:00 PM.";
-  else if (t.includes("tiemp") || t.includes("costo") || t.includes("enví")) r = "🚚 Envío toma de 2 a 5 días. ¡Gratis arriba de $4,500 MXN! (Sino $250).";
-  else if (t.includes("cambio") || t.includes("devolu")) r = "🔄 Cuentas con 15 días naturales para cambios sin costo.";
-  else if (t.includes("original")) r = "💯 Productos 100% originales de distribuidores oficiales.";
-  else if (t.includes("estado") || t.includes("pedido")) r = "📦 Consulta tu guía en el portal de la paquetería asignada.";
-  else if (t.includes("asesor") || t.includes("humano")) r = "👤 Transfiriendo con un asesor humano. Espera estimada: 3 minutos.";
-  setTimeout(() => { box.innerHTML += `<div class="chat-msg bot"><p>${r}</p></div>`; box.scrollTop = box.scrollHeight; }, 300);
+  let r = "";
+
+  const coincidencias = productos.filter(p =>
+    t.includes(p.nombre.toLowerCase()) ||
+    (p.marca && t.includes(p.marca.toLowerCase()) && (t.includes("precio") || t.includes("cuest") || t.includes("tien") || t.includes("model")))
+  );
+
+  if (coincidencias.length > 0 && !t.includes("horario") && !t.includes("envio")) {
+    const listaEncontrada = coincidencias.slice(0, 3).map(p => {
+      const precioFinal = p.precio_oferta > 0 ? p.precio_oferta : p.precio;
+      return `${p.nombre} ($${precioMXN(precioFinal)} MXN)`;
+    }).join(", ");
+    r = `Encontre estos modelos disponibles en catalogo: ${listaEncontrada}. Puedes agregarlos desde la seccion Catalogo.`;
+  } else if (t.includes("oferta") || t.includes("descuento") || t.includes("promocion")) {
+    const ofertas = productos.filter(p => Number(p.precio_oferta) > 0);
+    if (ofertas.length > 0) {
+      r = "Modelos con descuento activo: " + ofertas.map(o => `${o.nombre} a $${precioMXN(o.precio_oferta)} MXN`).join(", ") + ".";
+    } else {
+      r = "Por el momento tenemos envio gratis en compras mayores a $4,500 MXN y 3 o 6 meses sin intereses.";
+    }
+  } else if (t.includes("talla") || t.includes("numero") || t.includes("medida")) {
+    r = "Manejamos tallas desde 23 MX hasta 30 MX en la mayoria de nuestros modelos.";
+  } else if (t.includes("pago") || t.includes("tarjeta") || t.includes("meses")) {
+    r = "Aceptamos tarjetas Visa, Mastercard y American Express con opcion a 3 y 6 meses sin intereses.";
+  } else if (t.includes("horario") || t.includes("hora")) {
+    r = "Nuestro horario de atencion es de Lunes a Viernes de 9:00 AM a 6:00 PM.";
+  } else if (t.includes("tiemp") || t.includes("costo") || t.includes("envi")) {
+    r = "El envio tarda de 2 a 5 dias habiles. Es gratis en compras mayores a $4,500 MXN; de lo contrario cuesta $250 MXN.";
+  } else if (t.includes("cambio") || t.includes("devolu")) {
+    r = "Cuentas con 15 dias naturales para solicitar cambios de talla sin costo adicional.";
+  } else if (t.includes("original")) {
+    r = "Todos nuestros pares son 100% originales procedentes de distribuidores autorizados.";
+  } else if (t.includes("estado") || t.includes("pedido")) {
+    r = "Puedes rastrear tu envio con el numero de guia generado en tu comprobante de compra.";
+  } else if (t.includes("asesor") || t.includes("humano")) {
+    r = "Transfiriendo con un asesor. Tiempo estimado de espera: 3 minutos.";
+  } else {
+    r = "Puedo ayudarte con precios de modelos (ej. Nike, Jordan, Adidas), ofertas, tallas, tiempos de envio o devoluciones.";
+  }
+
+  setTimeout(() => {
+    box.innerHTML += `<div class="chat-msg bot"><p>${r}</p></div>`;
+    box.scrollTop = box.scrollHeight;
+  }, 250);
 }
 
 function enviarMensajeManual() {
@@ -555,6 +626,17 @@ function enviarMensajeManual() {
   responderChatbot(texto);
   campo.value = "";
 }
+window.alternarVisibilidadPassword = function(inputId, boton) {
+  const input = document.getElementById(inputId);
+  if (!input) return;
+  if (input.type === "password") {
+    input.type = "text";
+    boton.textContent = "Ocultar";
+  } else {
+    input.type = "password";
+    boton.textContent = "Ver";
+  }
+};
 
 Object.assign(window, {
   responderChatbot, enviarMensajeManual, cambiarVista, buscar, ordenarProductos,
@@ -566,7 +648,7 @@ Object.assign(window, {
 window.cerrarMenuMovil = (vista) => {
   const nav = document.getElementById("mainNav"), toggle = document.getElementById("menuToggleBtn");
   if (nav) nav.classList.remove("open");
-  if (toggle) toggle.textContent = "☰";
+  if (toggle) toggle.textContent = "Menu";
   cambiarVista(vista);
 };
 
@@ -575,18 +657,27 @@ document.addEventListener("DOMContentLoaded", () => {
   actualizarContadorCarrito();
   cambiarVista("inicio");
 
-  const s = leerJSON("usuario", null);
-  if (s && s.token) {
-    reiniciarInactividadCliente();
-    if (s.rol !== "admin") actualizarNavbarSesion(s.nombre);
-  }
+  fetch(`${API_URL}/sesion-actual`, { credentials: 'include' })
+    .then(res => res.ok ? res.json() : null)
+    .then(data => {
+      if (data && data.exito && data.usuario) {
+        escribirJSON("usuario", data.usuario);
+        usuario = data.usuario;
+        reiniciarInactividadCliente();
+        actualizarNavbarSesion(data.usuario.nombre, data.usuario.rol);
+      } else {
+        localStorage.removeItem("usuario");
+        usuario = null;
+      }
+    })
+    .catch(() => {});
 
   const toggle = document.getElementById("menuToggleBtn");
   const nav = document.getElementById("mainNav");
   if (toggle && nav) {
     toggle.addEventListener("click", () => {
       nav.classList.toggle("open");
-      toggle.textContent = nav.classList.contains("open") ? "✕" : "☰";
+      toggle.textContent = nav.classList.contains("open") ? "Cerrar" : "Menu";
     });
   }
 
@@ -648,7 +739,7 @@ document.addEventListener("DOMContentLoaded", () => {
       setTimeout(() => {
         if (window.lastSpokenElement !== el) return;
         window.speechSynthesis.cancel();
-        let textoFiltrado = txt.trim().replace(/nike/gi, "Naiki").replace(/adidas/gi, "Adídas");
+        let textoFiltrado = txt.trim().replace(/nike/gi, "Naiki").replace(/adidas/gi, "Adidas");
         const u = new SpeechSynthesisUtterance(textoFiltrado);
         u.lang = "es-MX"; u.rate = 1.0; window.speechSynthesis.speak(u);
       }, 100);
@@ -673,8 +764,8 @@ window.procesarFormularioContacto = function(event) {
   }
 
   Swal.fire({
-    title: '🚀 ¡Mensaje Recibido!',
-    text: `Gracias ${nombre}, tu reporte de soporte ha sido abierto bajo el correo ${email}. Te responderemos pronto.`,
+    title: 'Mensaje Recibido',
+    text: `Gracias ${nombre}, hemos registrado tu mensaje bajo el correo ${email}. Te responderemos pronto.`,
     icon: 'success',
     confirmButtonColor: '#f36b21'
   });
