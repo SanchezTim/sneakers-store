@@ -164,10 +164,10 @@ app.post('/api/login', (req, res) => {
     if (!coincide) {
       const intentos = (user.intentos_fallidos || 0) + 1;
       if (intentos >= 5) {
-        db.execute('UPDATE usuarios SET intentos_fallidos = ?, bloqueado_hasta = DATE_ADD(NOW(), INTERVAL 15 MINUTE) WHERE id = ?', [intentos, user.id]);
+        db.execute('UPDATE usuarios SET intentos_fallidos = ?, bloqueado_hasta = DATE_ADD(NOW(), INTERVAL 15 MINUTE) WHERE id = ?', [intentos, user.id], () => {});
         return res.status(423).json({ exito: false, mensaje: 'Cuenta bloqueada por 15 minutos tras 5 intentos fallidos.' });
       }
-      db.execute('UPDATE usuarios SET intentos_fallidos = ? WHERE id = ?', [intentos, user.id]);
+      db.execute('UPDATE usuarios SET intentos_fallidos = ? WHERE id = ?', [intentos, user.id], () => {});
       return res.status(401).json({ exito: false, mensaje: `Contrasena incorrecta. Intentos restantes: ${5 - intentos}.` });
     }
 
