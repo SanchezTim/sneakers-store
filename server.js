@@ -12,7 +12,8 @@ const cookieParser = require('cookie-parser');
 const crypto = require('crypto');
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+app.set('trust proxy', 1);
+const PORT = process.env.PORT || 8080;
 const JWT_SECRET = process.env.JWT_SECRET || 'clave_secreta_local_2026';
 const ES_PRODUCCION = process.env.NODE_ENV === 'production' || Boolean(process.env.MYSQL_ADDON_HOST);
 
@@ -419,6 +420,6 @@ app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-app.listen(PORT, () => {
+app.listen(PORT, '0.0.0.0', () => {
   console.log(`Servidor activo en el puerto ${PORT}`);
 });
