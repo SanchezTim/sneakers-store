@@ -190,7 +190,7 @@ app.post('/api/login', (req, res) => {
       }
     }
 
-    db.execute('UPDATE usuarios SET intentos_fallidos = 0, bloqueado_hasta = NULL WHERE id = ?', [user.id]);
+    db.execute('UPDATE usuarios SET intentos_fallidos = 0, bloqueado_hasta = NULL WHERE id = ?', [user.id], () => {});
 
     const tokenJWT = jwt.sign(
       { id: user.id, nombre: user.nombre, email: user.email, rol: user.rol },
