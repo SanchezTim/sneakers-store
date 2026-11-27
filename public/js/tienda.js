@@ -247,16 +247,21 @@ function procesarLoginForm(event) {
   event.preventDefault();
   const email = document.getElementById("loginUsername")?.value.trim();
   const password = document.getElementById("loginPassword")?.value;
-  const captchaResponse = grecaptcha.getResponse();
-  if (captchaResponse.length === 0) {
-    Swal.fire({
-      title: 'Verificación requerida',
-      text: 'Por favor, marca la casilla "No soy un robot".',
-      icon: 'warning'
-    });
-    return; 
-  }
+
   
+  if (typeof grecaptcha !== "undefined") {
+    const captchaResponse = grecaptcha.getResponse();
+    if (captchaResponse.length === 0) {
+      Swal.fire({
+        title: 'Verificación requerida',
+        text: 'Por favor, marca la casilla "No soy un robot".',
+        icon: 'warning'
+      });
+      return;
+    }
+  } else {
+    console.warn("El script de reCAPTCHA no cargó. Revisa tu conexión o bloqueador de anuncios.");
+  }
 
   enviarPeticionLogin(email, password);
 }
