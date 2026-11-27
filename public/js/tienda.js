@@ -247,8 +247,20 @@ function procesarLoginForm(event) {
   event.preventDefault();
   const email = document.getElementById("loginUsername")?.value.trim();
   const password = document.getElementById("loginPassword")?.value;
+  const captchaResponse = grecaptcha.getResponse();
+  if (captchaResponse.length === 0) {
+    Swal.fire({
+      title: 'Verificación requerida',
+      text: 'Por favor, marca la casilla "No soy un robot".',
+      icon: 'warning'
+    });
+    return; 
+  }
+  
+
   enviarPeticionLogin(email, password);
 }
+
 
 window.configurarMFAUsuario = async function() {
   try {

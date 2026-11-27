@@ -133,6 +133,8 @@
   </style>
   <script src="https://unpkg.com/html2pdf.js/dist/html2pdf.bundle.min.js"></script>
 </head>
+<script src="https://google.com" async defer></script>
+
 <body>
   <!-- CONTENEDOR FLOTANTE PARA MENSAJES DE BIENVENIDA -->
   <div id="toast-notificacion-global" style="position: fixed; top: 20px; right: 20px; background: #20201e; color: white; padding: 16px 24px; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.2); font-family: 'Manrope', sans-serif; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 12px; z-index: 999999; transform: translateY(-50px); opacity: 0; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); pointer-events: none;">
@@ -318,7 +320,7 @@
             </div>
           </section>
 
-       <!--VISTA DE INICIO DE SESIÓN -->
+       <!--INICIO SESION-->
     <section id="login" class="view" hidden>
       <div style="max-width:400px; margin:60px auto; padding:36px; background:white; border-radius:16px; border:1px solid var(--line); box-sizing:border-box;">
         <h2 style="margin-top:0; text-align:center;">Iniciar Sesión</h2>
@@ -336,6 +338,9 @@
           </button>
            </div>
           </div>
+          <div style="margin-bottom: 16px; display: flex; justify-content: center;">
+        <div class="g-recaptcha" data-sitekey="TU_CLAVE_DEL_SITIO"></div>
+      </div>
           <button type="submit" class="btn-add-to-cart" style="width:100%; margin-bottom:16px; padding:12px; background:#009ee3; color:white; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">Ingresar a la tienda 👟</button>
         </form>
         <p style="text-align:center; font-size:13px; margin:0;">¿No tienes una cuenta? <a href="#" onclick="cambiarVista('registro')">Regístrate aquí</a></p>
@@ -474,12 +479,12 @@
 <button id="acc-toggle-btn" class="acc-floating-trigger" aria-label="Menú de Accesibilidad">♿</button>
 <div id="acc-menu-window" class="acc-window" hidden>
   <div class="acc-header">
-    <h3>⚙️ Opciones de Accesibilidad</h3>
+    <h3> Opciones de Accesibilidad</h3>
     <button id="acc-close-btn" class="acc-close-x">✕</button>
   </div>
   <div class="acc-body">
     <div class="acc-option">
-      <label for="acc-dark-mode">🌙 Modo Nocturno</label>
+      <label for="acc-dark-mode"> Modo Nocturno</label>
       <input type="checkbox" id="acc-dark-mode">
     </div>
 
@@ -489,7 +494,7 @@
     </div>
 
     <div class="acc-option-stack">
-      <label>🔎 Tamaño de Texto (Hasta 200%)</label>
+      <label> Tamaño de Texto (Hasta 200%)</label>
       <div class="acc-btn-group">
         <button id="btn-font-normal" class="acc-btn">100%</button>
         <button id="btn-font-mid" class="acc-btn">150%</button>
