@@ -170,20 +170,20 @@ app.post('/api/login', async (req, res) => {
     const user = results[0];
 
     if (user.bloqueado_hasta && new Date(user.bloqueado_hasta) > new Date()) {
-      const minutos = Math.ceil((new Date(user.bloqueado_hasta) - new Date()) / 60000);
-      return res.status(423).json({
-        exito: false,
-        mensaje: `Cuenta bloqueada temporalmente. Intenta de nuevo en ${minutos} minutos.`
-      });
-    }
+  const segundos = Math.ceil((new Date(user.bloqueado_hasta) - new Date()) / 1000);
+  return res.status(423).json({
+    exito: false,
+    mensaje: `Cuenta bloqueada temporalmente. Intenta de nuevo en ${segundos} segundos.`
+  });
+}
 
     const coincide = await bcrypt.compare(password, user.password);
 
     if (!coincide) {
       const intentos = (user.intentos_fallidos || 0) + 1;
-      if (intentos >= 5) {
-        db.execute('UPDATE usuarios SET intentos_fallidos = ?, bloqueado_hasta = DATE_ADD(NOW(), INTERVAL 15 MINUTE) WHERE id = ?', [intentos, user.id], () => {});
-        return res.status(423).json({ exito: false, mensaje: 'Cuenta bloqueada por 15 minutos tras 5 intentos fallidos.' });
+      if (intentos >= 3) {
+        db.execute('UPDATE usuarios SET intentos_fallidos = ?, bloqueado_hasta = DATE_ADD(NOW(), INTERVAL 20 SECOND) WHERE id = ?', [intentos, user.id], () => {});
+        return res.status(423).json({ exito: false, mensaje: 'Cuenta bloqueada por 20 segundos tras 3 intentos fallidos.' });
       }
       db.execute('UPDATE usuarios SET intentos_fallidos = ? WHERE id = ?', [intentos, user.id], () => {});
       return res.status(401).json({ exito: false, mensaje: `Contrasena incorrecta. Intentos restantes: ${5 - intentos}.` });
@@ -213,14 +213,14 @@ app.post('/api/login', async (req, res) => {
     const tokenJWT = jwt.sign(
       { id: user.id, nombre: user.nombre, email: user.email, rol: user.rol },
       JWT_SECRET,
-      { expiresIn: '30m' }
+      { expiresIn: '15s' }
     );
 
     res.cookie('sesion_token', tokenJWT, {
       httpOnly: true,
       secure: ES_PRODUCCION,
       sameSite: 'strict',
-      maxAge: 30 * 60 * 1000
+      maxAge: 15 * 1000
     });
 
     res.json({
