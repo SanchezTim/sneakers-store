@@ -186,7 +186,7 @@ app.post('/api/login', async (req, res) => {
         return res.status(423).json({ exito: false, mensaje: 'Cuenta bloqueada por 20 segundos tras 3 intentos fallidos.' });
       }
       db.execute('UPDATE usuarios SET intentos_fallidos = ? WHERE id = ?', [intentos, user.id], () => {});
-      return res.status(401).json({ exito: false, mensaje: `Contrasena incorrecta. Intentos restantes: ${5 - intentos}.` });
+      return res.status(401).json({ exito: false, mensaje: `Contrasena incorrecta. Intentos restantes: ${3 - intentos}.` });
     }
 
     if (!user.verificado) {
