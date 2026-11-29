@@ -201,13 +201,13 @@ function verCarrito() {
     }
   }
 }
-async function enviarPeticionLogin(email, password, codigoMFA = null) {
+async function enviarPeticionLogin(email, password, codigoMFA = null, captchaToken = "") {
   try {
     const res = await fetch(`${API_URL}/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
-      body: JSON.stringify({ email, password, codigoMFA })
+      body: JSON.stringify({ email, password, codigoMFA, captchaToken })
     });
     const data = await res.json();
 
@@ -222,7 +222,7 @@ async function enviarPeticionLogin(email, password, codigoMFA = null) {
         confirmButtonColor: '#f36b21'
       });
       if (codigoIngresado) {
-        return enviarPeticionLogin(email, password, codigoIngresado.trim());
+        return enviarPeticionLogin(email, password, codigoIngresado.trim(), captchaToken);
       }
       return;
     }
@@ -236,9 +236,11 @@ async function enviarPeticionLogin(email, password, codigoMFA = null) {
       actualizarNavbarSesion(data.nombre, data.rol);
       setTimeout(() => { window.location.href = data.rol === "admin" ? "admin.html" : "index.html"; }, 900);
     } else {
+      if (typeof grecaptcha !== "undefined") grecaptcha.reset();
       Swal.fire({ title: 'Acceso Denegado', text: data.mensaje || 'Credenciales incorrectas.', icon: 'error', confirmButtonColor: '#20201e' });
     }
   } catch {
+    if (typeof grecaptcha !== "undefined") grecaptcha.reset();
     Swal.fire({ title: 'Error de Servidor', text: 'No se pudo conectar con el servidor.', icon: 'error', confirmButtonColor: '#20201e' });
   }
 }
@@ -247,10 +249,10 @@ function procesarLoginForm(event) {
   event.preventDefault();
   const email = document.getElementById("loginUsername")?.value.trim();
   const password = document.getElementById("loginPassword")?.value;
+  let captchaResponse = "";
 
-  
   if (typeof grecaptcha !== "undefined") {
-    const captchaResponse = grecaptcha.getResponse();
+    captchaResponse = grecaptcha.getResponse();
     if (captchaResponse.length === 0) {
       Swal.fire({
         title: 'Verificación requerida',
@@ -263,7 +265,7 @@ function procesarLoginForm(event) {
     console.warn("El script de reCAPTCHA no cargó. Revisa tu conexión o bloqueador de anuncios.");
   }
 
-  enviarPeticionLogin(email, password);
+  enviarPeticionLogin(email, password, null, captchaResponse);
 }
 
 

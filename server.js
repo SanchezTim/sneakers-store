@@ -137,10 +137,28 @@ app.get('/api/verificar-cuenta/:token', (req, res) => {
   });
 });
 
-app.post('/api/login', (req, res) => {
-  const { email, password, codigoMFA } = req.body;
+app.post('/api/login', async (req, res) => {
+  const { email, password, codigoMFA, captchaToken } = req.body;
   if (!email || !password) {
     return res.status(400).json({ exito: false, mensaje: 'Ingresa correo y contrasena.' });
+  }
+
+  if (!codigoMFA) {
+    if (!captchaToken) {
+      return res.status(400).json({ exito: false, mensaje: 'Completa el reCAPTCHA.' });
+    }
+    try {
+      const secretKey = process.env.RECAPTCHA_SECRET_KEY || '6Lf93TcuAAAAACNjsXX4LO5lkx0M7O964YvOxCGG';
+      const verifyUrl = "https://www." + "google.com" + `/recaptcha/api/siteverify?secret=${secretKey}&response=${captchaToken}`;
+      const googleRes = await fetch(verifyUrl, { method: 'POST' });
+      const googleData = await googleRes.json();
+
+      if (!googleData.success) {
+        return res.status(400).json({ exito: false, mensaje: 'Captcha invalido o expirado.' });
+      }
+    } catch (e) {
+      return res.status(500).json({ exito: false, mensaje: 'Error validando reCAPTCHA.' });
+    }
   }
 
   db.execute('SELECT * FROM usuarios WHERE email = ?', [email], async (err, results) => {
