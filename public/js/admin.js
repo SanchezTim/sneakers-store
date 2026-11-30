@@ -2,7 +2,7 @@
 
 const URL_API_LOCAL = "/api";
 let temporizadorInactividad;
-const TIEMPO_MAXIMO_INACTIVIDAD = 15 * 60 * 1000;
+const TIEMPO_MAXIMO_INACTIVIDAD = 15 * 1000;
 
 function verificarRespuestaServidor(res) {
   if (res.status === 401 || res.status === 403) {

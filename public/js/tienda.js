@@ -2,7 +2,7 @@
 
 const API_URL = "/api";
 let temporizadorInactividadCliente;
-const TIEMPO_INACTIVIDAD_CLIENTE = 15 * 100;
+const TIEMPO_INACTIVIDAD_CLIENTE = 15 * 1000;
 
 const PRODUCTOS_INICIALES = [
   { id: 1, nombre: "Adidas Street Flex", precio: 2100, imagen: "images/adidas1.jpg", categoria: "Lifestyle", descripcion: "Amortiguacion comoda para tu ritmo diario.", etiqueta: "MAS VENDIDO" },

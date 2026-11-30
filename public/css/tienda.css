@@ -1,4 +1,4 @@
-/* ESTILOS DEL CATÁLOGO Y TIENDA DE SNEAKERS */
+/* ESTILOS CATÁLOGO Y TIENDA */
 .hero {
   max-width: 1370px !important;
   margin: 24px auto 0 !important;
@@ -50,7 +50,7 @@
   max-width: 480px;
 }
 
-/* TARJETA COMPACTA Y EL CALZADO FLOTANTE */
+/* TARJETA Y EL CALZADO FLOTANTE */
 .hero-image {
   flex: 1 1 450px !important;
   height: 360px !important;
@@ -418,7 +418,6 @@
   transition: transform 0.2s;
 }
 .acc-floating-trigger:hover { transform: scale(1.1); }
-/* DIRECTIVA RESPONSIVA*/
 @media screen and (max-width: 768px) {
   .hero {
     flex-direction: column !important;
